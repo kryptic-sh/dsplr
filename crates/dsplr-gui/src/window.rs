@@ -680,11 +680,25 @@ impl<'a> MainWindow<'a> {
                     .contains(self.pointer);
             if on_canvas && !popup && !self.quitting && self.confirming.is_none() {
                 self.notice = None;
-                // The keyboard has left the panel: a field being typed into
-                // is committed, to the output it was for (`frame`).
+                // The keyboard has left the panel: hit-test against the canvas
+                // as the user saw it, then commit any engaged field to the
+                // output it was typed for before `press_output` starts a drag
+                // (which refuses layout edits).
+                let was_engaged = self.ui.engaged().is_some();
+                let size = self.size();
+                let hit = was_engaged
+                    .then(|| draw(&self.editor, size, &self.theme, None, "").hit(self.pointer))
+                    .flatten();
                 self.ui.clear_focus();
                 self.panel_keys = false;
-                self.editor.press(self.size(), self.pointer);
+                if was_engaged {
+                    self.frame(PointerInput::hovering(at))?;
+                    if let Some(output) = hit {
+                        self.editor.press_output(size, self.pointer, output);
+                    }
+                } else {
+                    self.editor.press(size, self.pointer);
+                }
             }
         } else {
             self.editor.release();
@@ -1317,8 +1331,6 @@ mod tests {
     /// nothing under it, where the same click with the log hidden does.
     #[test]
     fn a_click_on_the_message_log_reaches_nothing_under_it() {
-        use crcbl_shell::{ButtonState, PhysicalPoint, PointerButton};
-
         let mut shell = HeadlessShell::new();
         let window = shell.create_window(&WindowDesc::default()).unwrap();
         let (link, _sent, _reply) = link();
@@ -1353,26 +1365,14 @@ mod tests {
                     scene.hits
                 )
             });
-        let click = |main: &mut MainWindow<'_>| {
-            let mut source = HeadlessShell::new();
-            let w = source.create_window(&WindowDesc::default()).unwrap();
-            source.pump(&mut |_| {});
-            let at = PhysicalPoint::new(f64::from(under.x), f64::from(under.y));
-            for state in [ButtonState::Pressed, ButtonState::Released] {
-                source
-                    .button(w, PointerButton::Left, state, Some(at))
-                    .unwrap();
-            }
-            let mut events = Vec::new();
-            source.pump(&mut |event| events.push(event));
-            for event in events {
-                main.handle(event).unwrap();
-            }
-        };
-        click(&mut main);
+        for event in clicked(under) {
+            main.handle(event).unwrap();
+        }
         assert_eq!(main.editor.selected(), selected, "the log took the click");
         main.messages_shown = false;
-        click(&mut main);
+        for event in clicked(under) {
+            main.handle(event).unwrap();
+        }
         assert_ne!(
             main.editor.selected(),
             selected,
@@ -1710,6 +1710,318 @@ mod tests {
         assert_eq!(
             main.notice.as_deref(),
             Some("DP-1 went away, and the pending edits to it with it")
+        );
+    }
+
+    /// The button events of pressing and releasing the primary button at
+    /// `at` (logical pixels at scale 1), as a pump delivers a click.
+    fn clicked(at: dsplr_core::Point) -> Vec<ShellEvent> {
+        use crcbl_shell::{ButtonState, PhysicalPoint, PointerButton};
+
+        let mut source = HeadlessShell::new();
+        let window = source.create_window(&WindowDesc::default()).unwrap();
+        source.pump(&mut |_| {});
+        let at = PhysicalPoint::new(f64::from(at.x), f64::from(at.y));
+        for state in [ButtonState::Pressed, ButtonState::Released] {
+            source
+                .button(window, PointerButton::Left, state, Some(at))
+                .unwrap();
+        }
+        let mut events = Vec::new();
+        source.pump(&mut |event| events.push(event));
+        events.retain(|event| matches!(event, ShellEvent::Button { .. }));
+        assert_eq!(events.len(), 2);
+        events
+    }
+
+    /// The text-commit event of typing `text` into an engaged field.
+    fn committed(text: &str) -> Vec<ShellEvent> {
+        let mut source = HeadlessShell::new();
+        let window = source.create_window(&WindowDesc::default()).unwrap();
+        source.pump(&mut |_| {});
+        source.commit_text(window, text).unwrap();
+        let mut events = Vec::new();
+        source.pump(&mut |event| events.push(event));
+        events.retain(|event| matches!(event, ShellEvent::TextCommit { .. }));
+        assert_eq!(events.len(), 1);
+        events
+    }
+
+    /// The centre of the focused widget in `main`'s panel.
+    fn focused_centre(main: &MainWindow<'_>) -> dsplr_core::Point {
+        let key = main.ui.focused().expect("a panel widget is focused");
+        let (min, max) = main.ui.rect(key).expect("focused widget was laid out");
+        dsplr_core::Point::new((min.x + max.x) / 2.0, (min.y + max.y) / 2.0)
+    }
+
+    /// The text of `key` or any of its direct children, to identify a panel
+    /// button without hard-coding a tab count.
+    fn widget_label<'a>(main: &'a MainWindow<'_>, key: crcbl_ui::tree::NodeKey) -> Option<&'a str> {
+        main.ui.text(key).or_else(|| {
+            main.ui
+                .child_keys(key)
+                .into_iter()
+                .find_map(|child| main.ui.text(child))
+        })
+    }
+
+    /// Typing a custom mode for DP-1 and then clicking DP-2 on the canvas
+    /// commits the draft to DP-1 (the output it was typed for), not DP-2,
+    /// before moving the drafts over to DP-2.
+    #[test]
+    fn a_typed_draft_commits_to_its_own_output_when_a_canvas_click_moves_selection() {
+        let mut snapshot = editor().snapshot().clone();
+        snapshot.capabilities.custom_modes = true;
+        let mut shell = HeadlessShell::new();
+        let window = shell.create_window(&WindowDesc::default()).unwrap();
+        let (link, _sent, _reply) = link();
+        let mut main = MainWindow::new(
+            &mut shell,
+            window,
+            (Editor::new(snapshot), Keymap::default()),
+            (1280, 800),
+            link,
+        );
+        let at_rest = PointerInput::hovering(Vec2::new(-1.0, -1.0));
+        assert_eq!(main.editor.selected(), Some(0));
+
+        // Enter the panel (`#enabled-box`), Tab to `#custom-input` (the
+        // listed-mode drop-downs are locked with no modes), and engage it.
+        for event in typed(&[KeyCode::KeyP, KeyCode::Tab, KeyCode::Enter]) {
+            main.handle(event).unwrap();
+        }
+        assert!(main.ui.text_editing(), "custom mode field is engaged");
+        assert_eq!(main.drafts.output(), Some(0));
+
+        // Type a larger valid custom mode (4K rescales the canvas so DP-2's
+        // pre-commit centre shifts off DP-2 onto DP-1 after commit); it stays
+        // an uncommitted draft until focus leaves the field.
+        for event in committed("3840x2160@60") {
+            main.handle(event).unwrap();
+        }
+        main.frame(at_rest).unwrap();
+        assert!(main.ui.text_editing(), "still editing the draft");
+        assert!(!main.editor.has_pending(), "draft not committed yet");
+
+        // Click DP-2 on the canvas.
+        let scene = dsplr_core::draw(&main.editor, main.size(), &main.theme, None, "");
+        let second_bounds = scene
+            .hits
+            .iter()
+            .find(|hit| hit.output == 1)
+            .expect("DP-2 is drawn on the canvas")
+            .bounds;
+        let on_second = dsplr_core::Point::new(
+            second_bounds.x + second_bounds.width / 2.0,
+            second_bounds.y + second_bounds.height / 2.0,
+        );
+        assert_eq!(scene.hit(on_second), Some(1));
+
+        for event in clicked(on_second) {
+            main.handle(event).unwrap();
+        }
+        // Draw the follow-up frame as `run_loop` does after `Step::Redraw`.
+        main.frame(at_rest).unwrap();
+
+        assert_eq!(main.editor.selected(), Some(1), "selection moved to DP-2");
+        assert_eq!(main.drafts.output(), Some(1), "drafts followed to DP-2");
+        assert!(!main.ui.text_editing(), "typing ended on canvas click");
+        assert_eq!(
+            main.editor.pending().entries[0].state.mode,
+            Some(Mode::new(3840, 2160, 60_000)),
+            "DP-1 received the draft typed for it"
+        );
+        assert_eq!(
+            main.editor.pending().entries[1].state.mode,
+            Some(Mode::new(1920, 1080, 60_000)),
+            "DP-2 kept its original mode"
+        );
+    }
+
+    /// A click on a panel field or action button works at rest, and is
+    /// ignored while the quit prompt or the confirm dialogs are up.
+    #[test]
+    fn a_panel_click_is_ignored_behind_the_quit_prompt_and_confirm_dialogs() {
+        use std::time::{Duration, Instant};
+
+        use crate::confirm::Confirming;
+
+        let mut shell = HeadlessShell::new();
+        let window = shell.create_window(&WindowDesc::default()).unwrap();
+        let (link, sent, _reply) = link();
+        let mut main = MainWindow::new(
+            &mut shell,
+            window,
+            (editor(), Keymap::default()),
+            (1280, 800),
+            link,
+        );
+
+        // Locate the Enabled checkbox and the Refresh button from the laid-out
+        // panel tree, then leave keyboard panel mode.
+        for event in typed(&[KeyCode::KeyP]) {
+            main.handle(event).unwrap();
+        }
+        let enabled_pos = focused_centre(&main);
+        let mut refresh_pos = None;
+        for _ in 0..16 {
+            for event in typed(&[KeyCode::Tab]) {
+                main.handle(event).unwrap();
+            }
+            if let Some(key) = main.ui.focused()
+                && widget_label(&main, key) == Some("Refresh")
+            {
+                refresh_pos = Some(focused_centre(&main));
+                break;
+            }
+        }
+        let refresh_pos = refresh_pos.expect("Refresh button is in the panel");
+        for event in typed(&[KeyCode::Escape]) {
+            main.handle(event).unwrap();
+        }
+
+        // Unblocked: clicking Enabled toggles DP-1, and clicking Refresh sends
+        // Request::Refresh.
+        assert!(main.editor.pending().entries[0].state.enabled);
+        for event in clicked(enabled_pos) {
+            main.handle(event).unwrap();
+        }
+        assert!(
+            !main.editor.pending().entries[0].state.enabled,
+            "unblocked click toggled Enabled"
+        );
+        for event in clicked(refresh_pos) {
+            main.handle(event).unwrap();
+        }
+        assert_eq!(
+            sent.try_recv(),
+            Ok(Request::Refresh),
+            "unblocked click triggered Refresh"
+        );
+        main.reply(Reply::Done(None));
+        assert!(!main.busy);
+
+        // Put DP-1 back on (keeping a pending nudge so `q` opens the quit
+        // prompt).
+        main.editor.undo();
+        assert!(main.editor.pending().entries[0].state.enabled);
+        for event in typed(&[KeyCode::KeyL, KeyCode::KeyQ]) {
+            main.handle(event).unwrap();
+        }
+        assert!(main.quitting, "quit prompt is up");
+
+        // Behind the quit prompt: neither the checkbox nor Refresh acts.
+        for event in clicked(enabled_pos) {
+            main.handle(event).unwrap();
+        }
+        assert!(
+            main.editor.pending().entries[0].state.enabled,
+            "Enabled click ignored behind quit prompt"
+        );
+        for event in clicked(refresh_pos) {
+            main.handle(event).unwrap();
+        }
+        assert!(
+            sent.try_recv().is_err() && !main.busy,
+            "Refresh click ignored behind quit prompt"
+        );
+
+        // Dismiss the quit prompt, then open a confirm (as `run_loop` does
+        // after `Reply::Confirm`).
+        for event in typed(&[KeyCode::KeyN, KeyCode::KeyA]) {
+            main.handle(event).unwrap();
+        }
+        assert!(!main.quitting);
+        assert!(
+            matches!(sent.try_recv(), Ok(Request::Apply(_))),
+            "Apply sent"
+        );
+        let now = Instant::now();
+        main.let_go();
+        main.confirming = Some(Confirming::without_panels(
+            1,
+            (now + Duration::from_secs(15), now + Duration::from_secs(20)),
+        ));
+
+        // Behind the confirm dialogs: clicking Enabled (which stays enabled in
+        // the panel while busy) does nothing.
+        for event in clicked(enabled_pos) {
+            main.handle(event).unwrap();
+        }
+        assert!(
+            main.editor.pending().entries[0].state.enabled,
+            "Enabled click ignored behind confirm dialogs"
+        );
+    }
+
+    /// Two navigation keys in one pump batch each get a frame of their own:
+    /// two Tabs advance focus two widgets in the panel, and two Downs in an
+    /// open drop-down move two options before Enter picks it.
+    #[test]
+    fn two_navigation_keys_in_one_batch_each_get_a_frame() {
+        let mut shell = HeadlessShell::new();
+        let window = shell.create_window(&WindowDesc::default()).unwrap();
+        let (link, _sent, _reply) = link();
+        let mut main = MainWindow::new(
+            &mut shell,
+            window,
+            (editor(), Keymap::default()),
+            (1280, 800),
+            link,
+        );
+        let at_rest = PointerInput::hovering(Vec2::new(-1.0, -1.0));
+
+        // Enter panel (`#enabled-box`), Tab once to `#scale-select` (whole
+        // scales: 1, 2, 3), open it, and send two Downs and Enter all in one
+        // batch.
+        for event in typed(&[KeyCode::KeyP]) {
+            main.handle(event).unwrap();
+        }
+        main.frame(at_rest).unwrap();
+        for event in typed(&[KeyCode::Tab]) {
+            main.handle(event).unwrap();
+        }
+        main.frame(at_rest).unwrap();
+        let scale_select = main.ui.focused().expect("focus on #scale-select");
+        for event in typed(&[KeyCode::Enter]) {
+            main.handle(event).unwrap();
+        }
+        main.frame(at_rest).unwrap();
+        assert!(main.ui.popup_list_open(), "scale drop-down is open");
+        assert_eq!(main.editor.pending().entries[0].state.scale, 1.0);
+
+        for event in typed(&[KeyCode::ArrowDown, KeyCode::ArrowDown, KeyCode::Enter]) {
+            main.handle(event).unwrap();
+        }
+        main.frame(at_rest).unwrap();
+        assert!(!main.ui.popup_list_open(), "drop-down closed on Enter");
+        assert_eq!(
+            main.editor.pending().entries[0].state.scale,
+            3.0,
+            "two Downs in one batch moved two options (1 -> 2 -> 3)"
+        );
+
+        // Focus is back on `#scale-select`. Send two Tabs in one batch: focus
+        // advances past `#scale-value` (1 step, a drag-value) to
+        // `#transform-select` (2 steps, a drop-down), which Enter opens as a
+        // popup list rather than starting text editing.
+        assert_eq!(main.ui.focused(), Some(scale_select));
+        for event in typed(&[KeyCode::Tab, KeyCode::Tab]) {
+            main.handle(event).unwrap();
+        }
+        main.frame(at_rest).unwrap();
+        let after_two_tabs = main.ui.focused().expect("focus moved");
+        assert_ne!(
+            after_two_tabs, scale_select,
+            "two Tabs moved off #scale-select"
+        );
+        for event in typed(&[KeyCode::Enter]) {
+            main.handle(event).unwrap();
+        }
+        main.frame(at_rest).unwrap();
+        assert!(
+            main.ui.popup_list_open() && !main.ui.text_editing(),
+            "two Tabs in one batch reached #transform-select, not #scale-value"
         );
     }
 }

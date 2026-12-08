@@ -526,10 +526,11 @@ milestone:
   only with the owner's go-ahead (owner's rule, 2026-11-04). Not done yet.
 - **The panel from the keyboard, how far it is checked**: `p` / `F6` takes the
   keys into the panel (crcbl-ui's focus traversal), unit-tested against the
-  headless shell (landing, space on the Enabled box, Tab moving focus, Escape
-  back to the canvas) and driven in `gui_e2e` for one path (`p`, Enter on the
-  Enabled box, Escape, apply). Not driven in a window: the arrows inside an open
-  list, typing into a field reached by Tab, and the drag-values. The focus ring
+  headless shell (landing, space on the Enabled box, Tab moving focus, arrows in
+  an open drop-down, typing into `#custom-input` reached by Tab, Escape back to
+  the canvas) and driven in `gui_e2e` for one path (`p`, Enter on the Enabled
+  box, Escape, apply). Not driven in a window: the arrows inside an open list,
+  typing into a field reached by Tab, and the drag-values. The focus ring
   (`:focus` in the panel's stylesheet) was not looked at on screen.
 - **The message log, how far it is checked**: `m` shows the last
   `MESSAGE_HISTORY` lines of the backend thread's messages and the window's
@@ -666,14 +667,11 @@ milestone:
   name), the profile picker and Restore, the Revert and Refresh buttons, the
   dialogs' own Keep and Revert buttons, the tooltips, and the pointer position
   from a pointer-enter. They are covered by `dsplr-core`'s editor, hit-region,
-  flow and dialog tests, a build of the panel's tree, and the window's key and
-  request tests against crcbl's headless shell; Revert and profile restore run
-  the CLI's own `restore::revert` and `apply::bind`. Not covered by any test: a
-  draft committed to the output it was typed for when a canvas click moves the
-  selection (`follow_selection` is tested for the reset, `Drafts::commits` on
-  its own), a panel click ignored behind the quit prompt or the dialogs, and two
-  navigation keys in one batch each getting a frame. Not run on niri, Hyprland,
-  KWin, Mutter or X11, and the dialogs' X11 override-redirect panels never.
+  flow and dialog tests, a build of the panel's tree, and the window's key,
+  panel-click and request tests against crcbl's headless shell; Revert and
+  profile restore run the CLI's own `restore::revert` and `apply::bind`. Not run
+  on niri, Hyprland, KWin, Mutter or X11, and the dialogs' X11 override-redirect
+  panels never.
 - **The GUI e2e hung twice in CI, cause not found** (2026-11-10, runs
   42793558495 and 42798488907, at a9db874 and after): the last output was
   `swaymsg create_output`'s reply in the hotplug step, then nothing until the

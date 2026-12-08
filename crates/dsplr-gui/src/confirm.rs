@@ -79,6 +79,19 @@ impl Confirming {
         (confirming, events, skipped)
     }
 
+    /// A confirm whose dialogs could not be opened: the main window's bar
+    /// asks instead, with no GPU needed.
+    #[cfg(test)]
+    pub(crate) const fn without_panels(id: u64, (deadline, watchdog): (Instant, Instant)) -> Self {
+        Self {
+            id,
+            deadline,
+            watchdog,
+            panels: Panels::empty(),
+            frames: Vec::new(),
+        }
+    }
+
     /// The confirm this answers.
     pub const fn id(&self) -> u64 {
         self.id

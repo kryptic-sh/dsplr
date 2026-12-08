@@ -66,6 +66,16 @@ impl Editor {
         let Some(output) = draw(self, viewport, &Theme::default(), None, "").hit(at) else {
             return false;
         };
+        self.press_output(viewport, at, output)
+    }
+
+    /// A press of the primary button at `at` in a window of `viewport` on an
+    /// already hit-tested `output`: selects `output` and starts dragging it
+    /// when it is placed on the canvas.
+    pub fn press_output(&mut self, viewport: Size, at: Point, output: usize) -> bool {
+        if self.drag.is_some() || output >= self.pending.entries.len() {
+            return false;
+        }
         self.select(Some(output));
         let state = &self.pending.entries[output].state;
         if on_canvas(state) {

@@ -197,6 +197,11 @@ impl Panels {
         }
     }
 
+    #[cfg(test)]
+    pub(crate) const fn empty() -> Self {
+        Self { panels: Vec::new() }
+    }
+
     pub fn is_empty(&self) -> bool {
         self.panels.is_empty()
     }
