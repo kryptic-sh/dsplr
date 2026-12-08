@@ -75,8 +75,8 @@ pub enum SaveError {
 /// not write (`icc`, the SDR keys). A file that is not Lua dsplr can read,
 /// or that has a call naming no output, carries nothing over.
 ///
-/// Outputs are named by description where they have a serial
-/// ([`MonitorNaming::Description`]).
+/// Outputs are named by description where they have a serial and no other
+/// entry shares that description ([`MonitorNaming::Description`]).
 ///
 /// # Errors
 ///
@@ -233,10 +233,10 @@ fn with_nothing_kept(layout: &Layout, ruled: &[Option<OutputId>]) -> MonitorsLua
 /// `desc:` is a strict prefix of, else last. An entry placed earlier whose
 /// `desc:` is a prefix of this one's is also a prefix of that one's, so it
 /// is already before it and stays so.
-fn in_hyprland_order(entries: Vec<OutputEntry>) -> Vec<OutputEntry> {
+fn in_hyprland_order(layout: &Layout, entries: Vec<OutputEntry>) -> Vec<OutputEntry> {
     let mut ordered: Vec<(Option<String>, OutputEntry)> = Vec::with_capacity(entries.len());
     for entry in entries {
-        let desc = output_name(&entry, NAMING)
+        let desc = output_name(layout, &entry, NAMING)
             .and_then(|name| name.strip_prefix("desc:").map(str::to_owned));
         let at = desc
             .as_deref()
@@ -276,7 +276,7 @@ fn merged(
     let rule_id = |rule: &ReadRule| output_id(&rule.name);
     let mut extras: Vec<(String, Vec<String>)> = Vec::new();
     let mut keep_extra = |entry: &OutputEntry, extra: Vec<String>| {
-        if let Some(name) = output_name(entry, NAMING).filter(|_| !extra.is_empty()) {
+        if let Some(name) = output_name(layout, entry, NAMING).filter(|_| !extra.is_empty()) {
             extras.push((name, extra));
         }
     };
@@ -344,7 +344,7 @@ fn merged(
                     output: None,
                     state: dsplr_model::OutputState::default(),
                 };
-                if let Some(name) = output_name(&placeholder, NAMING) {
+                if let Some(name) = output_name(layout, &placeholder, NAMING) {
                     verbatim.push((name, rule.text.clone()));
                 }
                 placeholder
@@ -379,20 +379,27 @@ fn merged(
 ///   would match to its monitor (one cut mid-word, `desc:BOE 0x0A`, matches
 ///   `BOE 0x0AFC`), else before them all.
 ///
-/// A live port rule is written for a monitor without a serial, so it cannot
+/// A live port rule is written for a monitor without a serial, or one
+/// sharing its description with another connected monitor, so it cannot
 /// also be placed after a kept `desc:` rule whose monitor may later be
 /// plugged into that port: Hyprland would use the port rule for it. That
-/// conflict needs a `desc:` rule cut mid-word, which neither dsplr nor
-/// nwg-displays writes; the monitor connected now wins it.
+/// conflict arises only with a `desc:` rule cut mid-word (which neither
+/// dsplr nor nwg-displays writes) or a kept `desc:` rule whose shorter
+/// serial prefixes twins' shared serial; the monitor connected now wins it.
 fn rule_order(kept: Vec<OutputEntry>, live: Vec<OutputEntry>) -> Vec<OutputEntry> {
+    let all = Layout {
+        entries: kept.iter().chain(&live).cloned().collect(),
+        ..Default::default()
+    };
     let desc = |entry: &OutputEntry| {
-        output_name(entry, NAMING).and_then(|name| name.strip_prefix("desc:").map(str::to_owned))
+        output_name(&all, entry, NAMING)
+            .and_then(|name| name.strip_prefix("desc:").map(str::to_owned))
     };
     let (kept_descs, kept_ports): (Vec<_>, Vec<_>) =
         kept.into_iter().partition(|entry| desc(entry).is_some());
     let (live_descs, live_ports): (Vec<_>, Vec<_>) =
         live.into_iter().partition(|entry| desc(entry).is_some());
-    let descs = in_hyprland_order(kept_descs.into_iter().chain(live_descs).collect());
+    let descs = in_hyprland_order(&all, kept_descs.into_iter().chain(live_descs).collect());
     // Each live port rule's place: after the desc rule at that index, or
     // before them all.
     let mut after: Vec<Vec<OutputEntry>> = vec![Vec::new(); descs.len()];
@@ -1335,5 +1342,136 @@ hl.monitor({ output = "DP-9", mode = "1920x1080@60", position = "2560x0", scale 
 
         config.save(&live(), None).unwrap();
         assert_eq!(config.read(), text, "saved again, the same");
+    }
+
+    /// Two connected monitors with the same make, model and serial (e.g. a
+    /// dummy `"0"` serial), side by side on `DP-1` and `DP-2`.
+    fn twins_layout() -> Layout {
+        let twin = |connector: &str, x: i32| OutputEntry {
+            id: OutputId::new("AOC", "Q27G4", "0", connector),
+            output: Some(Output {
+                connector: connector.into(),
+                description: "AOC Q27G4 0".into(),
+                physical_size_mm: None,
+                make: String::new(),
+                model: String::new(),
+                serial: String::new(),
+                modes: vec![Mode::new(2560, 1440, 120_000)],
+            }),
+            state: OutputState {
+                mode: Some(Mode::new(2560, 1440, 120_000)),
+                x,
+                ..OutputState::default()
+            },
+        };
+        Layout {
+            entries: vec![twin("DP-1", 0), twin("DP-2", 2560)],
+            ..Default::default()
+        }
+    }
+
+    /// Two connected monitors sharing a description are saved by connector,
+    /// not as two identical `desc:` rules where Hyprland would apply the
+    /// last to both.
+    #[test]
+    fn twin_monitors_are_saved_by_connector() {
+        let config = Config::new("");
+        let mut layout = twins_layout();
+        layout.entries.push(live().entries[1].clone());
+        config.save(&layout, None).unwrap();
+        let text = config.read();
+        assert!(text.contains("    output = \"DP-1\",\n"), "{text}");
+        assert!(text.contains("    output = \"DP-2\",\n"), "{text}");
+        assert!(
+            text.contains("    output = \"desc:AOC Q27G4 SERIAL0000001\",\n"),
+            "{text}"
+        );
+        assert!(!text.contains("desc:AOC Q27G4 0"), "{text}");
+
+        let file = read_monitors_lua(&text).unwrap();
+        let positions: Vec<(OutputId, i32)> = file
+            .layout
+            .entries
+            .iter()
+            .map(|e| (e.id.clone(), e.state.x))
+            .collect();
+        assert_eq!(
+            positions,
+            [
+                (OutputId::Connector("DP-1".into()), 0),
+                (OutputId::Connector("DP-2".into()), 2560),
+                (OutputId::Description("AOC Q27G4 SERIAL0000001".into()), 0),
+            ]
+        );
+    }
+
+    /// Extras (`unknown` keys) and `vrr` carried over from an existing rule
+    /// stay attached to each twin's connector rule rather than being keyed
+    /// under the unused `desc:` name and dropped.
+    #[test]
+    fn twin_monitors_carry_over_extras_and_vrr_from_existing_rules() {
+        // From per-connector rules.
+        let config = Config::new("");
+        let old = concat!(
+            r#"hl.monitor({ output = "DP-1", mode = "1920x1080@60", position = "0x0", scale = 1, vrr = 1, sdrbrightness = 1.1 })"#,
+            "\n",
+            r#"hl.monitor({ output = "DP-2", mode = "1920x1080@60", position = "1920x0", scale = 1, vrr = 2, sdrbrightness = 1.3 })"#,
+            "\n",
+        );
+        fs::write(config.monitors(), old).unwrap();
+        let saved = config.save(&twins_layout(), Some(old)).unwrap();
+        assert!(saved.kept.is_empty());
+        let text = config.read();
+        let dp1_start = text.find(r#"output = "DP-1""#).unwrap();
+        let dp2_start = text.find(r#"output = "DP-2""#).unwrap();
+        let dp1_block = &text[dp1_start..dp2_start];
+        let dp2_block = &text[dp2_start..];
+        assert!(dp1_block.contains("    vrr = 1,\n"), "{text}");
+        assert!(dp1_block.contains("    sdrbrightness = 1.1,\n"), "{text}");
+        assert!(dp2_block.contains("    vrr = 2,\n"), "{text}");
+        assert!(dp2_block.contains("    sdrbrightness = 1.3,\n"), "{text}");
+
+        // From a single `desc:` rule (e.g. written when only one twin was
+        // connected) matching both twins.
+        let config = Config::new("");
+        let old = r#"hl.monitor({ output = "desc:AOC Q27G4 0", mode = "1920x1080@60", position = "0x0", scale = 1, vrr = 1, icc = "/a.icc" })"#;
+        fs::write(config.monitors(), old).unwrap();
+        let saved = config.save(&twins_layout(), Some(old)).unwrap();
+        assert!(saved.kept.is_empty());
+        let text = config.read();
+        assert!(!text.contains("desc:AOC Q27G4 0"), "{text}");
+        assert_eq!(text.matches("    vrr = 1,\n").count(), 2, "{text}");
+        assert_eq!(text.matches("    icc = \"/a.icc\",\n").count(), 2, "{text}");
+    }
+
+    /// Twins written by connector count as live port rules in `rule_order`,
+    /// so both are placed after a kept `desc:` rule whose prefix Hyprland
+    /// would match to their description, and before an unrelated kept
+    /// `desc:` rule (so that monitor keeps its rule if later plugged into
+    /// `DP-1` or `DP-2`), while a kept port rule stays first.
+    #[test]
+    fn twin_monitors_come_after_a_kept_prefix_desc_rule() {
+        let config = Config::new("");
+        let old = concat!(
+            r#"hl.monitor({ output = "desc:AOC Q27G", mode = "1920x1080@60", position = "0x0", scale = 1 })"#,
+            "\n",
+            r#"hl.monitor({ output = "desc:Dell U2720Q X1", mode = "1920x1080@60", position = "0x0", scale = 1 })"#,
+            "\n",
+            r#"hl.monitor({ output = "DP-9", mode = "1920x1080@60", position = "0x0", scale = 1 })"#,
+            "\n",
+        );
+        fs::write(config.monitors(), old).unwrap();
+        let saved = config.save(&twins_layout(), Some(old)).unwrap();
+        assert_eq!(saved.kept.len(), 3);
+        let text = config.read();
+        let at = |needle: &str| {
+            text.find(needle)
+                .unwrap_or_else(|| panic!("{needle} in {text}"))
+        };
+        assert!(at(r#""DP-9""#) < at(r#""desc:AOC Q27G""#), "{text}");
+        assert!(at(r#""desc:AOC Q27G""#) < at(r#""DP-1""#), "{text}");
+        assert!(at(r#""desc:AOC Q27G""#) < at(r#""DP-2""#), "{text}");
+        assert!(at(r#""DP-1""#) < at(r#""desc:Dell U2720Q X1""#), "{text}");
+        assert!(at(r#""DP-2""#) < at(r#""desc:Dell U2720Q X1""#), "{text}");
     }
 }

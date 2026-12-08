@@ -514,10 +514,6 @@ milestone:
   is niri's own choice, which `Layout::differences` is meant to show;
   `Capabilities::scale_steps` covers only the wire's roundings. Why niri picks
   it was not looked into.
-- **Hyprland has no fallback for two monitors with one description**: the sway
-  writer names them by connector, but `monitors.lua` would get two `desc:` rules
-  with the same text, and Hyprland would apply the last to both. Not fixed; the
-  same check as `sway::output_name` would do.
 - **A symbolic link at the saved file is refused** (`FileError::Symlink`, for
   `monitors.lua` and sway's `outputs`), even with `--force`: the atomic rename
   would replace the link with a file, so the change would never reach its target

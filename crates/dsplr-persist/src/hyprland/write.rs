@@ -24,7 +24,8 @@ pub enum WriteError {
 }
 
 /// The `hl.monitor({ … })` call for one entry of `layout`, ending in a
-/// newline. `layout` is needed to name the output it mirrors.
+/// newline. `layout` is needed to tell whether the entry's description is
+/// its own ([`super::output_name`]) and to name the output it mirrors.
 ///
 /// What is written, and why:
 /// - `disabled = false` on every enabled output, and `mirror = ""` when it
@@ -61,7 +62,8 @@ fn monitor_call_with(
     naming: MonitorNaming,
     extra: &[String],
 ) -> Result<String, WriteError> {
-    let name = output_name(entry, naming).ok_or_else(|| WriteError::NoName(entry.id.clone()))?;
+    let name =
+        output_name(layout, entry, naming).ok_or_else(|| WriteError::NoName(entry.id.clone()))?;
     let state = &entry.state;
     let mut fields = vec![format!("output = {}", lua_string(&name))];
     if !state.enabled {
@@ -129,7 +131,7 @@ pub fn monitor_calls(file: &MonitorsLua, naming: MonitorNaming) -> Result<String
         .entries
         .iter()
         .map(|entry| {
-            let name = output_name(entry, naming);
+            let name = output_name(&file.layout, entry, naming);
             if let Some(text) = by_name(&file.verbatim, name.as_deref()) {
                 return Ok(format!("{}\n", text.trim_end()));
             }
@@ -424,6 +426,50 @@ hl.monitor({
         assert!(
             call.contains("    mirror = \"desc:Dell U2720Q X1\",\n"),
             "{call}"
+        );
+    }
+
+    #[test]
+    fn monitors_sharing_a_description_are_written_by_connector() {
+        let twin = |connector: &str, x: i32| OutputEntry {
+            id: OutputId::new("AOC", "Q27G4", "0", connector),
+            output: Some(Output {
+                connector: connector.into(),
+                description: "AOC Q27G4 0".into(),
+                physical_size_mm: None,
+                make: String::new(),
+                model: String::new(),
+                serial: String::new(),
+                modes: vec![],
+            }),
+            state: OutputState {
+                mode: Some(Mode::new(2560, 1440, 120_000)),
+                x,
+                ..OutputState::default()
+            },
+        };
+        let mut layout = owners_layout();
+        layout.entries.extend([twin("DP-1", 0), twin("DP-2", 2560)]);
+
+        let first = monitor_call(&layout, &layout.entries[2], MonitorNaming::Description).unwrap();
+        let second = monitor_call(&layout, &layout.entries[3], MonitorNaming::Description).unwrap();
+        assert!(first.contains("    output = \"DP-1\",\n"), "{first}");
+        assert!(second.contains("    output = \"DP-2\",\n"), "{second}");
+
+        let file = MonitorsLua {
+            layout,
+            ..Default::default()
+        };
+        let text = monitor_calls(&file, MonitorNaming::Description).unwrap();
+        assert!(text.contains("    output = \"DP-1\",\n"), "{text}");
+        assert!(text.contains("    output = \"DP-2\",\n"), "{text}");
+        assert!(
+            text.contains("    output = \"desc:AOC Q27G4 SERIAL0000001\",\n"),
+            "unique monitor still uses desc: {text}"
+        );
+        assert!(
+            !text.contains("desc:AOC Q27G4 0"),
+            "shared description must not be written: {text}"
         );
     }
 }

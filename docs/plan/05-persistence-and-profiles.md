@@ -32,11 +32,14 @@ that happens differs by desktop, and the GUI and CLI say which way it happened
   the Lua config, so `persist` there is `Unsupported`, saying dsplr writes only
   the Lua config's `monitors.lua` (the owner's call, 2026-11-09).
 - Outputs are written by **description** (`desc:AOC Q27G4 18DQ2HA004850`) when
-  the serial is non-empty, so a monitor keeps its settings on another port; by
-  connector name otherwise. A GUI toggle names them all by connector instead, as
-  nwg-displays does (the owner's answer to [12](12-open-questions.md)'s question
-  4). Hyprland matches `desc:X` when the monitor's description _starts with_ X,
-  so an empty or serial-less description is never written.
+  the serial is non-empty and no other connected monitor has that description,
+  so a monitor keeps its settings on another port; by connector name otherwise,
+  so two monitors reporting the same description each keep their own instead of
+  getting two identical `desc:` rules (where Hyprland would apply the last to
+  both). A GUI toggle names them all by connector instead, as nwg-displays does
+  (the owner's answer to [12](12-open-questions.md)'s question 4). Hyprland
+  matches `desc:X` when the monitor's description _starts with_ X, so an empty
+  or serial-less description is never written.
 - Every call states every setting dsplr owns (`disabled = false`,
   `mirror = ""`): Hyprland merges a rule onto the existing one of the same name,
   so a setting left out keeps its old value. Positions are always explicit.
