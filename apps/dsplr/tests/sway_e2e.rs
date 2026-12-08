@@ -831,8 +831,10 @@ fn plugged(before: &Layout, now: &Layout) -> String {
 /// restores one: not its own applies, not a change made by hand, not a set
 /// of outputs no profile is for. Each restore is kept, so its watchdog
 /// stands down; while another change waits to be kept, it waits; SIGTERM
-/// during a restore lets it finish. On a sway of its own, since sway numbers
-/// each new output afresh and other tests name the harness's.
+/// during a restore lets it finish; and when sway is killed and started
+/// again in the same runtime directory, it reconnects and restores again.
+/// On a sway of its own, since sway numbers each new output afresh and
+/// other tests name the harness's.
 async fn watch_restores_profiles_as_outputs_come_and_go(runtime: &Path) {
     let sway = FreshSway::start("watch", 2).await;
     let start = sway.wlr.snapshot().await.expect("snapshot");
@@ -1011,6 +1013,44 @@ async fn watch_restores_profiles_as_outputs_come_and_go(runtime: &Path) {
         "from the layout before it"
     );
     let (code, text) = dsplr(&["profile", "rm", "slow"]);
+    assert_eq!(code, Some(0), "{text}");
+
+    // Sway killed and started again in the same runtime directory: the watch
+    // sees the connection drop, retries with backoff, reconnects once sway
+    // is back on the same Wayland socket, and restores the profile again.
+    let reconnected = edited(&start, |layout| {
+        entry_mut(layout, "HEADLESS-2").state.y = y2 + 200;
+    });
+    saved("reconnected", reconnected);
+    sway.wlr.apply(&start).await.expect("sway applies it");
+    let earlier = any_revert_point().map(|point| point.token);
+    let watcher = Watcher::start(
+        dsplr_on(&sway, &["watch"]),
+        runtime.join("watch-reconnect.log"),
+    );
+    let reconnected_shown =
+        |layout: &Layout| layout.entries.len() == count && y(layout) == y2 + 200;
+    watcher
+        .restored(|| listed(&sway), 1, "reconnected", reconnected_shown)
+        .await;
+    let first = kept_since(earlier.as_deref()).await;
+    let old_wayland = sway.wayland.clone();
+    let stopped = sway.stop();
+    watcher
+        .said("dsplr: stopped following the displays' changes:")
+        .await;
+    watcher
+        .said("dsplr: trying to reach the desktop again")
+        .await;
+    let sway = stopped.start(count).await;
+    assert_eq!(sway.wayland, old_wayland);
+    watcher.said("dsplr: following the displays again").await;
+    watcher
+        .restored(|| listed(&sway), 2, "reconnected", reconnected_shown)
+        .await;
+    kept_since(Some(&first.token)).await;
+    watcher.stop();
+    let (code, text) = dsplr(&["profile", "rm", "reconnected"]);
     assert_eq!(code, Some(0), "{text}");
     let (code, text) = dsplr(&["profile", "list"]);
     assert_eq!((code, &*text), (Some(0), "no profiles\n"));
@@ -1243,6 +1283,31 @@ async fn save_writes_outputs_and_asks_before_replacing_one(backend: &Backend) {
     let (code, text) = dsplr(&["save", "--force"]);
     assert_eq!(code, Some(0), "{text}");
     reload_until(backend, &start).await;
+
+    // A file containing a catch-all (`output *`): saving keeps it at the top
+    // (before the connected outputs' blocks, so their settings win) and says
+    // so, both when replacing another tool's file and on a later save over
+    // dsplr's own file.
+    let catch_all = "output * scale 2\n";
+    std::fs::write(&outputs, catch_all).expect("written");
+    for args in [&["save", "--yes"][..], &["save"][..]] {
+        let (code, text) = dsplr(args);
+        assert_eq!(code, Some(0), "{args:?}: {text}");
+        assert!(
+            text.contains("kept its `output *` commands"),
+            "{args:?}: {text}"
+        );
+        assert!(!text.contains("kept the settings"), "{args:?}: {text}");
+        let saved = read();
+        assert_eq!(ownership(&saved, Comment::Hash), Ownership::Managed);
+        assert!(saved.contains(catch_all), "{args:?}: {saved}");
+        assert!(
+            saved.find("output *").expect("catch-all")
+                < saved.find("output HEADLESS-1").expect("HEADLESS-1"),
+            "catch-all kept before the connected outputs:\n{saved}"
+        );
+        reload_until(backend, &start).await;
+    }
 
     // A readable file naming the connected outputs by sway's identifier
     // (`Unknown Unknown Unknown`: headless outputs report no make, model or

@@ -150,7 +150,22 @@ pub struct FreshSway {
     /// `SWAYSOCK` a dsplr run against it is given.
     pub wayland: PathBuf,
     pub swaysock: PathBuf,
-    _sway: Running,
+    runtime: PathBuf,
+    sway: Running,
+}
+
+/// A stopped [`FreshSway`], holding its private runtime directory so another
+/// sway can start in it and bind the same `WAYLAND_DISPLAY` socket path.
+pub struct StoppedSway {
+    runtime: PathBuf,
+}
+
+impl StoppedSway {
+    /// Starts a new sway in the same runtime directory, with `outputs`
+    /// outputs.
+    pub async fn start(self, outputs: usize) -> FreshSway {
+        FreshSway::start_in(self.runtime, outputs).await
+    }
 }
 
 /// A sway process, killed when dropped.
@@ -174,6 +189,12 @@ impl FreshSway {
             .mode(0o700)
             .create(&runtime)
             .expect("a runtime directory of its own");
+        Self::start_in(runtime, outputs).await
+    }
+
+    /// Starts a sway in an existing private runtime directory `runtime`,
+    /// with `outputs` outputs.
+    async fn start_in(runtime: PathBuf, outputs: usize) -> Self {
         let log = File::create(runtime.join("sway.log")).expect("its log");
         let sway = Running(
             Command::new("sway")
@@ -234,7 +255,36 @@ impl FreshSway {
             wlr,
             wayland,
             swaysock,
-            _sway: sway,
+            runtime,
+            sway,
+        }
+    }
+
+    /// Kills and reaps this sway, removing any stale Wayland or IPC sockets
+    /// it left behind in its runtime directory, and returns a handle to
+    /// start another sway in the same directory.
+    pub fn stop(self) -> StoppedSway {
+        drop(self.wlr);
+        drop(self.sway);
+        for entry in std::fs::read_dir(&self.runtime)
+            .expect("its runtime directory")
+            .filter_map(Result::ok)
+        {
+            let path = entry.path();
+            let stale = path
+                .file_name()
+                .and_then(|name| name.to_str())
+                .is_some_and(|name| name.starts_with("wayland-") || name.starts_with("sway-ipc."));
+            if stale {
+                match std::fs::remove_file(&path) {
+                    Ok(()) => {}
+                    Err(error) if error.kind() == std::io::ErrorKind::NotFound => {}
+                    Err(error) => panic!("removing {}: {error}", path.display()),
+                }
+            }
+        }
+        StoppedSway {
+            runtime: self.runtime,
         }
     }
 

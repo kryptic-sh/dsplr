@@ -2,14 +2,14 @@
 //! compositors, KDE Plasma, GNOME and X11 (`docs/plan/04-backends.md`).
 //!
 //! [`detect`] finds the backend for the running desktop and reports what it
-//! looked at. So far Hyprland, KDE Plasma, GNOME and wlroots compositors
-//! exist; all read and apply, wlroots and GNOME test, Hyprland persists to
-//! its Lua config, sway to its `outputs` file and niri to its
-//! `outputs.kdl`, KWin saves each layout it applies itself, and Mutter saves
-//! `monitors.xml` once GNOME Shell's dialog keeps it; other wlroots
+//! looked at. Hyprland, KDE Plasma, GNOME, wlroots compositors and X11
+//! ([`randr`]) all read, apply and follow output changes; wlroots and GNOME
+//! test; Hyprland persists to its Lua config, sway to its `outputs` file and
+//! niri to its `outputs.kdl`, KWin saves each layout it applies itself,
+//! Mutter saves `monitors.xml` once GNOME Shell's dialog keeps it, X11
+//! persists via dsplr's profile store with a login restore, and other wlroots
 //! compositors have no native persistence and use dsplr's profile store
-//! (`dsplr save --profile`). X11's backend ([`randr`]) reads the outputs
-//! and plans a layout, and does not apply one yet.
+//! (`dsplr save --profile`).
 //! Every backend but X11's is Linux-only; X11's is built where crcbl-x11
 //! is, Linux and FreeBSD (the `x11` cfg, `build.rs`; FreeBSD is not
 //! compiled here). On other targets [`Backend`] has no variants and

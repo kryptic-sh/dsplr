@@ -1,5 +1,6 @@
 //! `dsplr backend`, `dsplr list`, `dsplr apply` (with and without
-//! `--dry-run`), `dsplr restore --revert` and `dsplr save` against a real
+//! `--dry-run`), `dsplr restore --revert`, `dsplr save` and the refusal of
+//! `dsplr watch` without `--force` against a real
 //! KWin on its virtual backend, which has no test request and saves every
 //! layout it applies itself.
 //!
@@ -82,6 +83,15 @@ async fn dsplr_lists_applies_reverts_and_saves_on_kwin() {
     assert!(text.contains("custom modes"), "{text}");
     assert!(!text.contains("test before apply"), "{text}");
     assert!(!text.contains("gaps allowed"), "{text}");
+
+    // KWin restores its own layouts when outputs are plugged in, so
+    // `dsplr watch` is refused without --force, before it changes anything.
+    let (code, text) = dsplr(&["watch"]);
+    assert_eq!(code, Some(REFUSED), "{text}");
+    assert!(
+        text.contains("kde restores its own saved layouts") && text.contains("--force"),
+        "{text}"
+    );
 
     let (code, text) = dsplr(&["list", "--json"]);
     assert_eq!(code, Some(0), "{text}");

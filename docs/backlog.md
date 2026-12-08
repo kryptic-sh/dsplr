@@ -252,12 +252,12 @@ milestone:
   owner): `dsplr save` keeps every Hyprland `output = ""` call and sway
   `output *` command of a file it can read, says so (`Saved::kept_catch_all`),
   and never writes one; `dsplr list`, the GUI and profiles cannot show or set
-  one. Building `Layout::fallback` is the alternative there. Verified by unit
-  tests only (`dsplr-persist`'s Hyprland reader and saver, sway's saver, the
-  CLI's message); no e2e saves over a file with a catch-all. niri's lack of a
-  catch-all is from plan 05's account of how niri 26.04 matches names, not a
-  test of an `output "*"` node. KDE and GNOME keep their own configs, which
-  dsplr does not write.
+  one. Building `Layout::fallback` is the alternative there. Saving over a sway
+  file with `output *` is covered in `apps/dsplr/tests/sway_e2e.rs`; Hyprland's
+  `output = ""` is verified by unit tests only (`dsplr-persist`'s Hyprland
+  reader and saver, the CLI's message). niri's lack of a catch-all is from plan
+  05's account of how niri 26.04 matches names, not a test of an `output "*"`
+  node. KDE and GNOME keep their own configs, which dsplr does not write.
 - **The KDE and GNOME e2e run only in CI** (`kwin_e2e.rs` and `mutter_e2e.rs` in
   both crates, under `tests/e2e/headless-kwin.sh` and `headless-mutter.sh`): the
   owner's machine has neither `kwin_wayland` nor `mutter`. Green in CI run
@@ -333,26 +333,22 @@ milestone:
   reads it). The non-Linux arm of `detect_named` is checked only by
   `cargo clippy -p dsplr-backend --target x86_64-pc-windows-gnu`. Not run on
   Hyprland, KDE or GNOME with it.
-- **KDE custom modes run only in CI's KWin, and not yet**: the two-step apply
+- **KDE custom modes run only in CI's KWin**: the two-step apply
   (`kde::Connection::apply`: the mode list, then the layout at the mode KWin
-  made) is unit-tested on its plan (`kde::plan`'s lists, kept custom modes,
-  `add_cvt` from version 22, the mode object chosen) and on picking the new mode
-  (`connection::new_mode`), not against KWin. The KDE e2e now applies two custom
-  modes to a virtual output and checks both stay listed, and the CLI's sets one
-  with `dsplr set <last> --mode 1280x720@60 --yes`; they run only in CI.
-  Unchecked until then: that virtual outputs take custom modes, how far KWin's
-  refresh lands from the one asked (the e2e allows 1 Hz), whether it re-creates
-  kept custom modes as new objects, and whether a configuration holding only
-  mode lists is applied. The refresh KWin makes is reported as a read-back
-  difference rather than taken as asked, and a custom mode of a change reverted
-  after it was applied stays in KWin's list, unused: dsplr cannot remove one
-  (one whose layout was not applied is taken out again). Reduced blanking is
-  always off for a new mode; CVT timings are not offered for one. On management
-  versions 18 to 21 (no `add_cvt`), the custom modes KWin already lists go back
-  in each list sent by their size, the refresh KWin computed and reduced
-  blanking, so KWin makes their timings again from that refresh, which can move
-  it a little each time a list is sent; lists are sent only for an apply that
-  adds a mode, so the drift is per such apply, not per apply. Not observed.
+  made) is covered by `kwin_e2e.rs` in both `dsplr-backend` (applying two custom
+  modes to a virtual output and checking both stay listed) and `dsplr`
+  (`dsplr set <last> --mode 1280x720@60 --yes`), both green in CI runs
+  46145200190 and 48163274197. Remaining caveats: the refresh KWin makes is
+  reported as a read-back difference rather than taken as asked, and a custom
+  mode of a change reverted after it was applied stays in KWin's list, unused:
+  dsplr cannot remove one (one whose layout was not applied is taken out again).
+  Reduced blanking is always off for a new mode; CVT timings are not offered for
+  one. On management versions 18 to 21 (no `add_cvt`), the custom modes KWin
+  already lists go back in each list sent by their size, the refresh KWin
+  computed and reduced blanking, so KWin makes their timings again from that
+  refresh, which can move it a little each time a list is sent; lists are sent
+  only for an apply that adds a mode, so the drift is per such apply, not per
+  apply (not observed).
 - **KWin before the device registry**: KWin offers devices only through
   `kde_output_device_registry_v2` (version 21 or later) in 6.8; older Plasma 6
   releases published each `kde_output_device_v2` as a global instead, which
@@ -372,9 +368,10 @@ milestone:
   was seen on screen: the bar's text is checked as a string, not drawn, and a
   long bar line may be cut off on a narrow window.
 - **KWin's other output fields are not read**: EDID, EISA id, HDR, wide colour
-  gamut, ICC profile, brightness, max bits per colour and the rest. The EISA id
-  is the PNP vendor code plan 03 wants `make` normalised to, so it is the first
-  candidate once that normalisation is built.
+  gamut, ICC profile, brightness, max bits per colour and the rest. Make
+  normalisation (`PnpNames::make` in `dsplr-model` / `dsplr-persist`) is now
+  built, so KWin's EISA id (the PNP vendor code) is still unread and ready to
+  feed into it if KWin reports codes rather than names.
 - **An output KWin added or removed while a configuration was made** fails it
   with "One of the relevant outputs is no longer available", reported as a
   refusal (`Error::is_refusal`), not as stale: the reason is translated
@@ -596,13 +593,15 @@ milestone:
   layout turns off names none, is unit-tested (`match_screens`); which of the
   two matches named each panel in the headless sway GUI e2e was not observed;
   there both would name the same output.
-- **Key moves can leave negative positions**: `h j k l` and `H J K L` move one
-  output and nothing else, so a nudge left of x 0 leaves it at -10, which
-  wlroots and Hyprland take; only a drag's release lifts the layout off negative
-  positions (`Layout::make_non_negative`, plan 03). Lifting after key moves too
-  would make them shift every other output on that axis, as a drag does. And
-  `Layout::normalise`, the origin at 0,0 that XRandR requires, is to apply in
-  the RandR backend (M7), not in the editor.
+- **Key moves can leave negative positions**: on desktops without
+  `Capabilities::origin_required` (wlroots, Hyprland, KDE), `h j k l` and
+  `H J K L` move one output and nothing else, so a nudge left of x 0 leaves it
+  at -10, which wlroots and Hyprland take; only a drag's release lifts the
+  layout off negative positions (`Layout::make_non_negative`, plan 03). Lifting
+  after key moves too would make them shift every other output on that axis, as
+  a drag does. Where the backend requires the origin at 0,0
+  (`Capabilities::origin_required`: GNOME and X11), `Layout::normalise` is
+  applied by both the editor and the apply flow.
 - **The GUI's choices that are guesses, not rules from a desktop**: the offered
   scales where a mode lists none (quarter steps 0.5 to 3, or 1 to 3 whole;
   Hyprland's own "clean" scales are not consulted), `NUDGE_STEP` (10 layout
@@ -729,8 +728,8 @@ milestone:
   logind, whose `TakeControl` failed only because Hyprland holds the session.
   Run locally with xorg-server 21.1.26 and the dummy driver unpacked from Arch's
   packages into a scratch directory (`DSPLR_E2E_XORG`,
-  `DSPLR_E2E_XORG_MODULES`), not installed; the CI entry installs them in the VM
-  and had not run when this was written.
+  `DSPLR_E2E_XORG_MODULES`), not installed; the CI entry (`e2e xorg`) installs
+  them in the VM and passed in CI runs 46145200190 and 48163274197.
 - **X11 saving: choices made without the owner** (`dsplr_persist::login`, plan
   05's X11 section). Each is a call to confirm or change:
   - **Profile named by its outputs.** `dsplr save` on X11 names the profile from
@@ -765,9 +764,7 @@ milestone:
   Xorg's dummy driver (DUMMY0 asked to mirror DUMMY1 reads back as DUMMY1
   mirroring DUMMY0). On GNOME it is from reading `gnome::state` (the first
   connector of a logical monitor is read as the source, in Mutter's order), not
-  seen: whether Mutter keeps the order dsplr sends is unverified. GNOME's
-  primary output is read only on that first connector, so a mirror group read
-  back in another order would still show a primary difference; not handled.
+  seen: whether Mutter keeps the order dsplr sends is unverified.
 - **`dsplr watch` and plain `dsplr restore` do not know a desktop that restores
   its own layout on X11**: on Plasma on X11 detection picks `Randr`, whose
   `restores_on_hotplug` is false, so `dsplr watch` runs there without `--force`
@@ -821,28 +818,28 @@ milestone:
   created modes; the harness needs it.
 
 - **Where `dsplr watch` has run**: on sway (`sway_e2e.rs`: hotplug both ways, no
-  loop on its own applies, a change waiting to be kept, a reconnect), on niri
-  (`niri_e2e.rs`: the profile for the outputs at the start, then a clean stop; a
-  nested niri has one output and no way to add another, so no hotplug), and on
-  Hyprland (`hyprland_e2e.rs`, CI only, not yet run: an output created and
-  removed with `hyprctl output`, each time the matching profile restored). Not
-  run on KDE or GNOME, where it refuses to start without `--force` (checked on
-  GNOME); each backend's `Watch` is tested in its own e2e, and the daemon uses
-  nothing else from the backend that `dsplr restore` does not.
+  loop on its own applies, a change waiting to be kept, reconnect after sway
+  restarts), on niri (`niri_e2e.rs`: the profile for the outputs at the start,
+  then a clean stop; a nested niri has one output and no way to add another, so
+  no hotplug), and on Hyprland (`hyprland_e2e.rs`, CI only, green in runs
+  46145200190 and 48163274197: an output created and removed with
+  `hyprctl output`, each time the matching profile restored). Not run with
+  `--force` on KDE or GNOME, where it refuses to start without `--force`
+  (checked on GNOME in `mutter_e2e.rs`, green in CI; added to `kwin_e2e.rs`,
+  awaiting verification in CI `e2e kwin`); each backend's `Watch` is tested in
+  its own e2e, and the daemon uses nothing else from the backend that
+  `dsplr restore` does not.
 - **`dsplr watch` after a Hyprland restart**: Hyprland gives a new instance its
   own `HYPRLAND_INSTANCE_SIGNATURE`, and the watch keeps the old one from its
   environment, so detection finds no Hyprland and the watch gives up after its
   tries. Not observed; usually the session (and the watch with it) ends with
   Hyprland anyway. Finding the newest instance under `$XDG_RUNTIME_DIR/hypr/`
   would fix it.
-- **The reconnect was checked by hand only**: a second headless sway killed and
-  started again in the same runtime directory under a running watch, which said
-  it was following the displays again (2026-11-10). No e2e covers it.
-- **`dsplr watch`'s KDE and GNOME refusal**: checked once in
+- **`dsplr watch`'s KDE and GNOME refusal**: checked in
   `apps/dsplr/tests/mutter_e2e.rs` (`dsplr watch` exits `3` without `--force`),
-  green in CI run 42776828806. KDE's refusal has no e2e (`kwin_e2e.rs` does not
-  run `dsplr watch`), and neither has the same check after a reconnect (a
-  restart into another desktop).
+  green in CI run 42776828806; the matching check is added in
+  `apps/dsplr/tests/kwin_e2e.rs` and awaiting verification in CI (`e2e kwin`).
+  Neither has the same check after a reconnect (a restart into another desktop).
 - **Only `dsplr watch` waits for a change in flight**: the revert point's
   `guarded_until_unix_ms` makes the watch hold back while a `dsplr apply`, a
   `dsplr set` or the GUI waits to be kept. The other way round is not

@@ -3,9 +3,9 @@
 //! [`resources`] is dsplr's own form of what the server reports;
 //! [`snapshot`] reads it as a layout, and [`plan`] turns a layout into the
 //! requests that set it, by xrandr's algorithm. These need no server. The
-//! server is reached through crcbl-x11 ([`x11`], on Linux and FreeBSD
-//! only): its replies are read into a [`Snapshot`]. Sending the planned
-//! [`Operation`]s is not written yet, so applying on X11 is unsupported.
+//! server is reached through crcbl-x11 (on Linux and FreeBSD only): [`x11`]
+//! reads its replies into a [`Snapshot`] and applies the planned
+//! [`Operation`]s, and [`watch`] follows RandR's output changes.
 
 mod cvt;
 pub mod plan;
