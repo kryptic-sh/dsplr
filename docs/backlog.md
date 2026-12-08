@@ -717,13 +717,6 @@ milestone:
   profile was saved under, which autorandr does not record. Needs a decision
   (map by driver conventions, ask at import, or leave it to the RandR backend),
   and is said in the CHANGELOG and plan 05.
-- **A CRTC that reflects only in y refuses a flipped transform**: the RandR
-  planner sets a flipped transform as `RR_Reflect_X` with the same rotation
-  (`randr::plan::rotation`), and `can_use_rotation` refuses it on a CRTC whose
-  rotations offer `RR_Reflect_Y` but not `RR_Reflect_X`. The same picture is
-  `RR_Reflect_Y` turned half a turn further (`RRTransformCompute`), which xrandr
-  would be given by a user's `--reflect y` and succeed with. Trying that
-  equivalent before refusing would cover it; no such CRTC has been seen.
 - **What the Xorg dummy harness cannot show**
   (`DSPLR_E2E_X11_SERVER=xorg tests/e2e/headless-x11.sh`, `xorg_e2e.rs`):
   xf86-video-dummy 0.4.1 has no rotation or reflection, no EDID (every output is
@@ -822,11 +815,12 @@ milestone:
   snapshots and the planner's own reading of `xrandr.c`, not against xrandr on a
   real server. The Xvfb cases were checked against `xrandr --dryrun --verbose`
   there, and the custom-mode one by sending it. The flipped-transform mapping
-  (`RR_Reflect_X`) is read from the X server's `RRTransformCompute` and checked
-  against wlroots' `wlr_box_transform`, not seen on a monitor. Panning is
-  checked against the X server's `xf86RandR13VerifyPanningArea` as read, not on
-  a server. Xvfb resets when its last client disconnects unless started with
-  `-noreset`, which drops created modes; the harness needs it.
+  (`RR_Reflect_X`, and its `RR_Reflect_Y` half-turn equivalent) is read from the
+  X server's `RRTransformCompute` and checked against wlroots'
+  `wlr_box_transform`, not seen on a monitor. Panning is checked against the X
+  server's `xf86RandR13VerifyPanningArea` as read, not on a server. Xvfb resets
+  when its last client disconnects unless started with `-noreset`, which drops
+  created modes; the harness needs it.
 
 - **Where `dsplr watch` has run**: on sway (`sway_e2e.rs`: hotplug both ways, no
   loop on its own applies, a change waiting to be kept, a reconnect), on niri

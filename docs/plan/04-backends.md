@@ -558,8 +558,13 @@ GNOME on X11 only when chosen with `--backend randr`, as Mutter is found first.
   mode of that size. A flipped transform is `RR_Reflect_X` with the same
   rotation: `RRTransformCompute` reflects in the rotated frame, so the picture
   is flipped before it turns, as `wl_output.transform` defines the flipped
-  values. xrandr's and libxcvt's notices, which both ask to be kept with copies,
-  are in `crates/dsplr-backend/src/randr/LICENSES/`: xrandr's is an X11-style
+  values. Where a CRTC lacks the primary rotation or reflection (for example,
+  offering `RR_Reflect_Y` without `RR_Reflect_X`), the planner tries the
+  equivalent rotation half a turn further with both reflections toggled
+  (`RR_Reflect_Y` half a turn further for a flipped transform, or both
+  reflections half a turn further for an unflipped one) before refusing.
+  xrandr's and libxcvt's notices, which both ask to be kept with copies, are in
+  `crates/dsplr-backend/src/randr/LICENSES/`: xrandr's is an X11-style
   permission notice (HPND), libxcvt's is MIT.
 - **No test primitive** (`Unsupported`), **no per-output scale**, **no native
   persistence**: persistence is dsplr's store plus `dsplr restore` at login

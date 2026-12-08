@@ -16,7 +16,7 @@ use dsplr_model::{
     Layout, Mode, ModeHandle, OutputEntry, OutputId, OutputState, PnpNames, Transform,
 };
 
-use super::plan::{ModeRef, Note, Operation, PlanError, plan, rotation};
+use super::plan::{ModeRef, Note, Operation, PlanError, equivalent_rotation, plan, rotation};
 use super::resources::{
     CrtcInfo, CrtcXid, ModeInfo, ModeXid, OutputInfo, OutputXid, Panning, Rotation,
     ScreenResources, ScreenSize, SizeRange, Snapshot, mode_flags,
@@ -989,12 +989,20 @@ fn each_transform_shows_what_randr_shows_for_its_rotation() {
         } else {
             mode
         };
+        let primary = rotation(transform);
+        let alt = equivalent_rotation(primary);
+        assert_ne!(primary, alt, "{transform:?}");
         for point in [(0, 0), (100, 7), (1000, 3), (5, 900)] {
             let shown = wayland_destination(transform, content, point);
             assert_eq!(
-                randr_source(rotation(transform), mode, shown),
+                randr_source(primary, mode, shown),
                 point,
                 "{transform:?} at {point:?}"
+            );
+            assert_eq!(
+                randr_source(alt, mode, shown),
+                point,
+                "{transform:?} equivalent at {point:?}"
             );
         }
     }
@@ -1026,6 +1034,175 @@ fn a_flipped_transform_is_a_reflection_in_x() {
             rotation: Rotation::ROTATE_0 | Rotation::REFLECT_X,
             outputs: vec![EDP],
         }]
+    );
+}
+
+#[test]
+fn a_flipped_transform_falls_back_to_reflect_y_half_a_turn_further() {
+    let all_turns = Rotation(0xf);
+    let flipped_cases = [
+        (
+            Transform::Flipped,
+            Rotation::ROTATE_180 | Rotation::REFLECT_Y,
+        ),
+        (
+            Transform::Flipped90,
+            Rotation::ROTATE_270 | Rotation::REFLECT_Y,
+        ),
+        (
+            Transform::Flipped180,
+            Rotation::ROTATE_0 | Rotation::REFLECT_Y,
+        ),
+        (
+            Transform::Flipped270,
+            Rotation::ROTATE_90 | Rotation::REFLECT_Y,
+        ),
+    ];
+
+    // CRTCs supporting all rotations + REFLECT_Y only (no REFLECT_X):
+    // falls back to REFLECT_Y half a turn further, and reads back as asked.
+    let mut y_only = laptop();
+    for crtc in &mut y_only.crtcs {
+        crtc.rotations = all_turns | Rotation::REFLECT_Y;
+    }
+    for (asked, expected) in flipped_cases {
+        let mut entry = on("eDP-1", mode(1920, 1080, hz(M1080)), 0, 0);
+        entry.state.transform = asked;
+        let operations = ops(&y_only, &layout(vec![entry])).expect("plans");
+        let set_rotation = grabbed(&operations)
+            .iter()
+            .find_map(|op| match op {
+                Operation::SetCrtcConfig { rotation, .. } => Some(*rotation),
+                _ => None,
+            })
+            .expect("sets CRTC");
+        assert_eq!(set_rotation, expected, "{asked:?}");
+        assert_eq!(super::plan::transform(set_rotation), Some(asked));
+
+        let mut after = y_only.clone();
+        after.crtcs[0].rotation = set_rotation;
+        assert_eq!(
+            by_connector(&read(&after), "eDP-1").state.transform,
+            asked,
+            "read-back of {asked:?}"
+        );
+    }
+
+    // CRTCs supporting all rotations + REFLECT_X only (no REFLECT_Y):
+    // uses the primary REFLECT_X + same rotation.
+    let mut x_only = laptop();
+    for crtc in &mut x_only.crtcs {
+        crtc.rotations = all_turns | Rotation::REFLECT_X;
+    }
+    for (asked, _) in flipped_cases {
+        let mut entry = on("eDP-1", mode(1920, 1080, hz(M1080)), 0, 0);
+        entry.state.transform = asked;
+        let operations = ops(&x_only, &layout(vec![entry])).expect("plans");
+        let set_rotation = grabbed(&operations)
+            .iter()
+            .find_map(|op| match op {
+                Operation::SetCrtcConfig { rotation, .. } => Some(*rotation),
+                _ => None,
+            })
+            .expect("sets CRTC");
+        assert_eq!(set_rotation, rotation(asked), "{asked:?}");
+    }
+
+    // CRTCs supporting rotations only (neither reflection): still refused.
+    let mut no_reflect = laptop();
+    for crtc in &mut no_reflect.crtcs {
+        crtc.rotations = all_turns;
+    }
+    for (asked, _) in flipped_cases {
+        let mut entry = on("eDP-1", mode(1920, 1080, hz(M1080)), 0, 0);
+        entry.state.transform = asked;
+        assert_eq!(
+            ops(&no_reflect, &layout(vec![entry])),
+            Err(PlanError::Rotation {
+                connector: "eDP-1".into(),
+                transform: asked,
+            }),
+            "{asked:?}"
+        );
+    }
+}
+
+#[test]
+fn an_equivalent_rotation_still_requires_its_direction_and_works_for_unflipped() {
+    // ROTATE_0 | REFLECT_X | REFLECT_Y (no ROTATE_180) satisfies Rotate180.
+    let mut no_180 = xvfb();
+    no_180.crtcs[0].rotations = Rotation::ROTATE_0 | Rotation::REFLECT_X | Rotation::REFLECT_Y;
+    let mut entry = on("screen", mode(1920, 1080, 0), 0, 0);
+    entry.state.transform = Transform::Rotate180;
+    let operations = ops(&no_180, &layout(vec![entry])).expect("plans");
+    assert_eq!(
+        grabbed(&operations),
+        [Operation::SetCrtcConfig {
+            crtc: XVFB_CRTC,
+            mode: ModeRef::Listed(XVFB_1080),
+            x: 0,
+            y: 0,
+            rotation: Rotation::ROTATE_0 | Rotation::REFLECT_X | Rotation::REFLECT_Y,
+            outputs: vec![SCREEN],
+        }]
+    );
+
+    // ROTATE_0 | REFLECT_Y only (no ROTATE_180): Flipped needs ROTATE_180 | REFLECT_Y
+    // and is refused, whereas Flipped180 needs ROTATE_0 | REFLECT_Y and succeeds.
+    let mut rot0_y = xvfb();
+    rot0_y.crtcs[0].rotations = Rotation::ROTATE_0 | Rotation::REFLECT_Y;
+    let mut flipped = on("screen", mode(1920, 1080, 0), 0, 0);
+    flipped.state.transform = Transform::Flipped;
+    assert_eq!(
+        ops(&rot0_y, &layout(vec![flipped])),
+        Err(PlanError::Rotation {
+            connector: "screen".into(),
+            transform: Transform::Flipped,
+        })
+    );
+
+    let mut flipped180 = on("screen", mode(1920, 1080, 0), 0, 0);
+    flipped180.state.transform = Transform::Flipped180;
+    let operations = ops(&rot0_y, &layout(vec![flipped180])).expect("plans");
+    assert_eq!(
+        grabbed(&operations),
+        [Operation::SetCrtcConfig {
+            crtc: XVFB_CRTC,
+            mode: ModeRef::Listed(XVFB_1080),
+            x: 0,
+            y: 0,
+            rotation: Rotation::ROTATE_0 | Rotation::REFLECT_Y,
+            outputs: vec![SCREEN],
+        }]
+    );
+
+    // Multi-CRTC output: if one CRTC lacks REFLECT_X (offers REFLECT_Y) and
+    // the others offer both, the output falls back to REFLECT_Y; if one
+    // offers only REFLECT_X and another only REFLECT_Y, neither fits all.
+    let mut mixed = laptop();
+    mixed.crtcs[2].rotations = Rotation(0xf) | Rotation::REFLECT_Y;
+    let mut entry = on("eDP-1", mode(1920, 1080, hz(M1080)), 0, 0);
+    entry.state.transform = Transform::Flipped;
+    let operations = ops(&mixed, &layout(vec![entry.clone()])).expect("plans");
+    assert_eq!(
+        grabbed(&operations),
+        [Operation::SetCrtcConfig {
+            crtc: C1,
+            mode: ModeRef::Listed(M1080),
+            x: 0,
+            y: 0,
+            rotation: Rotation::ROTATE_180 | Rotation::REFLECT_Y,
+            outputs: vec![EDP],
+        }]
+    );
+
+    mixed.crtcs[0].rotations = Rotation(0xf) | Rotation::REFLECT_X;
+    assert_eq!(
+        ops(&mixed, &layout(vec![entry])),
+        Err(PlanError::Rotation {
+            connector: "eDP-1".into(),
+            transform: Transform::Flipped,
+        })
     );
 }
 
@@ -1435,6 +1612,10 @@ fn an_output_off_but_connected_reads_as_off() {
 fn a_rotation_reads_back_as_the_transform_that_sets_it() {
     for transform in Transform::ALL {
         assert_eq!(super::plan::transform(rotation(transform)), Some(transform));
+        assert_eq!(
+            super::plan::transform(equivalent_rotation(rotation(transform))),
+            Some(transform)
+        );
     }
     // A reflection in y is one in x half a turn further; both are half a
     // turn.

@@ -430,17 +430,27 @@ impl<'a> Planner<'a> {
 
         // `set_output_info`'s check, through `output_can_use_rotation`:
         // every CRTC that could drive the output must be able to turn it.
-        out.rotation = rotation(state.transform);
-        if !out
-            .possible
-            .iter()
-            .all(|&crtc| can_use_rotation(self.crtcs[crtc].info, out.rotation))
-        {
+        // Where a CRTC lacks the primary rotation or reflection (for
+        // example, offering `RR_Reflect_Y` without `RR_Reflect_X`), try
+        // the half-turn equivalent with both reflections toggled before
+        // refusing.
+        let primary = rotation(state.transform);
+        let alt = equivalent_rotation(primary);
+        let can_use = |rot| {
+            out.possible
+                .iter()
+                .all(|&crtc| can_use_rotation(self.crtcs[crtc].info, rot))
+        };
+        out.rotation = if can_use(primary) {
+            primary
+        } else if can_use(alt) {
+            alt
+        } else {
             return Err(PlanError::Rotation {
                 connector: connector(),
                 transform: state.transform,
             });
-        }
+        };
 
         let current_mode = out.crtc.and_then(|crtc| self.crtcs[crtc].info.mode);
         out.mode = Some(self.choose_mode(out.info, current_mode, mode)?);
@@ -1062,6 +1072,26 @@ pub const fn rotation(transform: Transform) -> Rotation {
     }
 }
 
+/// The other RandR rotation and reflection that shows the same picture as
+/// `rotation`: half a turn further with both reflections toggled.
+///
+/// `RRTransformCompute` reflects either axis in the rotated frame, so
+/// flipping both axes is a half turn; turning 180 degrees and toggling both
+/// reflections leaves the picture unchanged. For a flipped transform
+/// (`RR_Reflect_X`), this is `RR_Reflect_Y` half a turn further; for an
+/// unflipped one, both reflections half a turn further.
+pub(super) const fn equivalent_rotation(rotation: Rotation) -> Rotation {
+    let turn = match rotation.direction() {
+        Rotation::ROTATE_0 => Rotation::ROTATE_180,
+        Rotation::ROTATE_90 => Rotation::ROTATE_270,
+        Rotation::ROTATE_180 => Rotation::ROTATE_0,
+        Rotation::ROTATE_270 => Rotation::ROTATE_90,
+        other => other,
+    };
+    let reflect = rotation.reflection().0 ^ (Rotation::REFLECT_X.0 | Rotation::REFLECT_Y.0);
+    Rotation(turn.0 | reflect)
+}
+
 /// The transform a CRTC's rotation and reflection show: [`rotation`]'s
 /// inverse, which a flipped transform comes back from. `RR_Reflect_Y` is
 /// `RR_Reflect_X` turned half a turn further, and both reflections together
@@ -1106,7 +1136,33 @@ fn geometry(mode: &ModeInfo, rotation: Rotation) -> (i64, i64) {
 
 #[cfg(test)]
 mod tests {
-    use super::{ModeInfo, Panning, Rotation, panning_fits};
+    use dsplr_model::Transform;
+
+    use super::{
+        ModeInfo, Panning, Rotation, equivalent_rotation, geometry, panning_fits, rotation,
+        transform,
+    };
+
+    #[test]
+    fn equivalent_rotation_keeps_transform_and_geometry() {
+        let mode = ModeInfo {
+            width: 1920,
+            height: 1080,
+            ..ModeInfo::default()
+        };
+        for expected in Transform::ALL {
+            let primary = rotation(expected);
+            let alt = equivalent_rotation(primary);
+            assert_ne!(alt, primary, "{expected:?}");
+            assert_eq!(equivalent_rotation(alt), primary, "{expected:?}");
+            assert_eq!(transform(alt), Some(expected), "{expected:?}");
+            assert_eq!(
+                geometry(&mode, alt),
+                geometry(&mode, primary),
+                "{expected:?}"
+            );
+        }
+    }
 
     #[test]
     fn panning_fits_as_the_server_and_the_layout_need() {
