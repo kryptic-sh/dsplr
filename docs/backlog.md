@@ -789,15 +789,6 @@ milestone:
   said `--backend randr` warns under KDE and the watch refuses it; neither was
   ever built. Options: have the watch check `OWN_RESTORE` too on `Randr`, or
   make `restores_on_hotplug` take the desktop into account. Needs a decision.
-- **The sway CLI e2e leaves two revert watchdogs behind on every run**
-  (`apps/dsplr/tests/sway_e2e.rs`): two
-  `dsplr restore --revert --after 60 --token …` processes in the harness's
-  private runtime outlive the run, its compositor gone, so they can only fail
-  when their time comes. Seen after every sway run in M7's slices and ended by
-  hand (`kill` by PID, after checking their `XDG_RUNTIME_DIR` is the harness's).
-  Which test leaves them, and whether it is a kept change whose watchdog is not
-  ended or one the test meant to leave, is not checked. The X11 e2e collects its
-  own (`x11_support::watchdogs`); sway's does not.
 - **X11's watch after the server goes away is not tested**: `randr::Watch` ends
   with an error when `poll_event` finds the connection dead, and `dsplr watch`
   and the GUI connect again with their backoff, as on every backend; the X11 e2e

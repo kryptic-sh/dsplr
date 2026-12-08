@@ -337,7 +337,8 @@ and this project adheres to
   on. A change that can hide or move a screen asks to be kept and reverts after
   `confirm.timeout_secs` without a yes; a detached watchdog reverts it even if
   dsplr dies first, waiting long enough for dsplr's own apply and revert to run
-  to the backend's request timeouts first; what the watchdog does is written to
+  to the backend's request timeouts first, and is ended as soon as the change is
+  kept, reverted or discarded; what the watchdog does is written to
   `$XDG_STATE_HOME/dsplr/watchdog.log`, since its terminal may be gone. `--yes`
   keeps it without asking, and `--dry-run` checks without applying. Whatever the
   desktop did not take as asked is listed after the apply.

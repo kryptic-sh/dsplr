@@ -39,7 +39,8 @@ mod support;
 mod sway_support;
 
 use support::{
-    WATCH_RESTORE, Watcher, answered_on_a_terminal, edited, entry, entry_mut, on_a_terminal, plain,
+    WATCH_RESTORE, Watcher, answered_on_a_terminal, edited, entry, entry_mut, no_watchdogs,
+    on_a_terminal, plain, watchdogs,
 };
 use sway_support::{
     FreshSway, config_home, harness_runtime, no_outputs_file, outputs_up_to, reload_until,
@@ -133,8 +134,9 @@ async fn dsplr_applies_sets_and_reverts_on_sway() {
     kanshi_profiles_are_imported_and_restored(&backend).await;
     autorandr_profiles_are_imported_and_restored(&backend, &runtime).await;
     watch_restores_profiles_as_outputs_come_and_go(&runtime).await;
-    backend_flag_uses_the_one_named_or_says_why_not(&backend).await;
+    backend_flag_uses_the_one_named_or_says_why_not(&backend, &runtime).await;
     save_writes_outputs_and_asks_before_replacing_one(&backend).await;
+    no_watchdogs(&runtime, Duration::from_secs(2));
 }
 
 async fn apply_tests_on_a_dry_run_and_applies_and_reverts(backend: &Backend, runtime: &Path) {
@@ -1016,7 +1018,7 @@ async fn watch_restores_profiles_as_outputs_come_and_go(runtime: &Path) {
 
 /// `--backend`: the one named is the only one checked, never another in its
 /// place, and a change made through it is reverted through it too.
-async fn backend_flag_uses_the_one_named_or_says_why_not(backend: &Backend) {
+async fn backend_flag_uses_the_one_named_or_says_why_not(backend: &Backend, runtime: &Path) {
     // Not a backend's name: a usage error.
     let (code, text) = dsplr(&["--backend", "sway", "list"]);
     assert_eq!(code, Some(USAGE), "{text}");
@@ -1071,7 +1073,7 @@ async fn backend_flag_uses_the_one_named_or_says_why_not(backend: &Backend) {
 
     // A change under `--backend wlr` whose dsplr is killed at the prompt:
     // its watchdog was started with the flag, and reverts it.
-    let pid_file = harness_runtime().join("dsplr-set.pid");
+    let pid_file = runtime.join("dsplr-set.pid");
     let mut terminal = on_a_terminal(&format!(
         "echo $$ > {pid}; exec {dsplr} --backend wlr set HEADLESS-2 --pos {pos} \
          --confirm-timeout {secs}",
@@ -1092,9 +1094,12 @@ async fn backend_flag_uses_the_one_named_or_says_why_not(backend: &Backend) {
         tokio::time::sleep(Duration::from_millis(100)).await;
     }
     let token = revert_point().token;
-    let watchdogs = watchdog_command_lines(&token);
-    assert_eq!(watchdogs.len(), 1, "{watchdogs:?}");
-    assert!(watchdogs[0].ends_with(" --backend wlr"), "{watchdogs:?}");
+    let active = watchdogs(runtime);
+    assert_eq!(active.len(), 1, "{active:?}");
+    assert!(
+        active[0].contains(&token) && active[0].ends_with(" --backend wlr"),
+        "{active:?}"
+    );
     let pid = std::fs::read_to_string(&pid_file).expect("dsplr wrote its pid");
     let status = Command::new("kill")
         .args(["-KILL", pid.trim()])
@@ -1125,27 +1130,6 @@ const KILLED_CONFIRM: Duration = Duration::from_secs(15);
 /// How long that change's watchdog may take: `restore::watchdog_delay` for
 /// wlr's request timeout and [`KILLED_CONFIRM`], with room.
 const WATCHDOG: Duration = Duration::from_secs(120);
-
-/// The command lines of the running watchdogs for the change `token` names,
-/// read from `/proc`, their arguments joined with spaces.
-fn watchdog_command_lines(token: &str) -> Vec<String> {
-    let mut found = Vec::new();
-    for process in std::fs::read_dir("/proc").expect("/proc").flatten() {
-        // Processes come and go while it is read.
-        let Ok(line) = std::fs::read(process.path().join("cmdline")) else {
-            continue;
-        };
-        let args: Vec<String> = line
-            .split(|&byte| byte == 0)
-            .filter(|arg| !arg.is_empty())
-            .map(|arg| String::from_utf8_lossy(arg).into_owned())
-            .collect();
-        if args.iter().any(|arg| arg == "--after") && args.iter().any(|arg| arg == token) {
-            found.push(args.join(" "));
-        }
-    }
-    found
-}
 
 async fn save_writes_outputs_and_asks_before_replacing_one(backend: &Backend) {
     let outputs = no_outputs_file();

@@ -48,33 +48,3 @@ fn on_server(server: &str) -> PathBuf {
     );
     runtime
 }
-
-/// The command lines of the revert watchdogs (`dsplr restore --revert
-/// --after …`) started under the harness: those whose `XDG_RUNTIME_DIR` is
-/// `runtime`.
-pub fn watchdogs(runtime: &std::path::Path) -> Vec<String> {
-    let mut found = Vec::new();
-    for process in std::fs::read_dir("/proc").expect("/proc").flatten() {
-        // Processes come and go while it is read, and others' environments
-        // cannot be read: either is not one of these.
-        let (Ok(line), Ok(environ)) = (
-            std::fs::read(process.path().join("cmdline")),
-            std::fs::read(process.path().join("environ")),
-        ) else {
-            continue;
-        };
-        let words = |bytes: &[u8]| -> Vec<String> {
-            bytes
-                .split(|&byte| byte == 0)
-                .filter(|word| !word.is_empty())
-                .map(|word| String::from_utf8_lossy(word).into_owned())
-                .collect()
-        };
-        let args = words(&line);
-        let here = format!("XDG_RUNTIME_DIR={}", runtime.display());
-        if args.iter().any(|arg| arg == "--after") && words(&environ).contains(&here) {
-            found.push(args.join(" "));
-        }
-    }
-    found
-}

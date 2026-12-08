@@ -194,13 +194,24 @@ pub async fn drive(
             }),
             Step::Revert => Answer::Reverted(match &guard {
                 Some(Guard { path, point, .. }) => {
-                    restore::go_back(backend, path, point, say).await == Exit::Success
+                    let went_back =
+                        restore::go_back(backend, path, point, say).await == Exit::Success;
+                    if went_back && let Some(guard) = guard.take() {
+                        guard.process.end();
+                    }
+                    went_back
                 }
                 None => false,
             }),
             Step::Keep => Answer::Kept(match &guard {
                 Some(Guard { path, point, .. }) => {
-                    revert::keep(path, &point.token).map_err(|error| error.to_string())
+                    let kept = revert::keep(path, &point.token).map_err(|error| error.to_string());
+                    if kept.is_ok()
+                        && let Some(guard) = guard.take()
+                    {
+                        guard.process.end();
+                    }
+                    kept
                 }
                 None => Ok(true),
             }),
@@ -219,18 +230,20 @@ struct Guard {
     process: Watchdog,
 }
 
-/// A revert watchdog's process, reaped when it exits however the change
-/// ends, so a long-running dsplr (the GUI, `dsplr watch`) leaves no zombie
-/// behind each change.
+/// A revert watchdog's process, ended once its change is kept, reverted or
+/// discarded, or reaped when it exits if left running (when keeping or
+/// reverting failed, or the flow stopped before either), so a long-running
+/// dsplr (the GUI, `dsplr watch`) leaves no sleeping watchdog or zombie
+/// behind.
 struct Watchdog(Option<std::process::Child>);
 
 impl Watchdog {
-    /// Ends it now, for a change that sent nothing: there is nothing for it
-    /// to revert.
+    /// Ends it now and reaps it, for a change that no longer needs it:
+    /// discarded, kept or reverted.
     fn end(mut self) {
         if let Some(mut child) = self.0.take() {
             // Already gone is as good; a kill that fails leaves it to wake,
-            // find no revert point and exit, and the wait to reap it then.
+            // find its token gone and exit, and the wait to reap it then.
             let _ = child.kill();
             let _ = child.wait();
         }
@@ -238,9 +251,10 @@ impl Watchdog {
 }
 
 impl Drop for Watchdog {
-    /// A kept or reverted change's watchdog waits out its delay before it
-    /// finds its revert point gone and exits; a thread waits for it, so it
-    /// is reaped then. One that has exited is reaped here.
+    /// A watchdog left running (keeping or reverting failed, or the flow
+    /// stopped early) waits out its delay to revert; a thread waits for it,
+    /// so a long-running dsplr reaps it once it exits. One that has already
+    /// exited is reaped here.
     fn drop(&mut self) {
         let Some(mut child) = self.0.take() else {
             return;
@@ -505,6 +519,30 @@ mod tests {
             );
             std::thread::sleep(std::time::Duration::from_millis(50));
         }
+    }
+
+    /// Ending a watchdog terminates and reaps a sleeping child at once,
+    /// without waiting out its sleep.
+    #[cfg(target_os = "linux")]
+    #[test]
+    fn ending_a_watchdog_terminates_and_reaps_it_at_once() {
+        let child = std::process::Command::new("sleep")
+            .arg("60")
+            .spawn()
+            .expect("sleep starts");
+        let proc = std::path::PathBuf::from(format!("/proc/{}", child.id()));
+        let started = std::time::Instant::now();
+        super::Watchdog(Some(child)).end();
+        assert!(
+            started.elapsed() < std::time::Duration::from_secs(5),
+            "end waited instead of terminating"
+        );
+        // A zombie keeps its /proc entry until it is reaped.
+        assert!(
+            !proc.exists(),
+            "{} is still there: not reaped",
+            proc.display()
+        );
     }
 
     use dsplr_model::{Layout, LayoutMode, Mode, Output, OutputEntry, OutputId, OutputState};

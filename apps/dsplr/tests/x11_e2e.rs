@@ -6,7 +6,7 @@
 //! and gives dsplr a private state and config directory:
 //!
 //! ```text
-//! tests/e2e/headless-x11.sh cargo test -p dsplr --test x11_e2e -- --ignored
+//! tests/e2e/headless-x11.sh cargo test -p dsplr --test x11_e2e -- --ignored --test-threads=1
 //! ```
 //!
 //! `DSPLR_BIN` names the dsplr to run when it is not where Cargo built it
@@ -27,8 +27,10 @@ mod support;
 #[path = "../../../tests/e2e/x11_support.rs"]
 mod x11_support;
 
-use support::{Watcher, answered_on_a_terminal, entry, on_a_terminal, plain};
-use x11_support::{harness_runtime, watchdogs};
+use support::{
+    Watcher, answered_on_a_terminal, entry, no_watchdogs, on_a_terminal, plain, watchdogs,
+};
+use x11_support::harness_runtime;
 
 fn dsplr_bin() -> PathBuf {
     std::env::var_os("DSPLR_BIN").map_or_else(|| env!("CARGO_BIN_EXE_dsplr").into(), PathBuf::from)
@@ -149,6 +151,7 @@ fn changes_are_kept_reverted_and_reverted_by_the_watchdog() {
     assert_eq!(code, Some(REVERTED), "{text}");
     assert_eq!(size(), (1920, 1080));
     assert!(!revert.exists(), "{} left behind", revert.display());
+    no_watchdogs(&runtime, Duration::from_secs(2));
 
     // Killed at its prompt: its watchdog reverts it.
     let pid_file = runtime.join("dsplr-set.pid");
@@ -167,15 +170,17 @@ fn changes_are_kept_reverted_and_reverted_by_the_watchdog() {
         );
         std::thread::sleep(Duration::from_millis(100));
     }
-    // Its watchdog, among those of the changes kept before, which wait out
-    // their delay before they find their change kept.
+    // Only this change's watchdog: the kept and reverted ones above ended
+    // theirs.
     let token = dsplr_persist::revert::load(&revert)
         .expect("its revert point reads")
         .expect("its revert point")
         .token;
+    let active = watchdogs(&runtime);
+    assert_eq!(active.len(), 1, "{active:?}");
     assert!(
-        watchdogs(&runtime).iter().any(|line| line.contains(&token)),
-        "no watchdog for {token}"
+        active[0].contains(&token),
+        "no watchdog for {token}: {active:?}"
     );
     let pid = std::fs::read_to_string(&pid_file).expect("dsplr wrote its pid");
     let status = Command::new("kill")
@@ -193,6 +198,7 @@ fn changes_are_kept_reverted_and_reverted_by_the_watchdog() {
         );
         std::thread::sleep(Duration::from_millis(250));
     }
+    no_watchdogs(&runtime, Duration::from_secs(2));
 }
 
 /// The exit code of a change declined and reverted (`Exit::Reverted`).
@@ -253,6 +259,7 @@ async fn watch_restores_a_profile_and_follows_xrandr_s_changes() {
 
     let (code, text) = dsplr(&["profile", "rm", "small"]);
     assert_eq!(code, Some(0), "{text}");
+    no_watchdogs(&runtime, Duration::from_secs(2));
 }
 
 /// `dsplr` with each of `vars` set to its value, or unset with `None`, so
@@ -415,4 +422,5 @@ fn save_writes_a_profile_that_the_autostart_entry_restores() {
     for leftover in [&autostart, &profile] {
         std::fs::remove_file(leftover).expect("removed");
     }
+    no_watchdogs(&runtime, Duration::from_secs(2));
 }

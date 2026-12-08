@@ -70,8 +70,8 @@ fn open_log(path: &Path) -> io::Result<File> {
 /// `--backend` this one was given. It inherits the environment, which is how
 /// it reaches the desktop. Its messages go to the log at `log`
 /// ([`log_path`]), since the terminal may be gone when it fires. The process
-/// is returned so that a change which sent nothing can end it at once rather
-/// than leave it waiting.
+/// is returned so the change can end and reap it at once when it is kept,
+/// reverted or discarded, rather than leave it waiting.
 ///
 /// # Errors
 ///
