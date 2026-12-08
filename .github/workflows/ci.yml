@@ -23,8 +23,40 @@ concurrency:
   cancel-in-progress: ${{ !startsWith(github.ref, 'refs/tags/') }}
 
 jobs:
+  # On pull_request, compute which jobs and e2e desktops the changed files need.
+  # Pushes to main, tags, and workflow_dispatch run every job unconditionally.
+  changes:
+    name: scope changes
+    runs-on: ubuntu-latest
+    outputs:
+      fmt: ${{ steps.scope.outputs.fmt }}
+      clippy: ${{ steps.scope.outputs.clippy }}
+      machete: ${{ steps.scope.outputs.machete }}
+      deny: ${{ steps.scope.outputs.deny }}
+      audit: ${{ steps.scope.outputs.audit }}
+      test: ${{ steps.scope.outputs.test }}
+      leak_guard: ${{ steps.scope.outputs.leak_guard }}
+      smoke: ${{ steps.scope.outputs.smoke }}
+      e2e: ${{ steps.scope.outputs.e2e }}
+      e2e_matrix: ${{ steps.scope.outputs.e2e_matrix }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          # `0` is falsy in GHA expressions, so put the truthy `1` first.
+          fetch-depth: ${{ github.event_name != 'pull_request' && 1 || 0 }}
+      - name: Test scope script
+        run: python3 .github/scripts/test-scope-pr.py
+      - id: scope
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BASE_SHA: ${{ github.event.pull_request.base.sha }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+        run: python3 .github/scripts/scope-pr.py
+
   fmt:
     name: rustfmt
+    needs: changes
+    if: needs.changes.outputs.fmt == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -38,6 +70,8 @@ jobs:
 
   clippy:
     name: clippy
+    needs: changes
+    if: needs.changes.outputs.clippy == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -54,6 +88,8 @@ jobs:
 
   machete:
     name: cargo-machete (unused deps)
+    needs: changes
+    if: needs.changes.outputs.machete == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -64,6 +100,8 @@ jobs:
 
   deny:
     name: cargo-deny
+    needs: changes
+    if: needs.changes.outputs.deny == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -74,6 +112,8 @@ jobs:
 
   audit:
     name: cargo-audit
+    needs: changes
+    if: needs.changes.outputs.audit == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -86,6 +126,8 @@ jobs:
 
   test:
     name: test
+    needs: changes
+    if: needs.changes.outputs.test == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -106,6 +148,8 @@ jobs:
   # directories.
   leak-guard:
     name: no test writes real user state
+    needs: changes
+    if: needs.changes.outputs.leak_guard == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -147,6 +191,8 @@ jobs:
 
   smoke:
     name: build + smoke
+    needs: changes
+    if: needs.changes.outputs.smoke == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -186,45 +232,20 @@ jobs:
   # mirroring and a monitor plugged in. The harness runs it only when told
   # it may (it keeps Xorg off the system bus, so off logind, and off the
   # GPUs, and checks its log for both), which this VM is for.
+  # The desktop entries (hyprland, sway, niri, kwin, mutter, x11, xorg, gui)
+  # live in .github/scripts/scope-pr.py: pull requests run only the ones
+  # affected by the diff, while pushes to main, tags, and workflow_dispatch run
+  # all of them.
   e2e:
     name: e2e ${{ matrix.desktop }}
+    needs: changes
+    if: needs.changes.outputs.e2e == 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - desktop: hyprland
-            packages: hyprland kwin mesa
-            tests: dsplr-backend dsplr
-          - desktop: sway
-            packages: sway
-            tests: dsplr-backend dsplr
-          - desktop: niri
-            packages: sway niri mesa
-            tests: dsplr-backend dsplr
-          - desktop: kwin
-            packages: kwin mesa
-            tests: dsplr-backend dsplr
-          - desktop: mutter
-            packages: mutter mesa dbus
-            tests: dsplr-backend dsplr
-          - desktop: x11
-            packages: xorg-server-xvfb libxcb xorg-xrandr
-            tests: dsplr-backend dsplr
-          - desktop: xorg
-            harness: x11
-            test: xorg_e2e
-            packages: xorg-server xf86-video-dummy libxcb xorg-xrandr dbus
-            tests: dsplr-backend dsplr
-            env: DSPLR_E2E_X11_SERVER=xorg DSPLR_E2E_XORG_MAY_TAKE_SESSION=1
-          - desktop: gui
-            harness: sway
-            test: gui_e2e
-            packages: sway vulkan-swrast wtype grim
-            tests: dsplr
-            lib: dsplr-gui
-            env: VK_DRIVER_FILES=/usr/share/vulkan/icd.d/lvp_icd.json
+        include: ${{ fromJSON(needs.changes.outputs.e2e_matrix) }}
     env:
       IMAGE: https://geo.mirror.pkgbuild.com/images/latest/Arch-Linux-x86_64-cloudimg.qcow2
     steps:
@@ -302,3 +323,26 @@ jobs:
             echo "== VM console (tail)"; tail -n 60 vm-console.log
             exit 1
           fi
+
+  # Required-check gate: passes only if `changes` succeeded and every other job
+  # succeeded or was intentionally skipped by `changes`.
+  ci:
+    name: CI
+    if: always()
+    needs:
+      - changes
+      - fmt
+      - clippy
+      - machete
+      - deny
+      - audit
+      - test
+      - leak-guard
+      - smoke
+      - e2e
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - env:
+          NEEDS_JSON: ${{ toJSON(needs) }}
+        run: python3 .github/scripts/scope-pr.py --gate
