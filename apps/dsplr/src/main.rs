@@ -16,7 +16,7 @@ use std::sync::OnceLock;
 use std::time::Duration;
 
 use clap::builder::{PossibleValuesParser, TypedValueParser};
-use clap::{Args, Parser, Subcommand};
+use clap::{Args, CommandFactory, Parser, Subcommand};
 use dsplr_backend::{Backend, Detection, Named, detect, detect_named};
 use dsplr_config::Config;
 use dsplr_model::Layout;
@@ -33,20 +33,94 @@ mod save;
 mod set;
 mod watch;
 
+/// A display settings editor for Linux: an nwg-displays replacement.
+///
 /// Arrange, size and configure monitors on Hyprland, wlroots compositors,
-/// KDE Plasma, GNOME and X11.
+/// KDE Plasma, GNOME and X11. Running `dsplr` without a subcommand opens the
+/// GUI.
 #[derive(Debug, Parser)]
-#[command(version, about)]
+#[command(version)]
 struct Cli {
     /// Use this backend instead of detecting one, for testing, or for a
     /// desktop offering more than one way to drive its displays. It must be
     /// reachable here: dsplr says what it found missing (exit 6) rather than
-    /// use another. `randr` (or `x11`) reads and plans, and does not apply
-    /// yet.
+    /// use another.
     #[arg(long, global = true, value_name = "NAME", value_parser = backend_name())]
     backend: Option<Named>,
+    /// Print shell completions for SHELL and exit.
+    #[arg(long, value_name = "SHELL", exclusive = true)]
+    completions: Option<CompletionShell>,
+    /// Print the roff man page for dsplr and exit.
+    #[arg(long, exclusive = true)]
+    man: bool,
     #[command(subcommand)]
     command: Option<Command>,
+}
+
+/// A shell for which `--completions` prints completion definitions.
+#[derive(Debug, Clone, Copy, PartialEq, Eq, clap::ValueEnum)]
+enum CompletionShell {
+    Bash,
+    Zsh,
+    Fish,
+    Powershell,
+    Elvish,
+    Nushell,
+}
+
+impl CompletionShell {
+    fn generate(self, out: &mut dyn Write) {
+        let mut cmd = Cli::command();
+        let bin = "dsplr";
+        match self {
+            Self::Bash => clap_complete::generate(clap_complete::Shell::Bash, &mut cmd, bin, out),
+            Self::Zsh => clap_complete::generate(clap_complete::Shell::Zsh, &mut cmd, bin, out),
+            Self::Fish => clap_complete::generate(clap_complete::Shell::Fish, &mut cmd, bin, out),
+            Self::Powershell => {
+                clap_complete::generate(clap_complete::Shell::PowerShell, &mut cmd, bin, out);
+            }
+            Self::Elvish => {
+                clap_complete::generate(clap_complete::Shell::Elvish, &mut cmd, bin, out);
+            }
+            Self::Nushell => {
+                clap_complete::generate(clap_complete_nushell::Nushell, &mut cmd, bin, out);
+            }
+        }
+    }
+}
+
+impl Cli {
+    /// Parses CLI arguments and rejects combining `--completions` or `--man`
+    /// with a subcommand. `exclusive = true` already rejects combining them
+    /// with other flags (such as `--backend` or each other), while allowing
+    /// `--backend` before or after any subcommand.
+    fn parse_from_args<I, T>(args: I) -> Result<Self, clap::Error>
+    where
+        I: IntoIterator<Item = T>,
+        T: Into<std::ffi::OsString> + Clone,
+    {
+        let cli = Self::try_parse_from(args)?;
+        if cli.command.is_some() {
+            let flag = if cli.completions.is_some() {
+                Some("--completions <SHELL>")
+            } else if cli.man {
+                Some("--man")
+            } else {
+                None
+            };
+            if let Some(flag) = flag {
+                return Err(Self::command().error(
+                    clap::error::ErrorKind::ArgumentConflict,
+                    format!("the argument '{flag}' cannot be used with a subcommand"),
+                ));
+            }
+        }
+        Ok(cli)
+    }
+}
+
+fn render_man(out: &mut dyn Write) -> io::Result<()> {
+    clap_mangen::Man::new(Cli::command()).render(out)
 }
 
 /// `--backend`'s parser: one of [`Named::NAMES`], which clap lists when
@@ -278,7 +352,20 @@ impl From<Exit> for ExitCode {
 }
 
 fn main() -> ExitCode {
-    let cli = Cli::parse();
+    let cli = Cli::parse_from_args(std::env::args_os()).unwrap_or_else(|error| error.exit());
+    if let Some(shell) = cli.completions {
+        let mut buf = Vec::new();
+        shell.generate(&mut buf);
+        return write_stdout(&buf).unwrap_or(Exit::Success).into();
+    }
+    if cli.man {
+        let mut buf = Vec::new();
+        if let Err(error) = render_man(&mut buf) {
+            eprintln!("dsplr: {error}");
+            return Exit::Failure.into();
+        }
+        return write_stdout(&buf).unwrap_or(Exit::Success).into();
+    }
     if let Some(named) = cli.backend {
         FORCED.get_or_init(|| named);
     }
@@ -499,15 +586,25 @@ async fn list(json: bool) -> Exit {
     print(&text).unwrap_or(Exit::Success)
 }
 
-/// Writes `text` to stdout. A failed write (a closed pipe) is reported and
-/// returned as the exit code, rather than panicking as `print!` does.
+/// Writes `text` to stdout. A broken pipe exits cleanly without noise, while
+/// any other write error is reported to stderr and returned as the exit code,
+/// rather than panicking as `print!` does.
 fn print(text: &str) -> Option<Exit> {
+    write_stdout(text.as_bytes())
+}
+
+/// Writes `bytes` to stdout. A broken pipe exits cleanly without noise, while
+/// any other write error is reported to stderr and returned as the exit code,
+/// rather than panicking as `print!` does.
+fn write_stdout(bytes: &[u8]) -> Option<Exit> {
     let mut stdout = io::stdout().lock();
-    match stdout
-        .write_all(text.as_bytes())
-        .and_then(|()| stdout.flush())
-    {
+    write_to(&mut stdout, bytes)
+}
+
+fn write_to(writer: &mut impl Write, bytes: &[u8]) -> Option<Exit> {
+    match writer.write_all(bytes).and_then(|()| writer.flush()) {
         Ok(()) => None,
+        Err(error) if error.kind() == io::ErrorKind::BrokenPipe => None,
         Err(error) => {
             eprintln!("dsplr: cannot write to stdout: {error}");
             Some(Exit::Failure)
@@ -517,13 +614,18 @@ fn print(text: &str) -> Option<Exit> {
 
 #[cfg(test)]
 mod tests {
+    use std::io::{self, Write};
     use std::process::ExitCode;
 
+    use clap::error::ErrorKind;
     use clap::{CommandFactory, Parser};
 
     use dsplr_backend::Named;
 
-    use super::{ApplyArgs, Cli, Command, Exit, ImportFrom, ProfileCommand};
+    use super::{
+        ApplyArgs, Cli, Command, CompletionShell, Exit, ImportFrom, ProfileCommand, render_man,
+        write_to,
+    };
 
     #[test]
     fn cli_definition_is_valid() {
@@ -879,6 +981,177 @@ mod tests {
             let error = Cli::try_parse_from(["dsplr", "identify", extra]).unwrap_err();
             assert_eq!(error.exit_code(), Exit::Usage as i32, "{extra}");
         }
+    }
+
+    #[test]
+    fn completions_generate_for_every_shell() {
+        let shells = [
+            CompletionShell::Bash,
+            CompletionShell::Zsh,
+            CompletionShell::Fish,
+            CompletionShell::Powershell,
+            CompletionShell::Elvish,
+            CompletionShell::Nushell,
+        ];
+        for shell in shells {
+            let mut buf = Vec::new();
+            shell.generate(&mut buf);
+            let script = String::from_utf8(buf).expect("completions must be valid UTF-8");
+            assert!(!script.is_empty(), "{shell:?} produced empty completions");
+            assert!(
+                script.contains("dsplr"),
+                "{shell:?} completions missing command name"
+            );
+            for subcommand in [
+                "list", "backend", "set", "apply", "save", "restore", "profile", "watch",
+                "identify",
+            ] {
+                assert!(
+                    script.contains(subcommand),
+                    "{shell:?} completions missing subcommand {subcommand}"
+                );
+            }
+        }
+    }
+
+    #[test]
+    fn man_page_renders_roff_with_subcommands_and_current_help() {
+        let mut buf = Vec::new();
+        render_man(&mut buf).expect("man page render should succeed");
+        let roff = String::from_utf8(buf).expect("man page must be valid UTF-8");
+        assert!(
+            roff.contains(".TH dsplr"),
+            "man page missing .TH dsplr header"
+        );
+        assert!(roff.contains("SYNOPSIS"), "man page missing SYNOPSIS");
+        for subcommand in [
+            "list", "backend", "set", "apply", "save", "restore", "profile", "watch", "identify",
+        ] {
+            assert!(
+                roff.contains(subcommand),
+                "man page missing subcommand {subcommand}"
+            );
+        }
+        assert!(
+            !roff.contains("does not apply yet"),
+            "man page still contains stale randr help text"
+        );
+    }
+
+    #[test]
+    fn completions_and_man_parse_and_reject_combinations() {
+        for (name, expected) in [
+            ("bash", CompletionShell::Bash),
+            ("zsh", CompletionShell::Zsh),
+            ("fish", CompletionShell::Fish),
+            ("powershell", CompletionShell::Powershell),
+            ("elvish", CompletionShell::Elvish),
+            ("nushell", CompletionShell::Nushell),
+        ] {
+            let cli = Cli::parse_from_args(["dsplr", "--completions", name]).unwrap();
+            assert_eq!(cli.completions, Some(expected));
+            assert!(!cli.man);
+            assert!(cli.command.is_none());
+        }
+
+        let cli = Cli::parse_from_args(["dsplr", "--man"]).unwrap();
+        assert!(cli.man);
+        assert_eq!(cli.completions, None);
+        assert!(cli.command.is_none());
+
+        let cli = Cli::parse_from_args(["dsplr"]).unwrap();
+        assert_eq!(cli.backend, None);
+        assert_eq!(cli.completions, None);
+        assert!(!cli.man);
+        assert!(cli.command.is_none());
+
+        for args in [
+            ["dsplr", "--backend", "wlr", "list"],
+            ["dsplr", "list", "--backend", "wlr"],
+        ] {
+            let cli = Cli::parse_from_args(args).unwrap();
+            assert_eq!(cli.backend, Some(Named::Wlr));
+            assert_eq!(cli.completions, None);
+            assert!(!cli.man);
+            assert!(matches!(cli.command, Some(Command::List { json: false })));
+        }
+
+        for args in [
+            &["dsplr", "--completions", "bash", "--man"][..],
+            &["dsplr", "--completions", "bash", "list"],
+            &["dsplr", "--man", "list"],
+            &["dsplr", "--man", "--backend", "wlr"],
+            &["dsplr", "--backend", "wlr", "--man"],
+            &["dsplr", "--completions", "zsh", "--backend", "wlr"],
+            &["dsplr", "--backend", "wlr", "--completions", "zsh"],
+        ] {
+            let error = Cli::parse_from_args(args).unwrap_err();
+            assert_eq!(
+                error.kind(),
+                ErrorKind::ArgumentConflict,
+                "{args:?}: {error}"
+            );
+            assert_eq!(error.exit_code(), Exit::Usage as i32, "{args:?}: {error}");
+        }
+
+        for (args, expected_kind) in [
+            (
+                &["dsplr", "list", "--completions", "bash"][..],
+                ErrorKind::UnknownArgument,
+            ),
+            (&["dsplr", "list", "--man"], ErrorKind::UnknownArgument),
+            (&["dsplr", "--completions", "tcsh"], ErrorKind::InvalidValue),
+        ] {
+            let error = Cli::parse_from_args(args).unwrap_err();
+            assert_eq!(error.kind(), expected_kind, "{args:?}: {error}");
+            assert_eq!(error.exit_code(), Exit::Usage as i32, "{args:?}: {error}");
+        }
+    }
+
+    #[test]
+    fn write_to_ignores_broken_pipe_and_fails_on_other_io_errors() {
+        struct FailingWriter {
+            on_write: Option<io::ErrorKind>,
+            on_flush: Option<io::ErrorKind>,
+        }
+
+        impl Write for FailingWriter {
+            fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
+                match self.on_write {
+                    Some(kind) => Err(io::Error::new(kind, "write failed")),
+                    None => Ok(buf.len()),
+                }
+            }
+
+            fn flush(&mut self) -> io::Result<()> {
+                match self.on_flush {
+                    Some(kind) => Err(io::Error::new(kind, "flush failed")),
+                    None => Ok(()),
+                }
+            }
+        }
+
+        let mut buf = Vec::new();
+        assert_eq!(write_to(&mut buf, b"ok"), None);
+        assert_eq!(buf, b"ok");
+
+        let mut broken_write = FailingWriter {
+            on_write: Some(io::ErrorKind::BrokenPipe),
+            on_flush: None,
+        };
+        assert_eq!(write_to(&mut broken_write, b"hello"), None);
+
+        let mut broken_flush = FailingWriter {
+            on_write: None,
+            on_flush: Some(io::ErrorKind::BrokenPipe),
+        };
+        assert_eq!(write_to(&mut broken_flush, b"hello"), None);
+
+        let mut other_err = FailingWriter {
+            on_write: Some(io::ErrorKind::StorageFull),
+            on_flush: None,
+        };
+        assert_eq!(write_to(&mut other_err, b"hello"), Some(Exit::Failure));
     }
 
     #[test]

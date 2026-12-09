@@ -54,6 +54,11 @@ and this project adheres to
 
 ### Added
 
+- `--completions <SHELL>` (`bash`, `zsh`, `fish`, `powershell`, `elvish`,
+  `nushell`) prints shell completion definitions to stdout, and `--man` prints
+  the roff man page for `dsplr` to stdout. Both exit before touching any backend
+  or display, and cannot be combined with each other, `--backend`, or any
+  subcommand (usage error, exit `2`).
 - X11 is supported, through RandR 1.3 or later (crcbl-x11 0.19.1): i3, bspwm and
   other X window managers, found from `DISPLAY` when no Wayland compositor is,
   Plasma on X11 included. On GNOME on X11 Mutter is found first;
