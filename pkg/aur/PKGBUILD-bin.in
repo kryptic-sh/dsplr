@@ -1,0 +1,41 @@
+# Maintainer: kryptic.sh <hello at kryptic dot sh>
+#
+# Auto-generated. Source: https://github.com/kryptic-sh/dsplr
+# Edits made directly to the AUR repo will be overwritten on the next
+# release. To change this PKGBUILD, edit `pkg/aur/PKGBUILD-bin.in` in
+# the upstream repo and let `.github/workflows/ci.yml` republish.
+pkgname=dsplr-bin
+_pkgname=dsplr
+pkgver={VERSION}
+pkgrel=1
+pkgdesc="Display settings editor for Linux — nwg-displays replacement (binary release)"
+arch=('x86_64' 'aarch64')
+url="https://github.com/kryptic-sh/dsplr"
+license=('MIT')
+# Linked: glibc and libgcc. Opened at run time (crcbl's dlopen): the
+# Wayland client library, the Vulkan loader, xkbcommon and fontconfig.
+depends=('glibc' 'gcc-libs' 'wayland' 'vulkan-icd-loader' 'libxkbcommon' 'fontconfig')
+optdepends=(
+    'vulkan-driver: a Vulkan driver for the GUI (e.g. vulkan-radeon, vulkan-intel, nvidia-utils)'
+    'libxcb: X11 backend (RandR) and X11 GUI'
+    'libxkbcommon-x11: keymaps under X11'
+    'xcb-util-cursor: themed pointer cursors under X11'
+    'hwdata: monitor vendor names (PNP IDs) for cross-desktop profiles'
+)
+provides=("$_pkgname=$pkgver")
+conflicts=("$_pkgname")
+
+source_x86_64=("dsplr-v${pkgver}-x86_64-unknown-linux-gnu.tar.gz::https://github.com/kryptic-sh/dsplr/releases/download/v${pkgver}/dsplr-v${pkgver}-x86_64-unknown-linux-gnu.tar.gz")
+source_aarch64=("dsplr-v${pkgver}-aarch64-unknown-linux-gnu.tar.gz::https://github.com/kryptic-sh/dsplr/releases/download/v${pkgver}/dsplr-v${pkgver}-aarch64-unknown-linux-gnu.tar.gz")
+sha256sums_x86_64=('{SHA256_X86_64}')
+sha256sums_aarch64=('{SHA256_AARCH64}')
+
+package() {
+    install -Dm755 "$srcdir/dsplr" "$pkgdir/usr/bin/dsplr"
+    install -Dm644 "$srcdir/LICENSE" "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
+    install -Dm644 "$srcdir/README.md" "$pkgdir/usr/share/doc/$pkgname/README.md"
+    install -Dm644 "$srcdir/completions/dsplr.bash" "$pkgdir/usr/share/bash-completion/completions/dsplr"
+    install -Dm644 "$srcdir/completions/_dsplr" "$pkgdir/usr/share/zsh/site-functions/_dsplr"
+    install -Dm644 "$srcdir/completions/dsplr.fish" "$pkgdir/usr/share/fish/vendor_completions.d/dsplr.fish"
+    install -Dm644 "$srcdir/dsplr.1" "$pkgdir/usr/share/man/man1/dsplr.1"
+}

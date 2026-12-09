@@ -1,6 +1,8 @@
 [package]
 name = "dsplr-config"
 description = "Settings of dsplr: the config file and its defaults."
+keywords = ["display", "monitor", "config", "settings", "keybindings"]
+categories = ["config"]
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

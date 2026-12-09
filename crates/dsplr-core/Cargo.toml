@@ -1,6 +1,8 @@
 [package]
 name = "dsplr-core"
 description = "Platform-free editor core of dsplr: edits, undo, draw lists."
+keywords = ["display", "monitor", "layout", "editor", "gui"]
+categories = ["gui"]
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

@@ -1,6 +1,8 @@
 [package]
 name = "dsplr-persist"
 description = "Saved display config formats of dsplr, and its profile store."
+keywords = ["display", "monitor", "hyprland", "sway", "niri"]
+categories = ["config"]
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

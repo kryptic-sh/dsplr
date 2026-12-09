@@ -126,6 +126,39 @@ class ScopeRulesTest(unittest.TestCase):
             self.assertIn(f"| `{job}` | Skip |", summary)
         self.assertIn("only docs/repo-meta files changed", summary)
 
+    def test_aur_packaging_files_skip_all_jobs(self) -> None:
+        aur_files = [
+            "pkg/aur/.gitignore",
+            "pkg/aur/LICENSE",
+            "pkg/aur/PKGBUILD-bin.in",
+        ]
+        for path in aur_files:
+            with self.subTest(path=path):
+                decision = scope.classify_file(path)
+                self.assertNotIn("unrecognized", decision.reason)
+                self.assertEqual(decision.jobs, frozenset())
+                self.assertEqual(decision.e2e, frozenset())
+
+        result = scope.compute_scope("pull_request", aur_files)
+        self.assertFalse(result.full_run)
+        self.assertEqual(enabled_jobs(result), set())
+        self.assertEqual(result.e2e_desktops, ())
+        self.assertEqual(result.e2e_matrix(), [])
+
+        summary = scope.render_scope_summary(result)
+        for job in scope.ALL_JOBS:
+            self.assertIn(f"| `{job}` | Skip |", summary)
+        self.assertIn("only AUR packaging metadata changed", summary)
+        self.assertNotIn("only docs/repo-meta files changed", summary)
+
+        mixed = scope.compute_scope(
+            "pull_request", ["README.md", "pkg/aur/PKGBUILD-bin.in"]
+        )
+        self.assertFalse(mixed.full_run)
+        self.assertEqual(enabled_jobs(mixed), set())
+        mixed_summary = scope.render_scope_summary(mixed)
+        self.assertIn("only docs/repo-meta/packaging files changed", mixed_summary)
+
     def test_tool_config_files(self) -> None:
         cases = [
             ("rustfmt.toml", {"fmt"}),

@@ -1,6 +1,8 @@
 [package]
 name = "dsplr-gui"
 description = "The crcbl GUI of dsplr."
+keywords = ["display", "monitor", "gui", "wayland", "vulkan"]
+categories = ["gui"]
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

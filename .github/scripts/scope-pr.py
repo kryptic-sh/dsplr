@@ -201,7 +201,7 @@ def classify_file(raw_path: str) -> FileDecision:
             reason="global CI/workspace trigger",
         )
 
-    # 2. Docs and repository metadata -> no Rust or e2e jobs.
+    # 2. Docs, repository metadata, and AUR packaging templates -> no Rust or e2e jobs.
     if (
         path in DOCS_META_FILES
         or path.startswith("docs/")
@@ -212,6 +212,13 @@ def classify_file(raw_path: str) -> FileDecision:
             jobs=frozenset(),
             e2e=frozenset(),
             reason="docs/repo-meta only",
+        )
+    if path.startswith("pkg/aur/"):
+        return FileDecision(
+            path=path,
+            jobs=frozenset(),
+            e2e=frozenset(),
+            reason="AUR packaging metadata (published on v* tags)",
         )
 
     # 3. Tool-specific configuration files.
@@ -648,10 +655,25 @@ def render_scope_summary(result: ScopeResult) -> str:
         lines.append(f"**Mode:** Scoped pull request ({n_files} changed {noun})")
         lines.append("")
 
-    docs_only = (
+    all_skipped = (
         not result.full_run
         and all(not enabled for enabled in result.jobs.values())
     )
+    if all_skipped:
+        aur_count = sum(
+            1 for decision in result.decisions if decision.path.startswith("pkg/aur/")
+        )
+        if result.decisions and aur_count == len(result.decisions):
+            all_skipped_prefix = "only AUR packaging metadata changed"
+        elif aur_count == 0:
+            all_skipped_prefix = "only docs/repo-meta files changed"
+        else:
+            all_skipped_prefix = "only docs/repo-meta/packaging files changed"
+        all_skipped_reason = (
+            f"{all_skipped_prefix} ({format_file_list(result.changed_files)})"
+        )
+    else:
+        all_skipped_reason = ""
 
     lines.append("### Jobs")
     lines.append("")
@@ -668,11 +690,8 @@ def render_scope_summary(result: ScopeResult) -> str:
                 reason = f"triggered by {format_file_list(result.job_triggers[job])}"
             lines.append(f"| `{job}` | Run | {reason} |")
         else:
-            if docs_only:
-                reason = (
-                    "only docs/repo-meta files changed "
-                    f"({format_file_list(result.changed_files)})"
-                )
+            if all_skipped:
+                reason = all_skipped_reason
             else:
                 reason = (
                     f"{SKIP_REASON_HINTS[job]} "
@@ -693,11 +712,8 @@ def render_scope_summary(result: ScopeResult) -> str:
                 reason = f"triggered by {format_file_list(result.e2e_triggers[desktop])}"
             lines.append(f"| `{desktop}` | Run | {reason} |")
         else:
-            if docs_only:
-                reason = (
-                    "only docs/repo-meta files changed "
-                    f"({format_file_list(result.changed_files)})"
-                )
+            if all_skipped:
+                reason = all_skipped_reason
             else:
                 reason = (
                     "not affected by changed files "

@@ -1,6 +1,10 @@
 [package]
 name = "dsplr"
 description = "A display settings editor for Linux: an nwg-displays replacement."
+keywords = ["display", "monitor", "wayland", "xrandr", "hyprland"]
+categories = ["command-line-utilities", "gui"]
+# E2E integration tests include support modules from workspace-root `tests/e2e/`.
+exclude = ["tests/*_e2e.rs"]
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

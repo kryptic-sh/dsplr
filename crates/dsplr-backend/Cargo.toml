@@ -1,6 +1,11 @@
 [package]
 name = "dsplr-backend"
 description = "Desktop backends of dsplr: Hyprland, wlroots, KDE, GNOME and X11."
+keywords = ["display", "wayland", "hyprland", "xrandr", "wlroots"]
+categories = ["os::linux-apis", "hardware-support"]
+# E2E integration tests include support modules from workspace-root `tests/e2e/`;
+# keep `tests/fixtures/` because unit tests embed them with `include_str!`.
+exclude = ["tests/*_e2e.rs"]
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

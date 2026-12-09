@@ -1,6 +1,8 @@
 [package]
 name = "dsplr-model"
 description = "The display model of dsplr: one Layout struct for every desktop."
+keywords = ["display", "monitor", "layout", "edid", "wayland"]
+categories = ["data-structures"]
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true
