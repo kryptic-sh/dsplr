@@ -35,6 +35,7 @@ ALL_JOBS: tuple[str, ...] = (
     "test",
     "leak-guard",
     "smoke",
+    "package",
     "e2e",
 )
 
@@ -44,7 +45,7 @@ ALL_NON_E2E_JOBS: frozenset[str] = frozenset(NON_E2E_JOBS)
 RUST_CORE_JOBS: frozenset[str] = frozenset(
     {"fmt", "clippy", "machete", "test", "leak-guard"}
 )
-CRATE_SOURCE_JOBS: frozenset[str] = RUST_CORE_JOBS | {"smoke"}
+CRATE_SOURCE_JOBS: frozenset[str] = RUST_CORE_JOBS | {"smoke", "package"}
 CRATE_MANIFEST_JOBS: frozenset[str] = CRATE_SOURCE_JOBS | {"deny", "audit"}
 
 # Map job id -> `changes` output key (hyphens normalized to underscores).
@@ -117,11 +118,19 @@ GLOBAL_TRIGGER_FILES: frozenset[str] = frozenset(
     }
 )
 
-DOCS_META_FILES: frozenset[str] = frozenset(
+# Package/release metadata: `README.md` is bundled into `.crate` archives
+# (`readme.workspace = true`), and `LICENSE` is copied into release tarballs in
+# `build` (triggers `package` conservatively).
+PACKAGE_META_FILES: frozenset[str] = frozenset(
     {
         "README.md",
-        "CHANGELOG.md",
         "LICENSE",
+    }
+)
+
+DOCS_META_FILES: frozenset[str] = frozenset(
+    {
+        "CHANGELOG.md",
         ".editorconfig",
         ".gitattributes",
         ".gitignore",
@@ -141,6 +150,7 @@ SKIP_REASON_HINTS: dict[str, str] = {
     "test": "no Rust files, crate files, or `.config/nextest.toml` changed",
     "leak-guard": "no Rust files, crate files, or `.config/nextest.toml` changed",
     "smoke": "no files under `crates/` or `apps/` changed",
+    "package": "no crate files, manifests, `README.md`, or `LICENSE` changed",
     "e2e": "no changed files require desktop e2e runs",
 }
 
@@ -201,7 +211,16 @@ def classify_file(raw_path: str) -> FileDecision:
             reason="global CI/workspace trigger",
         )
 
-    # 2. Docs, repository metadata, and AUR packaging templates -> no Rust or e2e jobs.
+    # 2. Crate package metadata (`README.md`, `LICENSE`) -> `package` only.
+    if path in PACKAGE_META_FILES:
+        return FileDecision(
+            path=path,
+            jobs=frozenset({"package"}),
+            e2e=frozenset(),
+            reason="crate package metadata (`README.md` / `LICENSE`)",
+        )
+
+    # 3. Docs, repository metadata, and AUR packaging templates -> no Rust or e2e jobs.
     if (
         path in DOCS_META_FILES
         or path.startswith("docs/")
@@ -221,7 +240,7 @@ def classify_file(raw_path: str) -> FileDecision:
             reason="AUR packaging metadata (published on v* tags)",
         )
 
-    # 3. Tool-specific configuration files.
+    # 4. Tool-specific configuration files.
     if path == "rustfmt.toml":
         return FileDecision(
             path=path,
@@ -253,7 +272,7 @@ def classify_file(raw_path: str) -> FileDecision:
 
     parts = path.split("/")
 
-    # 4. Workspace crates (`crates/<crate>/...`).
+    # 5. Workspace crates (`crates/<crate>/...`).
     if parts[0] == "crates" and len(parts) >= 3:
         crate = parts[1]
         rel = "/".join(parts[2:])
@@ -425,7 +444,7 @@ def classify_file(raw_path: str) -> FileDecision:
             reason=f"unrecognized crate `{crate}` (fail-safe)",
         )
 
-    # 5. Workspace apps (`apps/<app>/...`).
+    # 6. Workspace apps (`apps/<app>/...`).
     if parts[0] == "apps" and len(parts) >= 3:
         app = parts[1]
         rel = "/".join(parts[2:])
@@ -478,7 +497,7 @@ def classify_file(raw_path: str) -> FileDecision:
             reason=f"unrecognized app `{app}` (fail-safe)",
         )
 
-    # 6. E2E harnesses and support modules (`tests/e2e/...`).
+    # 7. E2E harnesses and support modules (`tests/e2e/...`).
     if path.startswith("tests/e2e/"):
         rel = path[len("tests/e2e/") :]
         harness_map: dict[str, frozenset[str]] = {
@@ -553,7 +572,7 @@ def classify_file(raw_path: str) -> FileDecision:
             reason="unrecognized e2e file (fail-safe)",
         )
 
-    # 7. Fail-safe default for any unrecognized path.
+    # 8. Fail-safe default for any unrecognized path.
     return FileDecision(
         path=path,
         jobs=ALL_NON_E2E_JOBS,
