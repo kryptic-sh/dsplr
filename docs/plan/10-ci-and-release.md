@@ -23,9 +23,9 @@ tag-triggered release jobs. dsplr is Linux-only, so the matrix is ubuntu only
 | `machete`    | unused dependencies                                                                            |
 | `deny`       | `cargo deny --all-features check`                                                              |
 | `audit`      | `cargo audit`                                                                                  |
-| `ci`         | required-check summary gate (`name: CI`, `if: always()`) over `changes` and all jobs           |
+| `ci`         | required-check verdict (`name: CI`, `if: always()`) over `changes` and all jobs                |
 
-### PR path-scoping and summary gate
+### PR path-scoping and verdict
 
 Every run starts in `changes`, which runs the scope unit tests
 (`.github/scripts/test-scope-pr.py`) and invokes `.github/scripts/scope-pr.py`
@@ -64,15 +64,16 @@ boolean job outputs plus the filtered `e2e_matrix` JSON array:
 
 `changes` writes a run-summary table to `$GITHUB_STEP_SUMMARY` showing which
 jobs and `e2e` desktops run and why each skipped one was skipped. The final `ci`
-job (`name: CI`, `if: always()`) depends on `changes` and every downstream job,
-writes a summary table, and passes only when `changes` succeeded and every
-downstream job either succeeded or was skipped because `changes` set its output
-to `false` — so branch protection and the Phase 2 release jobs only need to
-require `CI`, while an unexpected skip, failure, or cancellation fails the gate.
-`.github/scripts/test-scope-pr.py` (stdlib-only, run by `changes` on every CI
-run) unit-tests the mapping, matrix JSON, git rename handling, gate checks,
-`ci.yml` job wiring (including release jobs), and that `publish-crates`'s
-`ORDER` matches every publishable workspace crate in topological order.
+job (`name: CI`, `if: always()`) depends on `changes` and every downstream job.
+Its first step fails when its `needs` and the `changes` job's outputs name
+different jobs or an output is neither `true` nor `false`, since a job missing
+from either would be skipped on every event. It then hands `needs` to the shared
+`ci-verdict` action with `allow-skipped: '*'` and `require-success: changes`:
+`changes` and every job that ran must succeed, and a job `changes` did not
+choose may be skipped. So branch protection only needs to require `CI`, while a
+failure or cancellation fails it. `.github/scripts/test-scope-pr.py`
+(stdlib-only, run by `changes` on every CI run) unit-tests the mapping, matrix
+JSON, git rename handling and `ci.yml` job wiring (including the release jobs).
 
 `e2e` is a matrix with one entry per desktop, each running that desktop's
 `tests/e2e/headless-<desktop>.sh` harness and `<desktop>_e2e` test inside a KVM
@@ -91,30 +92,44 @@ images have it; not checked in a run yet). Test compositors never run on or
 against a desktop session: private runtime directory, no shared sockets, no
 seat.
 
-Conventions as lyr: `RUSTFLAGS=-D warnings`, a concurrency group cancelling
-superseded non-tag runs, `fail-fast: false`, `Swatinem/rust-cache`,
-`taiki-e/install-action` for nextest, machete, deny and audit, `cron.yml` for a
-weekly `cargo deny`, `dependabot.yml`, `CODEOWNERS`, PR and issue templates,
-`.config/nextest.toml`.
+Conventions as lyr: `RUSTFLAGS=-D warnings`, a concurrency group that cancels
+only a superseded pull request run (every push is its own group),
+`fail-fast: false`, `Swatinem/rust-cache`, `taiki-e/install-action` for nextest,
+the shared `rust-setup` (which follows `rust-toolchain.toml` and caches cargo)
+in the Rust jobs, the shared `machete`, `cargo-deny` and `cargo-audit` actions,
+`cron.yml` for a weekly `cargo deny`, `dependabot.yml`, `CODEOWNERS`, PR and
+issue templates, `.config/nextest.toml`.
 
 ## Phase 2 — release (M9)
 
-Implemented in `.github/workflows/ci.yml` following `lyr`'s pipeline, Linux-only
-with `x86_64-unknown-linux-gnu` and `aarch64-unknown-linux-gnu` targets pinned
-to glibc `2.28` via `cargo-zigbuild`:
+Implemented in `.github/workflows/ci.yml` following `tmxr`'s and `gpur`'s
+pipeline, Linux-only with `x86_64-unknown-linux-gnu` and
+`aarch64-unknown-linux-gnu` targets pinned to glibc `2.28` via `cargo-zigbuild`.
+The release steps are the shared actions of `kryptic-sh/actions`, pinned to an
+exact tag. The build legs only upload workflow artifacts; one `github-release`
+job creates the release with every archive once every check and every leg has
+passed. A run that fails in `github-release` or before it leaves no release
+behind; later failures leave it up, and "Re-run failed jobs" resumes the rest.
+Release jobs run on a `v*` ref only, so a `workflow_dispatch` from a branch
+publishes nothing, and the jobs that read secrets run in the `release`
+environment (a `v*` tag policy).
 
-| Job                      | When                                                                       | What                                                                                                                                                                                                                                                                                                                                 |
-| ------------------------ | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| `build`                  | non-PR (`needs: [test, smoke]`)                                            | checks tag matches workspace `Cargo.toml` on `v*` tags, builds both Linux targets via `cargo zigbuild` (`glibc 2.28`), smokes `x86_64`, bundles `dsplr`, `README.md`, `LICENSE`, `dsplr.1`, and `completions/{dsplr.bash,_dsplr,dsplr.fish,dsplr.nu}` from `dsplr-docs` into `.tar.gz` + `.sha256`, uploads `dsplr-release-<target>` |
-| `smoke-cross`            | non-PR (`needs: [build]`, `ubuntu-24.04-arm`)                              | downloads `dsplr-release-aarch64-unknown-linux-gnu`, verifies `.sha256`, unpacks, runs `./unpacked/dsplr --version`, checks `dsplr.1` and all completions are non-empty                                                                                                                                                              |
-| `publish-github-release` | `v*` tag (`push` / `workflow_dispatch`), `needs: [ci, build, smoke-cross]` | downloads `dsplr-release-*` and publishes the GitHub Release via `softprops/action-gh-release@v3` with generated release notes (`prerelease` if tag contains `-`)                                                                                                                                                                    |
-| `publish-crates`         | after `publish-github-release`                                             | idempotent topological publish of `dsplr-model dsplr-config dsplr-persist dsplr-core dsplr-backend dsplr-gui dsplr` with `cargo metadata` drift guard, sparse index polling, CDN lag retries, and RFC 1123 `429` retry parsing                                                                                                       |
-| `aur-bin`                | after `publish-github-release` (`archlinux`)                               | fetches release `.sha256` files, renders `pkg/aur/PKGBUILD-bin.in`, runs `makepkg --printsrcinfo`, pushes `dsplr-bin` to AUR with pinned host keys and inline `GIT_SSH_COMMAND`                                                                                                                                                      |
-| `tag-release-status`     | `always()` on `v*` tag `push`                                              | requires `all(. == "success")` across `ci`, `build`, `smoke-cross`, `publish-github-release`, `publish-crates`, and `aur-bin`                                                                                                                                                                                                        |
+| Job                  | When                                                   | What                                                                                                                                                                                                                                                                         |
+| -------------------- | ------------------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `preflight`          | non-PR                                                 | on a `v*` tag, checks the tag matches the workspace `Cargo.toml` version and dry-runs `github-release` (the changelog must have the tag's section); a no-op elsewhere                                                                                                        |
+| `build`              | non-PR (`needs: [preflight, test, smoke]`)             | builds both Linux targets via `cargo zigbuild` (`glibc 2.28`), smokes `x86_64`, bundles `dsplr`, `README.md`, `LICENSE`, `dsplr.1`, and `completions/{dsplr.bash,_dsplr,dsplr.fish,dsplr.nu}` from `dsplr-docs` into `.tar.gz` + `.sha256`, uploads `dsplr-release-<target>` |
+| `smoke-cross`        | non-PR (`needs: [build]`, `ubuntu-24.04-arm`)          | downloads `dsplr-release-aarch64-unknown-linux-gnu`, verifies `.sha256`, unpacks, runs `./unpacked/dsplr --version`, checks `dsplr.1` and all completions are non-empty                                                                                                      |
+| `github-release`     | `v*` tag, after every check, `build` and `smoke-cross` | downloads `dsplr-release-*` and creates the release with `kryptic-sh/actions/github-release`: notes from the changelog's section for the tag, every archive and checksum attached, `prerelease` if the tag contains `-`, never overwriting an asset                          |
+| `publish-crates`     | `v*` tag, after the above and `github-release`         | `kryptic-sh/actions/crates-publish` publishes every publishable workspace crate in dependency order (idempotent, rate-limit and index waits), then a step confirms `dsplr` is on crates.io; `environment: release`                                                           |
+| `aur-bin`            | `v*` tag, not a prerelease, after `publish-crates`     | fetches release `.sha256` files, renders `pkg/aur/PKGBUILD-bin.in`, runs `makepkg --printsrcinfo`, pushes `dsplr-bin` to AUR with pinned host keys and inline `GIT_SSH_COMMAND`; `environment: release`; moves to the shared `aur-bin` action once it is tagged (backlog)    |
+| `rehearse-release`   | push to `main`                                         | dry-runs `github-release` (only once the changelog has the section or a `v*` tag exists) and `crates-publish` for the workspace version, so a missing changelog section or an unpackageable crate shows before a tag is cut                                                  |
+| `tag-release-status` | `always()` on `v*` tag `push`                          | `ci-verdict` over `ci`, `preflight`, `build`, `smoke-cross`, `github-release`, `publish-crates` and `aur-bin`; only `aur-bin` may be skipped (a prerelease)                                                                                                                  |
 
 ### Remaining external setup (outside this repo)
 
-- Add repository secret `CARGO_REGISTRY_TOKEN` for `publish-crates`.
-- Add repository secret `AUR_SSH_KEY` (and register the `dsplr-bin` AUR package)
-  for `aur-bin`.
+- Set `CARGO_REGISTRY_TOKEN` and `AUR_SSH_KEY` in the repository's `release`
+  environment (`gh secret set <NAME> --env release -R kryptic-sh/dsplr`); the
+  jobs fall back to a repository or organisation secret of the same name until
+  then.
+- Register the `dsplr-bin` AUR package for `aur-bin`.
 - Add the `dsplr` project entry to `kryptic.sh`.

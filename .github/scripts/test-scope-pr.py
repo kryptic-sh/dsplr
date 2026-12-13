@@ -3,16 +3,13 @@
 
 from __future__ import annotations
 
-import glob
 import importlib.util
 import json
 import os
 from pathlib import Path
-import re
 import subprocess
 import sys
 import tempfile
-import tomllib
 import unittest
 from unittest import mock
 
@@ -472,100 +469,6 @@ class ScopeRulesTest(unittest.TestCase):
         self.assertEqual(parsed_gui, [EXPECTED_E2E_ENTRIES[-1]])
 
 
-class GateEvaluationTest(unittest.TestCase):
-    def make_needs(
-        self,
-        *,
-        changes_result: str = "success",
-        scheduled: dict[str, bool] | None = None,
-        results: dict[str, str] | None = None,
-        e2e_desktops: list[str] | None = None,
-    ) -> dict:
-        sched = {job: True for job in scope.ALL_JOBS}
-        if scheduled:
-            sched.update(scheduled)
-        outputs = {
-            scope.JOB_OUTPUT_KEYS[job]: ("true" if sched[job] else "false")
-            for job in scope.ALL_JOBS
-        }
-        desktops = (
-            e2e_desktops
-            if e2e_desktops is not None
-            else (list(scope.ALL_E2E_DESKTOPS) if sched["e2e"] else [])
-        )
-        outputs["e2e_matrix"] = json.dumps([{"desktop": d} for d in desktops])
-
-        needs: dict = {
-            "changes": {"result": changes_result, "outputs": outputs},
-        }
-        for job in scope.ALL_JOBS:
-            default_res = "success" if sched[job] else "skipped"
-            res = results.get(job, default_res) if results else default_res
-            needs[job] = {"result": res, "outputs": {}}
-        return needs
-
-    def test_all_green_passes(self) -> None:
-        ok, summary = scope.evaluate_gate(self.make_needs())
-        self.assertTrue(ok)
-        self.assertIn("**Overall:** PASS", summary)
-
-    def test_intentionally_skipped_jobs_pass(self) -> None:
-        needs = self.make_needs(
-            scheduled={"deny": False, "audit": False, "e2e": True},
-            e2e_desktops=["sway", "gui"],
-        )
-        ok, summary = scope.evaluate_gate(needs)
-        self.assertTrue(ok)
-        self.assertIn("intentionally skipped", summary)
-        self.assertIn("e2e (sway, gui)", summary)
-
-    def test_docs_only_all_skipped_passes(self) -> None:
-        needs = self.make_needs(scheduled={job: False for job in scope.ALL_JOBS})
-        ok, summary = scope.evaluate_gate(needs)
-        self.assertTrue(ok)
-        self.assertIn("**Overall:** PASS", summary)
-
-    def test_changes_failure_fails_gate(self) -> None:
-        needs = self.make_needs(
-            changes_result="failure",
-            results={job: "skipped" for job in scope.ALL_JOBS},
-        )
-        ok, summary = scope.evaluate_gate(needs)
-        self.assertFalse(ok)
-        self.assertIn("**Overall:** FAIL", summary)
-
-    def test_downstream_failure_or_cancellation_fails_gate(self) -> None:
-        for bad_result in ("failure", "cancelled"):
-            with self.subTest(bad_result=bad_result):
-                needs = self.make_needs(results={"clippy": bad_result})
-                ok, summary = scope.evaluate_gate(needs)
-                self.assertFalse(ok)
-                self.assertIn(f"FAIL ({bad_result})", summary)
-
-    def test_scheduled_job_unexpectedly_skipped_fails_gate(self) -> None:
-        needs = self.make_needs(
-            scheduled={"test": True},
-            results={"test": "skipped"},
-        )
-        ok, summary = scope.evaluate_gate(needs)
-        self.assertFalse(ok)
-        self.assertIn("FAIL (skipped when scheduled to run)", summary)
-
-    def test_missing_job_in_needs_fails_gate(self) -> None:
-        needs = self.make_needs()
-        del needs["smoke"]
-        ok, _ = scope.evaluate_gate(needs)
-        self.assertFalse(ok)
-
-    def test_unscheduled_job_failure_fails_gate(self) -> None:
-        needs = self.make_needs(
-            scheduled={"deny": False},
-            results={"deny": "failure"},
-        )
-        ok, _ = scope.evaluate_gate(needs)
-        self.assertFalse(ok)
-
-
 class CliAndGitIntegrationTest(unittest.TestCase):
     def test_cli_writes_github_output_and_summary(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -609,27 +512,6 @@ class CliAndGitIntegrationTest(unittest.TestCase):
             self.assertIn("| `deny` | Skip |", summary)
             self.assertIn("| `kwin` | Run |", summary)
             self.assertIn("| `sway` | Skip |", summary)
-
-    def test_cli_gate_exit_codes(self) -> None:
-        good_needs = GateEvaluationTest().make_needs(scheduled={"deny": False})
-        bad_needs = GateEvaluationTest().make_needs(results={"e2e": "failure"})
-        for payload, expected_rc in ((good_needs, 0), (bad_needs, 1)):
-            with tempfile.TemporaryDirectory() as tmp:
-                sum_file = Path(tmp) / "summary.md"
-                env = {
-                    **os.environ,
-                    "NEEDS_JSON": json.dumps(payload),
-                    "GITHUB_STEP_SUMMARY": str(sum_file),
-                }
-                proc = subprocess.run(
-                    [sys.executable, str(SCOPE_SCRIPT), "--gate"],
-                    env=env,
-                    capture_output=True,
-                    text=True,
-                    check=False,
-                )
-                self.assertEqual(proc.returncode, expected_rc, proc.stderr)
-                self.assertTrue(sum_file.read_text(encoding="utf-8").startswith("## CI Summary"))
 
     def test_git_diff_handles_renames_as_both_paths(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
@@ -839,87 +721,6 @@ def parse_workflow_jobs_stdlib(text: str) -> dict[str, dict]:
     return jobs
 
 
-def workspace_publishable_deps(repo_root: Path = REPO_ROOT) -> dict[str, set[str]]:
-    """Return `{crate_name: internal_dep_names}` for all publishable workspace crates."""
-    root = tomllib.loads((repo_root / "Cargo.toml").read_text(encoding="utf-8"))
-    ws = root.get("workspace", {})
-    ws_deps = ws.get("dependencies", {})
-
-    raw_members: dict[str, set[str]] = {}
-    for pattern in ws.get("members", []):
-        for match in sorted(glob.glob(str(repo_root / pattern))):
-            manifest = Path(match) / "Cargo.toml"
-            if not manifest.is_file():
-                continue
-            data = tomllib.loads(manifest.read_text(encoding="utf-8"))
-            pkg = data.get("package", {})
-            publish = pkg.get("publish", True)
-            if publish is False or publish == []:
-                continue
-
-            deps: set[str] = set()
-            dep_tables: list[dict] = [
-                data.get("dependencies", {}),
-                data.get("build-dependencies", {}),
-            ]
-            for target_cfg in data.get("target", {}).values():
-                if isinstance(target_cfg, dict):
-                    dep_tables.append(target_cfg.get("dependencies", {}))
-                    dep_tables.append(target_cfg.get("build-dependencies", {}))
-
-            for table in dep_tables:
-                if not isinstance(table, dict):
-                    continue
-                for key, spec in table.items():
-                    dep_name = key
-                    if isinstance(spec, dict):
-                        if "package" in spec:
-                            dep_name = spec["package"]
-                        elif spec.get("workspace") is True:
-                            ws_entry = ws_deps.get(key)
-                            if isinstance(ws_entry, dict) and "package" in ws_entry:
-                                dep_name = ws_entry["package"]
-                    deps.add(dep_name)
-
-            raw_members[pkg["name"]] = deps
-
-    member_names = set(raw_members.keys())
-    return {
-        name: deps & member_names for name, deps in raw_members.items()
-    }
-
-
-def extract_publish_order(runs: list[str]) -> list[str]:
-    """Extract the `ORDER="..."` crate list from `publish-crates` run scripts."""
-    for script in runs:
-        match = re.search(r'^ORDER="([^"]+)"$', script, flags=re.MULTILINE)
-        if match:
-            return match.group(1).split()
-    raise AssertionError('could not find ORDER="..." in publish-crates steps')
-
-
-def validate_publish_order(
-    order: list[str], publishable_deps: dict[str, set[str]]
-) -> None:
-    """Assert `order` lists every publishable crate once, in topological order."""
-    if len(order) != len(set(order)):
-        raise AssertionError(f"duplicate crate in publish ORDER: {order}")
-    missing = sorted(set(publishable_deps) - set(order))
-    extra = sorted(set(order) - set(publishable_deps))
-    if missing or extra:
-        raise AssertionError(
-            f"publish ORDER mismatch: missing={missing}, extra={extra}"
-        )
-    index = {crate: pos for pos, crate in enumerate(order)}
-    for crate, deps in sorted(publishable_deps.items()):
-        for dep in sorted(deps):
-            if index[dep] >= index[crate]:
-                raise AssertionError(
-                    f"topological order violation: `{crate}` (pos {index[crate]}) "
-                    f"depends on `{dep}` (pos {index[dep]})"
-                )
-
-
 class WorkflowWiringTest(unittest.TestCase):
     def assert_workflow_jobs_valid(self, jobs: dict, job_runs: dict[str, list[str]]) -> None:
         # `changes` exposes every output produced by scope-pr.py.
@@ -943,34 +744,44 @@ class WorkflowWiringTest(unittest.TestCase):
         self.assertEqual(ci_job["needs"], ["changes", *scope.ALL_JOBS])
 
         # Release pipeline jobs, dependency wiring, and tag/event guards.
+        tag_only = "startsWith(github.ref, 'refs/tags/v')"
+        before_release = [*scope.ALL_JOBS, "build", "smoke-cross"]
         expected_release_jobs = {
+            "preflight": (
+                None,
+                "github.event_name != 'pull_request'",
+            ),
             "build": (
-                ["test", "smoke"],
+                ["preflight", "test", "smoke"],
                 "github.event_name != 'pull_request'",
             ),
             "smoke-cross": (
                 ["build"],
                 None,
             ),
-            "publish-github-release": (
-                ["ci", "build", "smoke-cross"],
-                "startsWith(github.ref, 'refs/tags/v') && "
-                "(github.event_name == 'push' || github.event_name == 'workflow_dispatch')",
+            "github-release": (
+                before_release,
+                tag_only,
             ),
             "publish-crates": (
-                ["publish-github-release"],
-                None,
+                [*before_release, "github-release"],
+                tag_only,
             ),
             "aur-bin": (
-                ["publish-github-release"],
-                None,
+                ["publish-crates"],
+                f"{tag_only} && !contains(github.ref_name, '-')",
+            ),
+            "rehearse-release": (
+                ["fmt", "clippy", "test", "deny"],
+                "github.ref == 'refs/heads/main'",
             ),
             "tag-release-status": (
                 [
                     "ci",
+                    "preflight",
                     "build",
                     "smoke-cross",
-                    "publish-github-release",
+                    "github-release",
                     "publish-crates",
                     "aur-bin",
                 ],
@@ -980,7 +791,7 @@ class WorkflowWiringTest(unittest.TestCase):
         for job_id, (expected_needs, expected_if) in expected_release_jobs.items():
             self.assertIn(job_id, jobs, f"missing release job {job_id!r}")
             self.assertEqual(
-                jobs[job_id]["needs"],
+                jobs[job_id].get("needs"),
                 expected_needs,
                 f"unexpected needs for release job {job_id!r}",
             )
@@ -1004,10 +815,6 @@ class WorkflowWiringTest(unittest.TestCase):
             {"changes", "ci", *scope.ALL_JOBS, *expected_release_jobs},
             "unexpected or missing job(s) in ci.yml",
         )
-
-        # `publish-crates` ORDER matches every publishable crate in topo order.
-        order = extract_publish_order(job_runs["publish-crates"])
-        validate_publish_order(order, workspace_publishable_deps())
 
         self.assertIn(
             "python3 .github/scripts/test-scope-pr.py",
@@ -1040,23 +847,6 @@ class WorkflowWiringTest(unittest.TestCase):
         }
         self.assert_workflow_jobs_valid(jobs, job_runs)
 
-    def test_publish_order_validator_catches_drift_and_cycles(self) -> None:
-        deps = {
-            "a": set(),
-            "b": {"a"},
-            "c": {"a", "b"},
-        }
-        validate_publish_order(["a", "b", "c"], deps)
-
-        with self.assertRaisesRegex(AssertionError, "missing"):
-            validate_publish_order(["a", "b"], deps)
-        with self.assertRaisesRegex(AssertionError, "extra"):
-            validate_publish_order(["a", "b", "c", "d"], deps)
-        with self.assertRaisesRegex(AssertionError, "duplicate"):
-            validate_publish_order(["a", "a", "b", "c"], deps)
-        with self.assertRaisesRegex(AssertionError, "topological order violation"):
-            validate_publish_order(["a", "c", "b"], deps)
-
     def test_workflow_wiring_guard_rejects_broken_release_config(self) -> None:
         ci_path = REPO_ROOT / ".github/workflows/ci.yml"
         text = ci_path.read_text(encoding="utf-8")
@@ -1068,17 +858,17 @@ class WorkflowWiringTest(unittest.TestCase):
         with self.assertRaises(AssertionError):
             self.assert_workflow_jobs_valid(jobs, job_runs)
 
-        # Weakening the tag guard on publish-github-release must fail validation.
+        # Weakening the tag guard on github-release must fail validation.
         jobs = parse_workflow_jobs_stdlib(text)
         job_runs = {job_id: data["runs"] for job_id, data in jobs.items()}
-        jobs["publish-github-release"]["if"] = "github.event_name == 'push'"
+        jobs["github-release"]["if"] = "github.event_name == 'push'"
         with self.assertRaises(AssertionError):
             self.assert_workflow_jobs_valid(jobs, job_runs)
 
-        # Breaking `ORDER` in publish-crates must fail validation.
+        # A publish job that stops waiting for a check job must fail validation.
         jobs = parse_workflow_jobs_stdlib(text)
         job_runs = {job_id: data["runs"] for job_id, data in jobs.items()}
-        job_runs["publish-crates"] = ['ORDER="dsplr dsplr-model"']
+        jobs["publish-crates"]["needs"].remove("e2e")
         with self.assertRaises(AssertionError):
             self.assert_workflow_jobs_valid(jobs, job_runs)
 

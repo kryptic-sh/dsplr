@@ -1094,10 +1094,52 @@ and the `monitors.lua` writer:
   refresh; otherwise it matches by size and refresh alone. A compositor that
   reorders a head's modes between the read and the apply can still swap two
   identical ones.
-- **CI runs on `main` cancel each other.** The concurrency group cancels a run
-  when a newer push lands, so with two sessions pushing, most commits get no
-  finished run of their own; the run on the newest commit covers them all. Hold
-  a push until the current run finishes when a green run per slice matters.
+
+## CI and release
+
+Open items from moving the pipeline onto the shared actions of
+`kryptic-sh/actions` (pinned `v0.5.0`). Nothing here has run in CI yet: the
+workflow was checked statically (prettier, reading against the actions' READMEs
+and `tmxr`'s and `gpur`'s workflows), not by a run.
+
+- **The `release` environment has no secrets yet (owner).** `publish-crates` and
+  `aur-bin` read `CARGO_REGISTRY_TOKEN` and `AUR_SSH_KEY` in
+  `environment: release` (a `v*` tag policy, no reviewers). Until the owner runs
+  `gh secret set <NAME> --env release -R kryptic-sh/dsplr` for each, the jobs
+  fall back to a repository or organisation secret of the same name; once set,
+  delete any repository-level copy.
+- **`aur-bin` still carries its own steps, waiting for the shared action.**
+  `kryptic-sh/actions` has `aur-bin` in its README but no tag has it (`v0.5.0`
+  has none), so the job keeps its inline PKGBUILD, `.SRCINFO` and push steps,
+  re-gated (`environment: release`, tag only, after `publish-crates`). Move it
+  to `kryptic-sh/actions/aur-bin@<tag>` once one is tagged. dsplr's PKGBUILD
+  installs the completions and the man page from files in the tarball, where the
+  action's generated one runs the binary for them, so the move needs its
+  `template` mode with `pkg/aur/PKGBUILD-bin.in`, and `files:` for
+  `pkg/aur/LICENSE` and `pkg/aur/.gitignore`, which the inline job copies into
+  the AUR repository too.
+- **`crates-publish` waits less than the old inline script did.** The old script
+  waited up to an hour for each crate in the sparse index (30 s polls,
+  `Cache-Control: no-cache`), retried a resolver-lag error ("no matching package
+  named", "failed to select a version") up to twelve times a minute apart, and
+  slept 25 s between crates. `crates-publish@v0.5.0` waits 600 s for the index,
+  sends no `no-cache`, treats a resolver-lag error as fatal, and does not pace.
+  With seven crates a slow index or a lagging resolver now fails the run where
+  it used to carry on. "Re-run failed jobs" resumes it (the published crates are
+  skipped); raise it with `kryptic-sh/actions` if it bites.
+- **`rehearse-release` skips its `github-release` dry run until the first cut.**
+  The dry run fails without a `## [<version>]` section in `CHANGELOG.md`, which
+  only the cut adds (nothing is tagged yet). A step before it runs the dry run
+  only when the changelog has that section or the repository has any `v*` tag
+  (`git ls-remote`), and otherwise prints a notice, so it re-arms itself and
+  never needs removing. The `crates-publish` dry run is unconditional. Not run
+  in CI yet.
+- **A required check named `CI` replaced the old gate's strictness.** The old
+  `scope-pr.py --gate` failed a job that `changes` scheduled but that was
+  skipped; `ci-verdict` with `allow-skipped: '*'` does not. The jobs' own `if`
+  can only skip on a failed `changes`, which `require-success` catches, and the
+  first step of `ci` fails when its `needs` and `changes`' outputs differ or an
+  output is neither `true` nor `false`.
 
 ## Considered and declined
 

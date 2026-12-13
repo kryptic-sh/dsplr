@@ -3,16 +3,10 @@
 
 No third-party dependencies: Python 3 standard library only.
 
-Modes:
-  default (no --gate):
-    Computes which jobs and e2e desktop matrix entries need to run, writes
-    key=value pairs to $GITHUB_OUTPUT (when set), and appends a human-readable
-    explanation to $GITHUB_STEP_SUMMARY (when set).
-  --gate:
-    Reads GitHub Actions `toJSON(needs)` from $NEEDS_JSON (or --needs-json),
-    writes the final CI summary table to $GITHUB_STEP_SUMMARY (when set), and
-    exits 0 iff `changes` succeeded and every downstream job either succeeded
-    or was intentionally skipped because `changes` set its output to `false`.
+Computes which jobs and e2e desktop matrix entries need to run, writes
+key=value pairs to $GITHUB_OUTPUT (when set), and appends a human-readable
+explanation to $GITHUB_STEP_SUMMARY (when set). The final `ci` job's verdict
+is the shared ci-verdict action's, not this script's.
 """
 
 from __future__ import annotations
@@ -23,9 +17,9 @@ import json
 import os
 import subprocess
 import sys
-from typing import Any, Iterable
+from typing import Iterable
 
-# Canonical job order (excluding `changes` and the final `ci` summary gate).
+# Canonical job order (excluding `changes` and the final `ci` job).
 ALL_JOBS: tuple[str, ...] = (
     "fmt",
     "clippy",
@@ -800,100 +794,6 @@ def git_changed_files(base_sha: str, head_sha: str) -> tuple[list[str] | None, s
     return files, None
 
 
-def evaluate_gate(needs: dict[str, Any]) -> tuple[bool, str]:
-    """Verify the `ci` summary gate against GitHub Actions `needs` context."""
-    changes = needs.get("changes")
-    changes_result = (
-        changes.get("result") if isinstance(changes, dict) else "missing"
-    )
-    changes_outputs = (
-        changes.get("outputs")
-        if isinstance(changes, dict) and isinstance(changes.get("outputs"), dict)
-        else {}
-    )
-
-    ok = changes_result == "success"
-    rows: list[tuple[str, str, str, str]] = [
-        (
-            "changes",
-            "true",
-            str(changes_result),
-            "OK" if changes_result == "success" else "FAIL (`changes` did not succeed)",
-        )
-    ]
-
-    # Parse selected desktops for display when e2e ran.
-    selected_desktops: list[str] = []
-    raw_matrix = changes_outputs.get("e2e_matrix")
-    if isinstance(raw_matrix, str) and raw_matrix:
-        try:
-            parsed = json.loads(raw_matrix)
-            if isinstance(parsed, list):
-                selected_desktops = [
-                    str(item["desktop"])
-                    for item in parsed
-                    if isinstance(item, dict) and "desktop" in item
-                ]
-        except json.JSONDecodeError:
-            selected_desktops = []
-
-    for job in ALL_JOBS:
-        expected = changes_outputs.get(JOB_OUTPUT_KEYS[job])
-        job_info = needs.get(job)
-        result = (
-            job_info.get("result") if isinstance(job_info, dict) else "missing"
-        )
-        label = job
-        if job == "e2e" and selected_desktops:
-            label = f"e2e ({', '.join(selected_desktops)})"
-
-        if changes_result != "success":
-            verdict = "FAIL (`changes` did not succeed)"
-            ok = False
-        elif expected == "true":
-            if result == "success":
-                verdict = "OK"
-            elif result == "skipped":
-                verdict = "FAIL (skipped when scheduled to run)"
-                ok = False
-            else:
-                verdict = f"FAIL ({result})"
-                ok = False
-        elif expected == "false":
-            if result == "skipped":
-                verdict = "OK (intentionally skipped)"
-            elif result == "success":
-                verdict = "OK"
-            else:
-                verdict = f"FAIL ({result})"
-                ok = False
-        else:
-            verdict = f"FAIL (invalid `changes` output: {expected!r})"
-            ok = False
-
-        rows.append(
-            (
-                label,
-                str(expected) if expected is not None else "missing",
-                str(result),
-                verdict,
-            )
-        )
-
-    lines = [
-        "## CI Summary",
-        "",
-        f"**Overall:** {'PASS' if ok else 'FAIL'}",
-        "",
-        "| Job | Scheduled | Result | Verdict |",
-        "| --- | --- | --- | --- |",
-    ]
-    for label, expected_str, result_str, verdict in rows:
-        lines.append(f"| `{label}` | `{expected_str}` | `{result_str}` | {verdict} |")
-    lines.append("")
-    return ok, "\n".join(lines)
-
-
 def append_summary(markdown: str) -> None:
     summary_path = os.environ.get("GITHUB_STEP_SUMMARY")
     if summary_path:
@@ -916,11 +816,6 @@ def write_github_outputs(outputs: dict[str, str]) -> None:
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument(
-        "--gate",
-        action="store_true",
-        help="verify the final `ci` summary gate using NEEDS_JSON",
-    )
-    parser.add_argument(
         "--event",
         default=os.environ.get("EVENT_NAME", ""),
         help="GitHub event name (defaults to $EVENT_NAME)",
@@ -942,40 +837,11 @@ def main(argv: list[str] | None = None) -> int:
         help="explicit list of changed files (skips git diff; useful for testing)",
     )
     parser.add_argument(
-        "--needs-json",
-        default=None,
-        help="explicit JSON string for --gate (defaults to $NEEDS_JSON)",
-    )
-    parser.add_argument(
         "--json",
         action="store_true",
         help="print computed outputs as JSON to stdout",
     )
     args = parser.parse_args(argv)
-
-    if args.gate:
-        raw = (
-            args.needs_json
-            if args.needs_json is not None
-            else os.environ.get("NEEDS_JSON", "")
-        )
-        try:
-            needs = json.loads(raw) if raw else {}
-        except json.JSONDecodeError as exc:
-            summary = f"## CI Summary\n\n**Overall:** FAIL — invalid NEEDS_JSON: {exc}\n"
-            append_summary(summary)
-            print(summary, file=sys.stderr)
-            return 1
-        if not isinstance(needs, dict):
-            summary = "## CI Summary\n\n**Overall:** FAIL — NEEDS_JSON is not an object\n"
-            append_summary(summary)
-            print(summary, file=sys.stderr)
-            return 1
-
-        ok, summary = evaluate_gate(needs)
-        append_summary(summary)
-        print(summary)
-        return 0 if ok else 1
 
     if args.event != "pull_request":
         result = compute_scope(args.event or "unknown", None)
