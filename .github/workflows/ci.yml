@@ -20,6 +20,19 @@ env:
   CARGO_TERM_COLOR: always
   RUSTFLAGS: '-D warnings'
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: 'true'
+  # The aur-bin job's and its dry run's package metadata. Linked: glibc and
+  # libgcc. Opened at run time (crcbl's dlopen): the Wayland client library,
+  # the Vulkan loader, xkbcommon and fontconfig.
+  AUR_DESCRIPTION:
+    Display settings editor for Linux — nwg-displays replacement (binary
+    release)
+  AUR_DEPENDS: glibc gcc-libs wayland vulkan-icd-loader libxkbcommon fontconfig
+  AUR_OPTDEPENDS: |
+    vulkan-driver: a Vulkan driver for the GUI (e.g. vulkan-radeon, vulkan-intel, nvidia-utils)
+    libxcb: X11 backend (RandR) and X11 GUI
+    libxkbcommon-x11: keymaps under X11
+    xcb-util-cursor: themed pointer cursors under X11
+    hwdata: monitor vendor names (PNP IDs) for cross-desktop profiles
 
 # Only a pull request's superseded run is cancelled. Every push (each merge
 # to main among them) is its own group, so it runs to the end: a shared group
@@ -69,7 +82,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: kryptic-sh/actions/rust-setup@v0.5.0
+      - uses: kryptic-sh/actions/rust-setup@v0.6.0
         with:
           components: rustfmt
           cache: 'false'
@@ -82,7 +95,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: kryptic-sh/actions/rust-setup@v0.5.0
+      - uses: kryptic-sh/actions/rust-setup@v0.6.0
         with:
           components: clippy
       - run:
@@ -96,7 +109,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: kryptic-sh/actions/machete@v0.5.0
+      - uses: kryptic-sh/actions/machete@v0.6.0
 
   deny:
     name: cargo-deny
@@ -105,7 +118,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: kryptic-sh/actions/cargo-deny@v0.5.0
+      - uses: kryptic-sh/actions/cargo-deny@v0.6.0
 
   audit:
     name: cargo-audit
@@ -116,7 +129,7 @@ jobs:
       - uses: actions/checkout@v7
       # Fails only on real vulnerabilities; unmaintained / yanked advisories
       # are warnings, matching deny.toml's policy.
-      - uses: kryptic-sh/actions/cargo-audit@v0.5.0
+      - uses: kryptic-sh/actions/cargo-audit@v0.6.0
 
   test:
     name: test
@@ -125,7 +138,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: kryptic-sh/actions/rust-setup@v0.5.0
+      - uses: kryptic-sh/actions/rust-setup@v0.6.0
       - uses: taiki-e/install-action@nextest
       - run:
           cargo nextest run --workspace --all-features --locked --no-fail-fast
@@ -142,7 +155,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: kryptic-sh/actions/rust-setup@v0.5.0
+      - uses: kryptic-sh/actions/rust-setup@v0.6.0
       - uses: taiki-e/install-action@nextest
       - shell: bash
         run: |
@@ -180,7 +193,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: kryptic-sh/actions/rust-setup@v0.5.0
+      - uses: kryptic-sh/actions/rust-setup@v0.6.0
       - run: cargo build --locked -p dsplr
       - run: cargo run --locked -p dsplr -- --version
       - run: cargo run --locked -p dsplr -- --help
@@ -220,7 +233,7 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: kryptic-sh/actions/rust-setup@v0.5.0
+      - uses: kryptic-sh/actions/rust-setup@v0.6.0
       - run: cargo package --workspace --locked
 
   # Each desktop's e2e test against the real compositor, run headless under
@@ -267,7 +280,7 @@ jobs:
       IMAGE: https://geo.mirror.pkgbuild.com/images/latest/Arch-Linux-x86_64-cloudimg.qcow2
     steps:
       - uses: actions/checkout@v7
-      - uses: kryptic-sh/actions/rust-setup@v0.5.0
+      - uses: kryptic-sh/actions/rust-setup@v0.6.0
       - name: Build the tests and fill the VM's share
         env:
           TEST: ${{ matrix.test || format('{0}_e2e', matrix.desktop) }}
@@ -380,7 +393,7 @@ jobs:
           print(f"ci's needs and changes' outputs agree on {len(scoped)} jobs")
           PY
       - if: always()
-        uses: kryptic-sh/actions/ci-verdict@v0.5.0
+        uses: kryptic-sh/actions/ci-verdict@v0.6.0
         with:
           needs: ${{ toJSON(needs) }}
           allow-skipped: '*'
@@ -417,7 +430,7 @@ jobs:
             exit 1
           fi
       - if: startsWith(github.ref, 'refs/tags/v')
-        uses: kryptic-sh/actions/github-release@v0.5.0
+        uses: kryptic-sh/actions/github-release@v0.6.0
         with:
           dry-run: 'true'
 
@@ -448,7 +461,7 @@ jobs:
             zigbuild_target: aarch64-unknown-linux-gnu.2.28
     steps:
       - uses: actions/checkout@v7
-      - uses: kryptic-sh/actions/rust-setup@v0.5.0
+      - uses: kryptic-sh/actions/rust-setup@v0.6.0
         with:
           targets: ${{ matrix.target }}
           cache-key: ${{ matrix.target }}
@@ -572,7 +585,7 @@ jobs:
           pattern: dsplr-release-*
           merge-multiple: true
           path: dist
-      - uses: kryptic-sh/actions/github-release@v0.5.0
+      - uses: kryptic-sh/actions/github-release@v0.6.0
         with:
           files: dist/*
 
@@ -608,14 +621,14 @@ jobs:
           persist-credentials: false
       # crates-publish needs cargo 1.90 or later, which the stable that
       # rust-setup installs is. No cache: the verify builds are one-offs.
-      - uses: kryptic-sh/actions/rust-setup@v0.5.0
+      - uses: kryptic-sh/actions/rust-setup@v0.6.0
         with:
           # Empty, so the toolchain action does not add its own warnings
           # setting; the workflow-level `RUSTFLAGS` still applies, so
           # warnings still fail the publish build, as in the check jobs.
           build-warnings: ''
           cache: 'false'
-      - uses: kryptic-sh/actions/crates-publish@v0.5.0
+      - uses: kryptic-sh/actions/crates-publish@v0.6.0
         with:
           token: ${{ secrets.CARGO_REGISTRY_TOKEN }}
       # The action returns once the sparse index lists the version; this
@@ -640,91 +653,44 @@ jobs:
           echo "::error::dsplr $version did not appear on crates.io"
           exit 1
 
-  # The AUR job reads the release's .sha256 files and pushes over SSH, so it
-  # runs last, once the crates are on crates.io. A package version cannot
-  # hold a hyphen, so a prerelease tag skips it. Its steps are not yet a
-  # shared action (kryptic-sh/actions aur-bin, untagged as of v0.5.0); see
-  # docs/backlog.md.
+  # The AUR job, by the shared aur-bin action. It reads the release's .sha256
+  # files and pushes over SSH, so it runs last, once the crates are on
+  # crates.io. A package version cannot hold a hyphen, so a prerelease tag
+  # skips it.
   aur-bin:
     name: Publish AUR (dsplr-bin)
     needs: [publish-crates]
     if: >-
       startsWith(github.ref, 'refs/tags/v') && !contains(github.ref_name, '-')
     environment: release
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
     permissions:
       contents: read
-    runs-on: ubuntu-latest
-    container: archlinux:latest
     steps:
-      - name: Install deps
-        run: pacman -Sy --noconfirm --needed base-devel git openssh curl
+      # For the LICENSE and .gitignore the AUR repository keeps.
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - name: Resolve version
-        id: tag
-        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
-      - name: Render PKGBUILD
-        env:
-          VERSION: ${{ steps.tag.outputs.version }}
-        run: |
-          set -euo pipefail
-          BASE="https://github.com/kryptic-sh/dsplr/releases/download/v${VERSION}"
-          SHA_X86=$(curl -fsSL "$BASE/dsplr-v${VERSION}-x86_64-unknown-linux-gnu.tar.gz.sha256" | awk '{print $1}')
-          SHA_A64=$(curl -fsSL "$BASE/dsplr-v${VERSION}-aarch64-unknown-linux-gnu.tar.gz.sha256" | awk '{print $1}')
-          test -n "$SHA_X86" && test -n "$SHA_A64"
-          mkdir -p out
-          sed -e "s/{VERSION}/${VERSION}/g" \
-              -e "s/{SHA256_X86_64}/${SHA_X86}/g" \
-              -e "s/{SHA256_AARCH64}/${SHA_A64}/g" \
-              pkg/aur/PKGBUILD-bin.in > out/PKGBUILD
-      - name: Generate .SRCINFO
-        run: |
-          useradd -m builder
-          chown -R builder out
-          su -s /bin/bash builder -c 'cd out && makepkg --printsrcinfo > .SRCINFO'
-      - name: Push to AUR
-        env:
-          AUR_SSH_KEY: ${{ secrets.AUR_SSH_KEY }}
-          VERSION: ${{ steps.tag.outputs.version }}
-        run: |
-          set -euo pipefail
-          test -n "$AUR_SSH_KEY"
-          # Assigned HERE, not in an `env:` block: a `~` inside an env value is
-          # never expanded. git runs this via `sh -c`, tilde expansion does not
-          # apply to the result of a parameter expansion, and ssh does not expand
-          # `~` in a `-o` value either -- so the pin below would go unread and
-          # StrictHostKeyChecking=yes would fail with "No ED25519 host key is
-          # known".
-          export GIT_SSH_COMMAND="ssh -i $HOME/.ssh/aur -o IdentitiesOnly=yes -o StrictHostKeyChecking=yes -o UserKnownHostsFile=$HOME/.ssh/known_hosts"
-          install -dm700 ~/.ssh
-          printf '%s\n' "$AUR_SSH_KEY" > ~/.ssh/aur
-          chmod 600 ~/.ssh/aur
-          # Pinned host keys. Source: ssh-keyscan aur.archlinux.org.
-          cat > ~/.ssh/known_hosts <<'KNOWN_HOSTS_EOF'
-          aur.archlinux.org ecdsa-sha2-nistp256 AAAAE2VjZHNhLXNoYTItbmlzdHAyNTYAAAAIbmlzdHAyNTYAAABBBLMiLrP8pVi5BFX2i3vepSUnpedeiewE5XptnUnau+ZoeUOPkpoCgZZuYfpaIQfhhJJI5qgnjJmr4hyJbe/zxow=
-          aur.archlinux.org ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIEuBKrPzbawxA/k2g6NcyV5jmqwJ2s+zpgZGZ7tpLIcN
-          aur.archlinux.org ssh-rsa AAAAB3NzaC1yc2EAAAADAQABAAABgQDKF9vAFWdgm9Bi8uc+tYRBmXASBb5cB5iZsB7LOWWFeBrLp3r14w0/9S2vozjgqY5sJLDPONWoTTaVTbhe3vwO8CBKZTEt1AcWxuXNlRnk9FliR1/eNB9uz/7y1R0+c1Md+P98AJJSJWKN12nqIDIhjl2S1vOUvm7FNY43fU2knIhEbHybhwWeg+0wxpKwcAd/JeL5i92Uv03MYftOToUijd1pqyVFdJvQFhqD4v3M157jxS5FTOBrccAEjT+zYmFyD8WvKUa9vUclRddNllmBJdy4NyLB8SvVZULUPrP3QOlmzemeKracTlVOUG1wsDbxknF1BwSCU7CmU6UFP90kpWIyz66bP0bl67QAvlIc52Yix7pKJPbw85+zykvnfl2mdROsaT8p8R9nwCdFsBc9IiD0NhPEHcyHRwB8fokXTajk2QnGhL+zP5KnkmXnyQYOCUYo3EKMXIlVOVbPDgRYYT/XqvBuzq5S9rrU70KoI/S5lDnFfx/+lPLdtcnnEPk=
-          KNOWN_HOSTS_EOF
-          chmod 600 ~/.ssh/known_hosts
-          git config --global user.name  "dsplr-ci"
-          git config --global user.email "ci@kryptic.sh"
-          git clone ssh://aur@aur.archlinux.org/dsplr-bin.git aur-repo
-          cp out/PKGBUILD out/.SRCINFO aur-repo/
-          cp pkg/aur/LICENSE pkg/aur/.gitignore aur-repo/
-          cd aur-repo
-          git add PKGBUILD .SRCINFO LICENSE .gitignore
-          if git diff --cached --quiet; then echo "nothing to push"; exit 0; fi
-          git commit -m "dsplr-bin ${VERSION}-1"
-          git push origin master
+      - uses: kryptic-sh/actions/aur-bin@v0.6.0
+        with:
+          ssh-key: ${{ secrets.AUR_SSH_KEY }}
+          description: ${{ env.AUR_DESCRIPTION }}
+          license: MIT
+          depends: ${{ env.AUR_DEPENDS }}
+          optdepends: ${{ env.AUR_OPTDEPENDS }}
+          completions: 'true'
+          man: 'true'
+          files: pkg/aur/LICENSE pkg/aur/.gitignore
 
   # Pushes to main rehearse every publish step that has a dry run (the
   # github-release dry run only once the changelog has the section or a v*
-  # tag exists), so a release problem (a changelog with no section for the
-  # version, a crate that will not package) surfaces before a tag is cut. A
-  # dry run needs no token and no `release` environment; it only reads
-  # crates.io. The version is the workspace's, taken from `dsplr`, the crate
-  # the binary comes from.
+  # tag exists, the aur-bin dry run only once the version's release exists),
+  # so a release problem (a changelog with no section for the version, a
+  # crate that will not package, a PKGBUILD that will not render) surfaces
+  # before a tag is cut. A dry run needs no token and no `release`
+  # environment; it only reads crates.io and the GitHub release. The version
+  # is the workspace's, taken from `dsplr`, the crate the binary comes from.
   rehearse-release:
     name: Rehearse the release
     if: github.ref == 'refs/heads/main'
@@ -743,7 +709,7 @@ jobs:
           persist-credentials: false
       # Same setting as publish-crates, so the rehearsal builds with the same
       # flags.
-      - uses: kryptic-sh/actions/rust-setup@v0.5.0
+      - uses: kryptic-sh/actions/rust-setup@v0.6.0
         with:
           build-warnings: ''
           cache: 'false'
@@ -770,13 +736,55 @@ jobs:
             echo "run=false" >> "$GITHUB_OUTPUT"
           fi
       - if: steps.armed.outputs.run == 'true'
-        uses: kryptic-sh/actions/github-release@v0.5.0
+        uses: kryptic-sh/actions/github-release@v0.6.0
         with:
           tag: ${{ steps.version.outputs.tag }}
           dry-run: 'true'
-      - uses: kryptic-sh/actions/crates-publish@v0.5.0
+      - uses: kryptic-sh/actions/crates-publish@v0.6.0
         with:
           dry-run: 'true'
+      # The AUR dry run reads the .sha256 file of the release of the current
+      # version, so it runs once that release exists: the bump commit's own
+      # run, before its tag, skips it. It also waits for the same arming as
+      # the github-release dry run, and a prerelease has no AUR job, so it
+      # skips too.
+      - id: released
+        if: steps.armed.outputs.run == 'true'
+        env:
+          TAG: ${{ steps.version.outputs.tag }}
+          REPOSITORY: ${{ github.repository }}
+        shell: bash
+        run: |
+          if [[ "$TAG" == *-* ]]; then
+            echo "::notice::Skipping the AUR dry run: $TAG is a prerelease"
+            echo "exists=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          url="https://github.com/$REPOSITORY/releases/download/$TAG/dsplr-$TAG-x86_64-unknown-linux-gnu.tar.gz.sha256"
+          code=$(curl -sSL -o /dev/null -w '%{http_code}' --retry 3 "$url")
+          case "$code" in
+            200) echo "exists=true" >> "$GITHUB_OUTPUT" ;;
+            404)
+              echo "::notice::Skipping the AUR dry run: $TAG has no release yet"
+              echo "exists=false" >> "$GITHUB_OUTPUT"
+              ;;
+            *)
+              echo "::error::$url answered $code, not 200 or 404"
+              exit 1
+              ;;
+          esac
+      - if: steps.released.outputs.exists == 'true'
+        uses: kryptic-sh/actions/aur-bin@v0.6.0
+        with:
+          dry-run: 'true'
+          tag: ${{ steps.version.outputs.tag }}
+          description: ${{ env.AUR_DESCRIPTION }}
+          license: MIT
+          depends: ${{ env.AUR_DEPENDS }}
+          optdepends: ${{ env.AUR_OPTDEPENDS }}
+          completions: 'true'
+          man: 'true'
+          files: pkg/aur/LICENSE pkg/aur/.gitignore
 
   # The release's own verdict: every check and release job must succeed on a
   # tag. The only job allowed to skip is aur-bin, which a prerelease tag
@@ -797,7 +805,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: kryptic-sh/actions/ci-verdict@v0.5.0
+      - uses: kryptic-sh/actions/ci-verdict@v0.6.0
         with:
           needs: ${{ toJSON(needs) }}
           allow-skipped: aur-bin

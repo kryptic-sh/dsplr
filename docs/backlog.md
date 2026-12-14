@@ -1098,7 +1098,7 @@ and the `monitors.lua` writer:
 ## CI and release
 
 Open items from moving the pipeline onto the shared actions of
-`kryptic-sh/actions` (pinned `v0.5.0`). Nothing here has run in CI yet: the
+`kryptic-sh/actions` (pinned `v0.6.0`). Nothing here has run in CI yet: the
 workflow was checked statically (prettier, reading against the actions' READMEs
 and `tmxr`'s and `gpur`'s workflows), not by a run.
 
@@ -1108,25 +1108,12 @@ and `tmxr`'s and `gpur`'s workflows), not by a run.
   `gh secret set <NAME> --env release -R kryptic-sh/dsplr` for each, the jobs
   fall back to a repository or organisation secret of the same name; once set,
   delete any repository-level copy.
-- **`aur-bin` still carries its own steps, waiting for the shared action.**
-  `kryptic-sh/actions` has `aur-bin` in its README but no tag has it (`v0.5.0`
-  has none), so the job keeps its inline PKGBUILD, `.SRCINFO` and push steps,
-  re-gated (`environment: release`, tag only, after `publish-crates`). Move it
-  to `kryptic-sh/actions/aur-bin@<tag>` once one is tagged. dsplr's PKGBUILD
-  installs the completions and the man page from files in the tarball, where the
-  action's generated one runs the binary for them, so the move needs its
-  `template` mode with `pkg/aur/PKGBUILD-bin.in`, and `files:` for
-  `pkg/aur/LICENSE` and `pkg/aur/.gitignore`, which the inline job copies into
-  the AUR repository too.
-- **`crates-publish` waits less than the old inline script did.** The old script
-  waited up to an hour for each crate in the sparse index (30 s polls,
-  `Cache-Control: no-cache`), retried a resolver-lag error ("no matching package
-  named", "failed to select a version") up to twelve times a minute apart, and
-  slept 25 s between crates. `crates-publish@v0.5.0` waits 600 s for the index,
-  sends no `no-cache`, treats a resolver-lag error as fatal, and does not pace.
-  With seven crates a slow index or a lagging resolver now fails the run where
-  it used to carry on. "Re-run failed jobs" resumes it (the published crates are
-  skipped); raise it with `kryptic-sh/actions` if it bites.
+- **The bump commit's `rehearse-release` run skips the `aur-bin` dry run**
+  (2026-12-14): it reads the `.sha256` file of the release of the current
+  version, which does not exist until the tag, so the step that finds no release
+  skips it with a notice. dsplr has no release yet, so today every run takes
+  that 404 path and the dry run has not run here; the first run of the channel
+  against a version is the real one. Verified in `tmxr` and `gpur`, not here.
 - **`rehearse-release` skips its `github-release` dry run until the first cut.**
   The dry run fails without a `## [<version>]` section in `CHANGELOG.md`, which
   only the cut adds (nothing is tagged yet). A step before it runs the dry run

@@ -43,8 +43,8 @@ boolean job outputs plus the filtered `e2e_matrix` JSON array:
   (`README.md` is bundled into `.crate` archives via `readme.workspace = true`;
   `LICENSE` is copied into release tarballs in `build` and triggers `package`
   conservatively).
-- **Docs, repo metadata, and AUR templates only** (`docs/**`, `CHANGELOG.md`,
-  `pkg/aur/**`, editor/git dotfiles, `.github`
+- **Docs, repo metadata, and AUR repository files only** (`docs/**`,
+  `CHANGELOG.md`, `pkg/aur/**`, editor/git dotfiles, `.github`
   templates/CODEOWNERS/dependabot/cron): skip all Rust and `e2e` jobs.
 - **Tool configs:** `rustfmt.toml` -> `fmt`; `clippy.toml` -> `clippy`;
   `deny.toml` -> `deny`; `.config/nextest.toml` -> `test` and `leak-guard`.
@@ -121,8 +121,8 @@ environment (a `v*` tag policy).
 | `smoke-cross`        | non-PR (`needs: [build]`, `ubuntu-24.04-arm`)          | downloads `dsplr-release-aarch64-unknown-linux-gnu`, verifies `.sha256`, unpacks, runs `./unpacked/dsplr --version`, checks `dsplr.1` and all completions are non-empty                                                                                                      |
 | `github-release`     | `v*` tag, after every check, `build` and `smoke-cross` | downloads `dsplr-release-*` and creates the release with `kryptic-sh/actions/github-release`: notes from the changelog's section for the tag, every archive and checksum attached, `prerelease` if the tag contains `-`, never overwriting an asset                          |
 | `publish-crates`     | `v*` tag, after the above and `github-release`         | `kryptic-sh/actions/crates-publish` publishes every publishable workspace crate in dependency order (idempotent, rate-limit and index waits), then a step confirms `dsplr` is on crates.io; `environment: release`                                                           |
-| `aur-bin`            | `v*` tag, not a prerelease, after `publish-crates`     | fetches release `.sha256` files, renders `pkg/aur/PKGBUILD-bin.in`, runs `makepkg --printsrcinfo`, pushes `dsplr-bin` to AUR with pinned host keys and inline `GIT_SSH_COMMAND`; `environment: release`; moves to the shared `aur-bin` action once it is tagged (backlog)    |
-| `rehearse-release`   | push to `main`                                         | dry-runs `github-release` (only once the changelog has the section or a `v*` tag exists) and `crates-publish` for the workspace version, so a missing changelog section or an unpackageable crate shows before a tag is cut                                                  |
+| `aur-bin`            | `v*` tag, not a prerelease, after `publish-crates`     | `kryptic-sh/actions/aur-bin` renders the PKGBUILD from its inputs, writes `.SRCINFO` in an Arch container and pushes `dsplr-bin` to the AUR, with `pkg/aur/LICENSE` and `.gitignore` beside it; `environment: release`                                                       |
+| `rehearse-release`   | push to `main`                                         | dry-runs `github-release` (only once the changelog has the section or a `v*` tag exists), `crates-publish` and, once the release exists, `aur-bin`, so a missing changelog section, an unpackageable crate or a broken PKGBUILD shows before a tag is cut                    |
 | `tag-release-status` | `always()` on `v*` tag `push`                          | `ci-verdict` over `ci`, `preflight`, `build`, `smoke-cross`, `github-release`, `publish-crates` and `aur-bin`; only `aur-bin` may be skipped (a prerelease)                                                                                                                  |
 
 ### Remaining external setup (outside this repo)
