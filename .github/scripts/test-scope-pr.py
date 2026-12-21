@@ -3,6 +3,7 @@
 
 from __future__ import annotations
 
+import ast
 import importlib.util
 import json
 import os
@@ -737,11 +738,22 @@ class WorkflowWiringTest(unittest.TestCase):
                 f"needs.changes.outputs.{out_key} == 'true'",
             )
 
-        # Final `ci` summary gate job checks `changes` and every downstream job.
+        # Final `ci` summary gate job checks `changes`, every scoped job and
+        # the event-gated packaging jobs. Those skip on pull requests by
+        # design rather than by `changes`' outputs, so they are not in
+        # scope.ALL_JOBS; the guard step in `ci` keeps the same set apart.
+        event_gated = ["preflight", "build", "smoke-cross", "rehearse-release"]
         ci_job = jobs["ci"]
         self.assertEqual(ci_job["name"], "CI")
         self.assertEqual(ci_job["if"], "always()")
-        self.assertEqual(ci_job["needs"], ["changes", *scope.ALL_JOBS])
+        self.assertEqual(ci_job["needs"], ["changes", *scope.ALL_JOBS, *event_gated])
+        guard_sets = [
+            ast.literal_eval(line.split("=", 1)[1].strip())
+            for run in job_runs["ci"]
+            for line in run.splitlines()
+            if line.strip().startswith("by_event =")
+        ]
+        self.assertEqual(guard_sets, [set(event_gated)])
 
         # Release pipeline jobs, dependency wiring, and tag/event guards.
         tag_only = "startsWith(github.ref, 'refs/tags/v')"
