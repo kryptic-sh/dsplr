@@ -105,9 +105,9 @@ issue templates, `.config/nextest.toml`.
 Implemented in `.github/workflows/ci.yml` following `tmxr`'s and `gpur`'s
 pipeline, Linux-only with `x86_64-unknown-linux-gnu` and
 `aarch64-unknown-linux-gnu` targets pinned to glibc `2.28` via `cargo-zigbuild`.
-The release steps are the shared actions of `kryptic-sh/actions`, pinned to an
-exact tag. The build legs only upload workflow artifacts; one `github-release`
-job creates the release with every archive once every check and every leg has
+The release steps are the shared actions of `kryptic-sh/actions`, pinned by
+commit. The build legs only upload workflow artifacts; one `github-release` job
+creates the release with every archive once every check and every leg has
 passed. A run that fails in `github-release` or before it leaves no release
 behind; later failures leave it up, and "Re-run failed jobs" resumes the rest.
 Release jobs run on a `v*` ref only, so a `workflow_dispatch` from a branch

@@ -1098,9 +1098,9 @@ and the `monitors.lua` writer:
 ## CI and release
 
 Open items from moving the pipeline onto the shared actions of
-`kryptic-sh/actions` (pinned `v0.6.0`). Nothing here has run in CI yet: the
-workflow was checked statically (prettier, reading against the actions' READMEs
-and `tmxr`'s and `gpur`'s workflows), not by a run.
+`kryptic-sh/actions` (pinned by commit at `v0.6.4`). Nothing here has run in CI
+yet: the workflow was checked statically (prettier, reading against the actions'
+READMEs and `tmxr`'s and `gpur`'s workflows), not by a run.
 
 - **The `release` environment has no secrets yet (owner).** `publish-crates` and
   `aur-bin` read `CARGO_REGISTRY_TOKEN` and `AUR_SSH_KEY` in
