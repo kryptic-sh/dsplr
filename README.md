@@ -1,6 +1,6 @@
 # dsplr
 
-A display settings editor for Linux: an nwg-displays replacement. Rust binary.
+Display settings editor for Linux, a replacement for nwg-displays. Rust binary.
 
 [![CI](https://github.com/kryptic-sh/dsplr/actions/workflows/ci.yml/badge.svg)](https://github.com/kryptic-sh/dsplr/actions/workflows/ci.yml)
 [![license: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)

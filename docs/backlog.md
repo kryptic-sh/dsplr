@@ -1098,7 +1098,7 @@ and the `monitors.lua` writer:
 ## CI and release
 
 Open items from moving the pipeline onto the shared actions of
-`kryptic-sh/actions` (pinned by commit at `v0.6.4`). Nothing here has run in CI
+`kryptic-sh/actions` (pinned by commit at `v0.8.1`). Nothing here has run in CI
 yet: the workflow was checked statically (prettier, reading against the actions'
 READMEs and `tmxr`'s and `gpur`'s workflows), not by a run.
 

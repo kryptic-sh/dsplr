@@ -1,10 +1,10 @@
 # dsplr plan — index
 
-dsplr is a Rust display settings editor for Linux: an nwg-displays replacement
-that arranges, sizes and configures monitors on Hyprland, the wlroots
-compositors (sway, niri, river, labwc, Wayfire), KDE Plasma, GNOME and X11
-window managers. The GUI is drawn with crcbl, as pikr and lyr are; a CLI does
-everything the GUI does.
+dsplr is a Rust display settings editor for Linux, a replacement for
+nwg-displays, that arranges, sizes and configures monitors on Hyprland, the
+wlroots compositors (sway, niri, river, labwc, Wayfire), KDE Plasma, GNOME and
+X11 window managers. The GUI is drawn with crcbl, as pikr and lyr are; a CLI
+does everything the GUI does.
 
 Section numbers are document identity. Build order is
 [11-milestones.md](11-milestones.md).

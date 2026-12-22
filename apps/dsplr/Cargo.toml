@@ -1,6 +1,6 @@
 [package]
 name = "dsplr"
-description = "A display settings editor for Linux: an nwg-displays replacement."
+description = "Display settings editor for Linux, a replacement for nwg-displays"
 keywords = ["display", "monitor", "wayland", "xrandr", "hyprland"]
 categories = ["command-line-utilities", "gui"]
 # E2E integration tests include support modules from workspace-root `tests/e2e/`.
@@ -12,6 +12,31 @@ license.workspace = true
 repository.workspace = true
 authors.workspace = true
 readme.workspace = true
+
+# What the release channels need that Cargo has no field for, read by the
+# shared kryptic-sh/actions packaging actions.
+[package.metadata.kryptic]
+completions = true # `dsplr --completions bash|zsh|fish`
+man = true # `dsplr --man`
+
+# Linked: glibc and libgcc. Opened at run time (crcbl's dlopen): the Wayland
+# client library, the Vulkan loader, xkbcommon and fontconfig.
+[package.metadata.kryptic.aur]
+depends = [
+  "glibc",
+  "gcc-libs",
+  "wayland",
+  "vulkan-icd-loader",
+  "libxkbcommon",
+  "fontconfig",
+]
+optdepends = [
+  "vulkan-driver: a Vulkan driver for the GUI (e.g. vulkan-radeon, vulkan-intel, nvidia-utils)",
+  "libxcb: X11 backend (RandR) and X11 GUI",
+  "libxkbcommon-x11: keymaps under X11",
+  "xcb-util-cursor: themed pointer cursors under X11",
+  "hwdata: monitor vendor names (PNP IDs) for cross-desktop profiles",
+]
 
 [dependencies]
 clap = { version = "4.6.7", features = ["derive"] }

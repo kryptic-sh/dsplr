@@ -1,4 +1,5 @@
-//! The `dsplr` binary: a display settings editor for Linux.
+//! The `dsplr` binary: display settings editor for Linux, a replacement for
+//! nwg-displays.
 //!
 //! `dsplr list` and `dsplr backend` read the desktop; `dsplr apply` changes
 //! it from a layout file and `dsplr set` one output at a time,
@@ -33,13 +34,21 @@ mod save;
 mod set;
 mod watch;
 
-/// A display settings editor for Linux: an nwg-displays replacement.
-///
-/// Arrange, size and configure monitors on Hyprland, wlroots compositors,
-/// KDE Plasma, GNOME and X11. Running `dsplr` without a subcommand opens the
-/// GUI.
+// `dsplr`'s command line. Its summary is the package `description` in
+// `Cargo.toml` (`about` with no value), which `--help` and the man page follow
+// with the paragraph in `long_about`.
 #[derive(Debug, Parser)]
-#[command(version)]
+#[command(
+    version,
+    about,
+    long_about = concat!(
+        env!("CARGO_PKG_DESCRIPTION"),
+        "\n\n",
+        "Arrange, size and configure monitors on Hyprland, wlroots compositors, \
+         KDE Plasma, GNOME and X11. Running `dsplr` without a subcommand opens \
+         the GUI."
+    )
+)]
 struct Cli {
     /// Use this backend instead of detecting one, for testing, or for a
     /// desktop offering more than one way to drive its displays. It must be
