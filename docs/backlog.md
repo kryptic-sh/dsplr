@@ -1132,6 +1132,27 @@ three `e2e` entries); the publish jobs have not, as nothing is tagged yet.
   of `linux`, which no verdict sees skipped, so `linux` skips one only when its
   output is exactly `false`.
 
+- **Three e2e desktops fail on `main` since 2026-12-21: `hyprland`, `x11` and
+  `xorg`.** All eight passed on 2026-12-14 (c580533) and only CI commits landed
+  in between, so the likely cause is a newer package: the entries install from
+  the rolling Arch cloud image. Not confirmed; no package versions were
+  compared. From run 50949599039:
+  - `x11`: Xvfb comes up at 1280x720 where the harness asks for 1920x1080
+    (`xvfb_is_found_and_read`), and the other tests fail on the missing mode.
+  - `hyprland`: `dsplr apply` refuses with "the mode is not one the output
+    lists, and this desktop takes no custom modes", for a headless output.
+  - `xorg`: only `watch_restores_the_profile_for_a_monitor_plugged_in` times
+    out.
+
+  Start with the versions in the run's `pacman.log`, for Xvfb first. Pinning the
+  image to a dated snapshot would tell a package change from a dsplr bug. **Fix
+  before the first release:** `CI` stays red on `main` until then.
+
+- **rustdoc has broken intra-doc links, and CI has no doc job.** They are in
+  dsplr-core (`Layout::place_beside_others`) and dsplr-persist (links to private
+  items in the Hyprland and niri writers). Fix them, then set `doc: 'true'` on
+  the `linux` job's `rust-checks`.
+
 ## Considered and declined
 
 - **wayr for the GUI.** Wayland-only by construction, so it cannot serve the X11
