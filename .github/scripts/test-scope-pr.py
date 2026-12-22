@@ -8,6 +8,7 @@ import importlib.util
 import json
 import os
 from pathlib import Path
+import re
 import subprocess
 import sys
 import tempfile
@@ -83,13 +84,25 @@ EXPECTED_E2E_ENTRIES = [
 ]
 
 
+# What scope-pr.py selects, spelled out rather than read from its lists, so a
+# job or a check dropped there fails these tests.
+JOBS = ["linux", "package", "e2e"]
+LINUX_CHECKS = ["deny", "audit"]
+EVERYTHING = {"linux", "package", "e2e", "deny", "audit"}
+CRATE_SOURCE = {"linux", "package"}
+
+
 def enabled_jobs(result) -> set[str]:
-    return {job for job, run in result.jobs.items() if run}
+    return {name for name, run in result.jobs.items() if run}
+
+
+def summary_label(name: str) -> str:
+    return f"cargo-{name}, in `linux`" if name in LINUX_CHECKS else f"`{name}`"
 
 
 class ScopeRulesTest(unittest.TestCase):
     def assertFullRun(self, result) -> None:
-        self.assertEqual(enabled_jobs(result), set(scope.ALL_JOBS))
+        self.assertEqual(enabled_jobs(result), EVERYTHING)
         self.assertEqual(list(result.e2e_desktops), list(scope.ALL_E2E_DESKTOPS))
         self.assertEqual(result.e2e_matrix(), EXPECTED_E2E_ENTRIES)
 
@@ -121,8 +134,8 @@ class ScopeRulesTest(unittest.TestCase):
         self.assertEqual(result.e2e_matrix(), [])
 
         summary = scope.render_scope_summary(result)
-        for job in scope.ALL_JOBS:
-            self.assertIn(f"| `{job}` | Skip |", summary)
+        for name in EVERYTHING:
+            self.assertIn(f"| {summary_label(name)} | Skip |", summary)
         self.assertIn("only docs/repo-meta files changed", summary)
 
     def test_package_meta_files_trigger_only_package(self) -> None:
@@ -141,8 +154,7 @@ class ScopeRulesTest(unittest.TestCase):
 
                 summary = scope.render_scope_summary(result)
                 self.assertIn("| `package` | Run |", summary)
-                self.assertIn("| `fmt` | Skip |", summary)
-                self.assertIn("| `smoke` | Skip |", summary)
+                self.assertIn("| `linux` | Skip |", summary)
 
     def test_aur_packaging_files_skip_all_jobs(self) -> None:
         aur_files = [
@@ -164,8 +176,8 @@ class ScopeRulesTest(unittest.TestCase):
         self.assertEqual(result.e2e_matrix(), [])
 
         summary = scope.render_scope_summary(result)
-        for job in scope.ALL_JOBS:
-            self.assertIn(f"| `{job}` | Skip |", summary)
+        for name in EVERYTHING:
+            self.assertIn(f"| {summary_label(name)} | Skip |", summary)
         self.assertIn("only AUR packaging metadata changed", summary)
         self.assertNotIn("only docs/repo-meta files changed", summary)
 
@@ -179,10 +191,10 @@ class ScopeRulesTest(unittest.TestCase):
 
     def test_tool_config_files(self) -> None:
         cases = [
-            ("rustfmt.toml", {"fmt"}),
-            ("clippy.toml", {"clippy"}),
-            ("deny.toml", {"deny"}),
-            (".config/nextest.toml", {"test", "leak-guard"}),
+            ("rustfmt.toml", {"linux"}),
+            ("clippy.toml", {"linux"}),
+            ("deny.toml", {"linux", "deny"}),
+            (".config/nextest.toml", {"linux"}),
         ]
         for path, expected in cases:
             with self.subTest(path=path):
@@ -208,7 +220,7 @@ class ScopeRulesTest(unittest.TestCase):
         gui_manifest = scope.compute_scope(
             "pull_request", ["crates/dsplr-gui/Cargo.toml"]
         )
-        self.assertEqual(enabled_jobs(gui_manifest), set(scope.ALL_JOBS))
+        self.assertEqual(enabled_jobs(gui_manifest), EVERYTHING)
         self.assertEqual(gui_manifest.e2e_desktops, ("gui",))
 
         for path in (
@@ -233,7 +245,7 @@ class ScopeRulesTest(unittest.TestCase):
             with self.subTest(path=path):
                 result = scope.compute_scope("pull_request", [path])
                 self.assertEqual(
-                    enabled_jobs(result), set(scope.CRATE_SOURCE_JOBS) | {"e2e"}
+                    enabled_jobs(result), CRATE_SOURCE | {"e2e"}
                 )
                 self.assertTrue(result.jobs["package"])
                 self.assertFalse(result.jobs["deny"])
@@ -251,7 +263,7 @@ class ScopeRulesTest(unittest.TestCase):
             with self.subTest(path=path):
                 result = scope.compute_scope("pull_request", [path])
                 self.assertEqual(
-                    enabled_jobs(result), set(scope.CRATE_SOURCE_JOBS) | {"e2e"}
+                    enabled_jobs(result), CRATE_SOURCE | {"e2e"}
                 )
                 self.assertEqual(result.e2e_desktops, ("gui",))
 
@@ -274,7 +286,7 @@ class ScopeRulesTest(unittest.TestCase):
             with self.subTest(path=path):
                 result = scope.compute_scope("pull_request", [path])
                 self.assertEqual(
-                    enabled_jobs(result), set(scope.CRATE_SOURCE_JOBS) | {"e2e"}
+                    enabled_jobs(result), CRATE_SOURCE | {"e2e"}
                 )
                 self.assertEqual(result.e2e_desktops, desktops)
 
@@ -313,7 +325,7 @@ class ScopeRulesTest(unittest.TestCase):
             with self.subTest(path=path):
                 result = scope.compute_scope("pull_request", [path])
                 self.assertEqual(
-                    enabled_jobs(result), set(scope.CRATE_SOURCE_JOBS) | {"e2e"}
+                    enabled_jobs(result), CRATE_SOURCE | {"e2e"}
                 )
                 self.assertEqual(result.e2e_desktops, desktops)
 
@@ -322,7 +334,7 @@ class ScopeRulesTest(unittest.TestCase):
             "pull_request",
             ["crates/dsplr-backend/tests/fixtures/hyprland/monitors-all.json"],
         )
-        self.assertEqual(enabled_jobs(result), set(scope.CRATE_SOURCE_JOBS))
+        self.assertEqual(enabled_jobs(result), CRATE_SOURCE)
         self.assertFalse(result.jobs["e2e"])
         self.assertEqual(result.e2e_desktops, ())
         self.assertEqual(result.e2e_matrix(), [])
@@ -345,7 +357,7 @@ class ScopeRulesTest(unittest.TestCase):
             with self.subTest(path=path):
                 result = scope.compute_scope("pull_request", [path])
                 self.assertEqual(
-                    enabled_jobs(result), set(scope.CRATE_SOURCE_JOBS) | {"e2e"}
+                    enabled_jobs(result), CRATE_SOURCE | {"e2e"}
                 )
                 self.assertEqual(result.e2e_desktops, desktops)
 
@@ -378,13 +390,7 @@ class ScopeRulesTest(unittest.TestCase):
         for path, desktops in rust_cases:
             with self.subTest(path=path):
                 result = scope.compute_scope("pull_request", [path])
-                self.assertEqual(
-                    enabled_jobs(result), set(scope.RUST_CORE_JOBS) | {"e2e"}
-                )
-                self.assertFalse(result.jobs["smoke"])
-                self.assertFalse(result.jobs["package"])
-                self.assertFalse(result.jobs["deny"])
-                self.assertFalse(result.jobs["audit"])
+                self.assertEqual(enabled_jobs(result), {"linux", "e2e"})
                 self.assertEqual(result.e2e_desktops, desktops)
 
     def test_unknown_paths_fail_safe_to_all_jobs(self) -> None:
@@ -423,7 +429,7 @@ class ScopeRulesTest(unittest.TestCase):
         )
         self.assertEqual(
             enabled_jobs(result),
-            set(scope.CRATE_SOURCE_JOBS) | {"deny", "e2e"},
+            CRATE_SOURCE | {"deny", "e2e"},
         )
         self.assertFalse(result.jobs["audit"])
         self.assertEqual(result.e2e_desktops, ("sway", "x11", "xorg", "gui"))
@@ -471,6 +477,43 @@ class ScopeRulesTest(unittest.TestCase):
 
 
 class CliAndGitIntegrationTest(unittest.TestCase):
+    def test_non_pr_events_output_everything_true(self) -> None:
+        # Pushes to main, tags and manual runs take this path.
+        for event in ("push", "workflow_dispatch"):
+            with self.subTest(event=event), tempfile.TemporaryDirectory() as tmp:
+                out_file = Path(tmp) / "output.txt"
+                env = {
+                    **os.environ,
+                    "EVENT_NAME": event,
+                    "BASE_SHA": "",
+                    "HEAD_SHA": "",
+                    "GITHUB_OUTPUT": str(out_file),
+                }
+                env.pop("GITHUB_STEP_SUMMARY", None)
+                proc = subprocess.run(
+                    [sys.executable, str(SCOPE_SCRIPT)],
+                    env=env,
+                    capture_output=True,
+                    text=True,
+                    check=False,
+                )
+                self.assertEqual(proc.returncode, 0, proc.stderr)
+                kv = dict(
+                    line.split("=", 1)
+                    for line in out_file.read_text(encoding="utf-8").splitlines()
+                )
+                self.assertEqual(json.loads(kv.pop("e2e_matrix")), EXPECTED_E2E_ENTRIES)
+                self.assertEqual(
+                    kv,
+                    {
+                        "linux": "true",
+                        "package": "true",
+                        "e2e": "true",
+                        "deny": "true",
+                        "audit": "true",
+                    },
+                )
+
     def test_cli_writes_github_output_and_summary(self) -> None:
         with tempfile.TemporaryDirectory() as tmp:
             out_file = Path(tmp) / "output.txt"
@@ -499,8 +542,7 @@ class CliAndGitIntegrationTest(unittest.TestCase):
                 line.split("=", 1)
                 for line in out_file.read_text(encoding="utf-8").splitlines()
             )
-            self.assertEqual(kv["fmt"], "true")
-            self.assertEqual(kv["clippy"], "true")
+            self.assertEqual(kv["linux"], "true")
             self.assertEqual(kv["package"], "true")
             self.assertEqual(kv["deny"], "false")
             self.assertEqual(kv["audit"], "false")
@@ -510,7 +552,7 @@ class CliAndGitIntegrationTest(unittest.TestCase):
 
             summary = sum_file.read_text(encoding="utf-8")
             self.assertIn("## CI Scope", summary)
-            self.assertIn("| `deny` | Skip |", summary)
+            self.assertIn("| cargo-deny, in `linux` | Skip |", summary)
             self.assertIn("| `kwin` | Run |", summary)
             self.assertIn("| `sway` | Skip |", summary)
 
@@ -724,12 +766,19 @@ def parse_workflow_jobs_stdlib(text: str) -> dict[str, dict]:
 
 class WorkflowWiringTest(unittest.TestCase):
     def assert_workflow_jobs_valid(self, jobs: dict, job_runs: dict[str, list[str]]) -> None:
-        # `changes` exposes every output produced by scope-pr.py.
-        expected_outputs = set(scope.JOB_OUTPUT_KEYS.values()) | {"e2e_matrix"}
-        self.assertEqual(set(jobs["changes"]["outputs"].keys()), expected_outputs)
+        self.assertEqual(list(scope.ALL_JOBS), JOBS)
+        self.assertEqual(list(scope.LINUX_CHECKS), LINUX_CHECKS)
+
+        # `changes` exposes every output produced by scope-pr.py, each under
+        # its own name.
+        expected_outputs = {
+            key: f"${{{{ steps.scope.outputs.{key} }}}}"
+            for key in [*scope.JOB_OUTPUT_KEYS.values(), "e2e_matrix"]
+        }
+        self.assertEqual(jobs["changes"]["outputs"], expected_outputs)
 
         # Every downstream job depends on `changes` and gates on its output.
-        for job in scope.ALL_JOBS:
+        for job in JOBS:
             self.assertIn(job, jobs)
             self.assertEqual(jobs[job]["needs"], "changes")
             out_key = scope.JOB_OUTPUT_KEYS[job]
@@ -740,31 +789,36 @@ class WorkflowWiringTest(unittest.TestCase):
 
         # Final `ci` summary gate job checks `changes`, every scoped job and
         # the event-gated packaging jobs. Those skip on pull requests by
-        # design rather than by `changes`' outputs, so they are not in
-        # scope.ALL_JOBS; the guard step in `ci` keeps the same set apart.
+        # design rather than by `changes`' outputs, so they are not in JOBS;
+        # the guard step in `ci` keeps the same set apart, and the outputs
+        # that choose checks of `linux` rather than jobs.
         event_gated = ["preflight", "build", "smoke-cross", "rehearse-release"]
         ci_job = jobs["ci"]
         self.assertEqual(ci_job["name"], "CI")
         self.assertEqual(ci_job["if"], "always()")
-        self.assertEqual(ci_job["needs"], ["changes", *scope.ALL_JOBS, *event_gated])
-        guard_sets = [
-            ast.literal_eval(line.split("=", 1)[1].strip())
-            for run in job_runs["ci"]
-            for line in run.splitlines()
-            if line.strip().startswith("by_event =")
-        ]
-        self.assertEqual(guard_sets, [set(event_gated)])
+        self.assertEqual(ci_job["needs"], ["changes", *JOBS, *event_gated])
+        for name, expected in (
+            ("by_event", set(event_gated)),
+            ("linux_checks", set(LINUX_CHECKS)),
+        ):
+            guard_sets = [
+                ast.literal_eval(line.split("=", 1)[1].strip())
+                for run in job_runs["ci"]
+                for line in run.splitlines()
+                if line.strip().startswith(f"{name} =")
+            ]
+            self.assertEqual(guard_sets, [expected], name)
 
         # Release pipeline jobs, dependency wiring, and tag/event guards.
         tag_only = "startsWith(github.ref, 'refs/tags/v')"
-        before_release = [*scope.ALL_JOBS, "build", "smoke-cross"]
+        before_release = [*JOBS, "build", "smoke-cross"]
         expected_release_jobs = {
             "preflight": (
                 None,
                 "github.event_name != 'pull_request'",
             ),
             "build": (
-                ["preflight", "test", "smoke"],
+                ["preflight", "linux"],
                 "github.event_name != 'pull_request'",
             ),
             "smoke-cross": (
@@ -784,7 +838,7 @@ class WorkflowWiringTest(unittest.TestCase):
                 f"{tag_only} && !contains(github.ref_name, '-')",
             ),
             "rehearse-release": (
-                ["fmt", "clippy", "test", "deny"],
+                ["linux"],
                 "github.ref == 'refs/heads/main'",
             ),
             "tag-release-status": (
@@ -824,13 +878,69 @@ class WorkflowWiringTest(unittest.TestCase):
         # No job in ci.yml may silently bypass scoping or release wiring checks.
         self.assertEqual(
             set(jobs.keys()),
-            {"changes", "ci", *scope.ALL_JOBS, *expected_release_jobs},
+            {"changes", "ci", *JOBS, *expected_release_jobs},
             "unexpected or missing job(s) in ci.yml",
         )
 
         self.assertIn(
             "python3 .github/scripts/test-scope-pr.py",
             job_runs["changes"],
+        )
+
+    def test_linux_job_runs_each_of_its_checks(self) -> None:
+        # A step skipped inside `linux` shows in no verdict, so what decides
+        # whether each one runs is spelled out here: a misspelled id or
+        # output, or a dropped input, would leave a check out with `CI` green.
+        text = (REPO_ROOT / ".github/workflows/ci.yml").read_text(encoding="utf-8")
+        linux = text.split("\n  linux:\n", 1)[1].split("\n  package:\n", 1)[0]
+        self.assertNotIn("continue-on-error", linux)
+
+        steps = [
+            dict(re.findall(r"^(?: {6}- | {8})([\w-]+): (.+)$", step, re.MULTILINE))
+            for step in re.split(r"\n(?= {6}- )", linux.split("\n    steps:\n", 1)[1])
+        ]
+        after_setup = "${{ !cancelled() && steps.checks.outputs.setup-ok == 'true' }}"
+        self.assertEqual(
+            [
+                (
+                    step.get("name") or step["uses"].split("@")[0],
+                    step.get("id"),
+                    step.get("if"),
+                )
+                for step in steps
+            ],
+            [
+                ("actions/checkout", None, None),
+                # Before rust-checks, so its test run is guarded too.
+                ("Mark the start for the leak guard", None, None),
+                ("kryptic-sh/actions/rust-checks", "checks", None),
+                (
+                    "Build dsplr, run it, and generate its completions and man page",
+                    None,
+                    after_setup,
+                ),
+                ("No test writes real user state", None, after_setup),
+                (
+                    "actions/upload-artifact",
+                    None,
+                    "github.event_name != 'pull_request'",
+                ),
+            ],
+        )
+        self.assertEqual(steps[1]["run"], 'touch "$RUNNER_TEMP/leak-marker"')
+
+        rust_checks = linux.split("- id: checks\n", 1)[1].split("\n      - ", 1)[0]
+        self.assertEqual(
+            dict(re.findall(r"^ {10}([\w-]+): (.+)$", rust_checks, re.MULTILINE)),
+            {
+                "all-features": "'true'",
+                "extra-clippy-args": "--all-features",
+                "nextest-args": "--no-fail-fast --no-tests=warn",
+                "fmt": "'true'",
+                "machete": "'true'",
+                "deny": "${{ needs.changes.outputs.deny != 'false' }}",
+                "audit": "${{ needs.changes.outputs.audit != 'false' }}",
+            },
         )
 
     def test_ci_yml_wiring_with_stdlib_parser(self) -> None:

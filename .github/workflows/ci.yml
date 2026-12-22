@@ -1,13 +1,13 @@
 name: CI
 
-# fmt, clippy, tests, smoke, packaging, desktop e2e, and tag-triggered releases.
-# dsplr is Linux-only, so every job runs on ubuntu (with ubuntu-24.04-arm for
-# the aarch64 release smoke). Pushes to main also build the release archives
-# and rehearse the release; a `v*` tag publishes it: the GitHub Release with
-# its notes and every archive, then crates.io, then the AUR. The checks and
-# the release steps that have one are the shared actions of
-# kryptic-sh/actions, pinned by commit. See
-# docs/plan/10-ci-and-release.md.
+# The Rust checks (formatting, clippy, tests, dependency hygiene, a smoke run,
+# the leak guard) are one job, `linux`; the packaging dry run and each desktop's
+# e2e are jobs of their own. dsplr is Linux-only, so every job runs on ubuntu
+# (with ubuntu-24.04-arm for the aarch64 release smoke). Pushes to main also
+# build the release archives and rehearse the release; a `v*` tag publishes it:
+# the GitHub Release with its notes and every archive, then crates.io, then the
+# AUR. The checks and the release steps that have one are the shared actions of
+# kryptic-sh/actions, pinned by commit. See docs/plan/10-ci-and-release.md.
 
 on:
   pull_request:
@@ -39,20 +39,16 @@ concurrency:
     github.ref_type == 'branch') }}
 
 jobs:
-  # On pull_request, compute which jobs and e2e desktops the changed files need.
-  # Pushes to main, tags, and workflow_dispatch run every job unconditionally.
+  # On pull_request, compute which jobs and e2e desktops the changed files need,
+  # and which of the `linux` job's checks that not every change needs. Pushes to
+  # main, tags, and workflow_dispatch run them all unconditionally.
   changes:
     name: scope changes
     runs-on: ubuntu-latest
     outputs:
-      fmt: ${{ steps.scope.outputs.fmt }}
-      clippy: ${{ steps.scope.outputs.clippy }}
-      machete: ${{ steps.scope.outputs.machete }}
+      linux: ${{ steps.scope.outputs.linux }}
       deny: ${{ steps.scope.outputs.deny }}
       audit: ${{ steps.scope.outputs.audit }}
-      test: ${{ steps.scope.outputs.test }}
-      leak_guard: ${{ steps.scope.outputs.leak_guard }}
-      smoke: ${{ steps.scope.outputs.smoke }}
       package: ${{ steps.scope.outputs.package }}
       e2e: ${{ steps.scope.outputs.e2e }}
       e2e_matrix: ${{ steps.scope.outputs.e2e_matrix }}
@@ -70,132 +66,50 @@ jobs:
           HEAD_SHA: ${{ github.event.pull_request.head.sha }}
         run: python3 .github/scripts/scope-pr.py
 
-  fmt:
-    name: rustfmt
+  # The Rust checks that need no desktop, in one job, so that a push takes one
+  # runner for them rather than one each. `rust-checks` runs rustfmt,
+  # cargo-machete, clippy, the build, the tests and the doc tests, and a failing
+  # check does not stop the others; the smoke run and the leak guard after it run
+  # even when one of those failed. cargo-audit fails only on vulnerabilities;
+  # unmaintained and yanked crates are warnings, matching deny.toml's policy.
+  #
+  # cargo-deny and cargo-audit are left out when `changes` did not choose them. A
+  # check skipped inside this job shows in no verdict, so each is left out only
+  # when its output is exactly `false`: a missing or misspelled one runs it.
+  linux:
+    name: Linux (fmt, clippy, tests, machete, deny, audit, smoke, leak guard)
     needs: changes
-    if: needs.changes.outputs.fmt == 'true'
+    if: needs.changes.outputs.linux == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
-      - uses: kryptic-sh/actions/rust-setup@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
+      # The leak guard looks for files newer than this in the real user
+      # directories. It is made before the first test run, not in the guard, so
+      # that a file written by the run in `rust-checks` or by the smoke run
+      # shows too, even when the guard's own run would not write it again.
+      - name: Mark the start for the leak guard
+        shell: bash
+        run: touch "$RUNNER_TEMP/leak-marker"
+      - id: checks
+        uses: kryptic-sh/actions/rust-checks@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
         with:
-          components: rustfmt
-          cache: 'false'
-      - run: cargo fmt --all --check
-
-  clippy:
-    name: clippy
-    needs: changes
-    if: needs.changes.outputs.clippy == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: kryptic-sh/actions/rust-setup@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
-        with:
-          components: clippy
-      - run:
-          cargo clippy --workspace --all-targets --all-features --locked -- -D
-          warnings
-
-  machete:
-    name: cargo-machete (unused deps)
-    needs: changes
-    if: needs.changes.outputs.machete == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: kryptic-sh/actions/machete@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
-
-  deny:
-    name: cargo-deny
-    needs: changes
-    if: needs.changes.outputs.deny == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: kryptic-sh/actions/cargo-deny@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
-
-  audit:
-    name: cargo-audit
-    needs: changes
-    if: needs.changes.outputs.audit == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      # Fails only on real vulnerabilities; unmaintained / yanked advisories
-      # are warnings, matching deny.toml's policy.
-      - uses: kryptic-sh/actions/cargo-audit@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
-
-  test:
-    name: test
-    needs: changes
-    if: needs.changes.outputs.test == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: kryptic-sh/actions/rust-setup@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
-      - uses: taiki-e/install-action@nextest
-      - run:
-          cargo nextest run --workspace --all-features --locked --no-fail-fast
-          --no-tests=warn
-      - run: cargo test --workspace --doc --all-features --locked
-
-  # tmxr's guard: the suite again with $HOME and the XDG directories pointed
-  # at an empty sentinel, failing if a test writes there or into dsplr's real
-  # directories.
-  leak-guard:
-    name: no test writes real user state
-    needs: changes
-    if: needs.changes.outputs.leak_guard == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: kryptic-sh/actions/rust-setup@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
-      - uses: taiki-e/install-action@nextest
-      - shell: bash
-        run: |
-          set -euo pipefail
-          sentinel=$(mktemp -d)
-          marker=$(mktemp)
-          # cargo and rustup find their own homes through $HOME: pin the real ones.
-          export CARGO_HOME=${CARGO_HOME:-$HOME/.cargo} RUSTUP_HOME=${RUSTUP_HOME:-$HOME/.rustup}
-          real_home=$HOME
-          HOME=$sentinel \
-            XDG_CONFIG_HOME=$sentinel/config XDG_DATA_HOME=$sentinel/data \
-            XDG_STATE_HOME=$sentinel/state XDG_CACHE_HOME=$sentinel/cache \
-            cargo nextest run --workspace --all-features --locked --no-fail-fast \
-            --no-tests=warn \
-            && tests=0 || tests=$?
-          leaked=""
-          for d in config data state cache .config .local .cache; do
-            if [ -e "$sentinel/$d" ]; then leaked+=$(find "$sentinel/$d"); fi
-          done
-          for d in .config/dsplr .local/share/dsplr .local/state/dsplr .cache/dsplr .config/hypr .config/niri; do
-            if [ -e "$real_home/$d" ]; then leaked+=$(find "$real_home/$d" -newer "$marker"); fi
-          done
-          if [ -n "$leaked" ]; then
-            echo "tests wrote outside their own directories:" >&2
-            echo "$leaked" >&2
-            exit 1
-          fi
-          echo "leak guard: nothing written to the sentinel home or dsplr's real dirs"
-          exit "$tests"
-
-  smoke:
-    name: build + smoke
-    needs: changes
-    if: needs.changes.outputs.smoke == 'true'
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@v7
-      - uses: kryptic-sh/actions/rust-setup@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
-      - run: cargo build --locked -p dsplr
-      - run: cargo run --locked -p dsplr -- --version
-      - run: cargo run --locked -p dsplr -- --help
-      - name: Generate completions and man page
+          all-features: 'true'
+          extra-clippy-args: --all-features
+          nextest-args: --no-fail-fast --no-tests=warn
+          fmt: 'true'
+          machete: 'true'
+          deny: ${{ needs.changes.outputs.deny != 'false' }}
+          audit: ${{ needs.changes.outputs.audit != 'false' }}
+      # Builds dsplr on its own, as the release does, without the features other
+      # workspace members turn on in shared dependencies.
+      - name: Build dsplr, run it, and generate its completions and man page
+        if: ${{ !cancelled() && steps.checks.outputs.setup-ok == 'true' }}
         shell: bash
         run: |
           set -euo pipefail
+          cargo build --locked -p dsplr
+          cargo run --locked -p dsplr -- --version
+          cargo run --locked -p dsplr -- --help
           mkdir -p completions
           ./target/debug/dsplr --completions bash > completions/dsplr.bash
           ./target/debug/dsplr --completions zsh > completions/_dsplr
@@ -210,6 +124,47 @@ jobs:
             dsplr.1; do
             test -s "$f"
           done
+      # tmxr's guard: the suite again with $HOME and the XDG directories pointed
+      # at an empty sentinel, failing if a test writes there. It also fails if
+      # anything since the marker wrote to the real directories: dsplr's own,
+      # and the ones `dsplr save` writes in, beside the config of Hyprland, niri
+      # or sway (which reads i3's too), and the login entry in autostart.
+      - name: No test writes real user state
+        if: ${{ !cancelled() && steps.checks.outputs.setup-ok == 'true' }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          sentinel=$(mktemp -d)
+          marker="$RUNNER_TEMP/leak-marker"
+          # cargo and rustup find their own homes through $HOME: pin the real ones.
+          export CARGO_HOME=${CARGO_HOME:-$HOME/.cargo} RUSTUP_HOME=${RUSTUP_HOME:-$HOME/.rustup}
+          HOME=$sentinel \
+            XDG_CONFIG_HOME=$sentinel/config XDG_DATA_HOME=$sentinel/data \
+            XDG_STATE_HOME=$sentinel/state XDG_CACHE_HOME=$sentinel/cache \
+            cargo nextest run --workspace --all-features --locked --no-fail-fast \
+            --no-tests=warn \
+            && tests=0 || tests=$?
+          leaked=""
+          for d in config data state cache .config .local .cache .sway .i3; do
+            if [ -e "$sentinel/$d" ]; then leaked+=$(find "$sentinel/$d"); fi
+          done
+          config=${XDG_CONFIG_HOME:-$HOME/.config}
+          for path in "$config"/{dsplr,hypr,niri,sway,i3} \
+            "$config/autostart/dsplr-restore.desktop" "$HOME"/{.sway,.i3} \
+            "${XDG_STATE_HOME:-$HOME/.local/state}/dsplr" \
+            "${XDG_DATA_HOME:-$HOME/.local/share}/dsplr" \
+            "${XDG_CACHE_HOME:-$HOME/.cache}/dsplr"; do
+            if [ -e "$path" ]; then leaked+=$(find "$path" -newer "$marker"); fi
+          done
+          if [ -n "$leaked" ]; then
+            echo "the tests or the smoke run wrote outside their own directories:" >&2
+            echo "$leaked" >&2
+            exit 1
+          fi
+          echo "leak guard: nothing written to the sentinel home or the real user dirs"
+          exit "$tests"
+      # `build` packages these, and runs only once this job is green, so they
+      # are uploaded last and only then.
       - if: github.event_name != 'pull_request'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
@@ -351,9 +306,11 @@ jobs:
   # The one check to require on pull requests. The first step fails when a
   # check job named by `changes`' outputs is missing from this job's needs,
   # or a need here has no output: such a job would read an empty output in
-  # its `if` and be skipped on every event. So a skipped job is one `changes`
-  # did not choose, which ci-verdict lets through; a chosen one must succeed,
-  # and `changes` itself must, or nothing was chosen. The tag check,
+  # its `if` and be skipped on every event. `deny` and `audit` choose checks
+  # inside `linux`, not jobs, so they have no need here, but it fails when
+  # either output is missing. So a skipped job is one `changes` did not
+  # choose, which ci-verdict lets through; a chosen one must succeed, and
+  # `changes` itself must, or nothing was chosen. The tag check,
   # packaging and rehearsal jobs (preflight, build, smoke-cross,
   # rehearse-release) are gated by event and ref instead, not by `changes`: a
   # pull request skips them, preflight, build and smoke-cross run on every
@@ -365,14 +322,7 @@ jobs:
     if: always()
     needs:
       - changes
-      - fmt
-      - clippy
-      - machete
-      - deny
-      - audit
-      - test
-      - leak-guard
-      - smoke
+      - linux
       - package
       - e2e
       - preflight
@@ -392,7 +342,8 @@ jobs:
           needs = json.loads(os.environ["NEEDS"])
           outputs = needs.pop("changes")["outputs"]
           flags = {key: value for key, value in outputs.items() if key != "e2e_matrix"}
-          scoped = {key.replace("_", "-") for key in flags}
+          linux_checks = {"deny", "audit"}
+          scoped = {key.replace("_", "-") for key in flags if key not in linux_checks}
           by_event = {"preflight", "build", "smoke-cross", "rehearse-release"}
           bad = sorted((set(needs) - by_event) ^ scoped)
           missing = sorted(by_event - set(needs))
@@ -400,6 +351,9 @@ jobs:
               sys.exit(f"ci's needs lack the event-gated jobs: {missing}")
           if bad:
               sys.exit(f"ci's needs and changes' outputs differ: {bad}")
+          absent = sorted(linux_checks - set(flags))
+          if absent:
+              sys.exit(f"changes has no output for these checks of linux: {absent}")
           unset = sorted(key for key, value in flags.items() if value not in ("true", "false"))
           if unset:
               sys.exit(f"changes' outputs that are neither true nor false: {unset}")
@@ -454,14 +408,14 @@ jobs:
   # tag is cut; a pull request skips it. Only github-release publishes, on a
   # `v*` tag. Each leg only uploads workflow artifacts: github-release attaches
   # them all to the release in one step once every leg and every check has
-  # passed, so every archive goes public together. The tests, the smoke and the
-  # preflight gate it; github-release waits for the other checks.
+  # passed, so every archive goes public together. `linux`, whose smoke run
+  # makes the completions and the man page packaged here, and the preflight
+  # gate it; github-release waits for the other checks.
   build:
     name: Package ${{ matrix.target }} (dry run; publishes on v* tags)
     needs:
       - preflight
-      - test
-      - smoke
+      - linux
     if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     permissions:
@@ -581,14 +535,7 @@ jobs:
   github-release:
     name: GitHub release
     needs:
-      - fmt
-      - clippy
-      - machete
-      - deny
-      - audit
-      - test
-      - leak-guard
-      - smoke
+      - linux
       - package
       - e2e
       - build
@@ -618,14 +565,7 @@ jobs:
   publish-crates:
     name: Publish to crates.io
     needs:
-      - fmt
-      - clippy
-      - machete
-      - deny
-      - audit
-      - test
-      - leak-guard
-      - smoke
+      - linux
       - package
       - e2e
       - build
@@ -712,11 +652,7 @@ jobs:
   rehearse-release:
     name: Rehearse the release
     if: github.ref == 'refs/heads/main'
-    needs:
-      - fmt
-      - clippy
-      - test
-      - deny
+    needs: [linux]
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:

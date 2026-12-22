@@ -1098,9 +1098,10 @@ and the `monitors.lua` writer:
 ## CI and release
 
 Open items from moving the pipeline onto the shared actions of
-`kryptic-sh/actions` (pinned by commit at `v0.8.1`). Nothing here has run in CI
-yet: the workflow was checked statically (prettier, reading against the actions'
-READMEs and `tmxr`'s and `gpur`'s workflows), not by a run.
+`kryptic-sh/actions` (pinned by commit at `v0.8.1`). The checks (one job each
+then, before `linux`), the `build` legs, `smoke-cross` and `rehearse-release`
+have run on `main` (green in run 50949599039, 2026-12-22, whose `CI` was red for
+three `e2e` entries); the publish jobs have not, as nothing is tagged yet.
 
 - **The `release` environment has no secrets yet (owner).** `publish-crates` and
   `aur-bin` read `CARGO_REGISTRY_TOKEN` and `AUR_SSH_KEY` in
@@ -1119,14 +1120,17 @@ READMEs and `tmxr`'s and `gpur`'s workflows), not by a run.
   only the cut adds (nothing is tagged yet). A step before it runs the dry run
   only when the changelog has that section or the repository has any `v*` tag
   (`git ls-remote`), and otherwise prints a notice, so it re-arms itself and
-  never needs removing. The `crates-publish` dry run is unconditional. Not run
-  in CI yet.
+  never needs removing. The `crates-publish` dry run is unconditional. In run
+  50949599039 (2026-12-22) the `github-release` dry run was skipped this way and
+  the `crates-publish` one passed.
 - **A required check named `CI` replaced the old gate's strictness.** The old
   `scope-pr.py --gate` failed a job that `changes` scheduled but that was
   skipped; `ci-verdict` with `allow-skipped: '*'` does not. The jobs' own `if`
   can only skip on a failed `changes`, which `require-success` catches, and the
   first step of `ci` fails when its `needs` and `changes`' outputs differ or an
-  output is neither `true` nor `false`.
+  output is neither `true` nor `false`. `cargo-deny` and `cargo-audit` are steps
+  of `linux`, which no verdict sees skipped, so `linux` skips one only when its
+  output is exactly `false`.
 
 ## Considered and declined
 

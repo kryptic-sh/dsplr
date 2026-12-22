@@ -3,10 +3,10 @@
 
 No third-party dependencies: Python 3 standard library only.
 
-Computes which jobs and e2e desktop matrix entries need to run, writes
-key=value pairs to $GITHUB_OUTPUT (when set), and appends a human-readable
-explanation to $GITHUB_STEP_SUMMARY (when set). The final `ci` job's verdict
-is the shared ci-verdict action's, not this script's.
+Computes which jobs, checks of the `linux` job and e2e desktop matrix entries
+need to run, writes key=value pairs to $GITHUB_OUTPUT (when set), and appends a
+human-readable explanation to $GITHUB_STEP_SUMMARY (when set). The final `ci`
+job's verdict is the shared ci-verdict action's, not this script's.
 """
 
 from __future__ import annotations
@@ -21,30 +21,30 @@ from typing import Iterable
 
 # Canonical job order (excluding `changes` and the final `ci` job).
 ALL_JOBS: tuple[str, ...] = (
-    "fmt",
-    "clippy",
-    "machete",
-    "deny",
-    "audit",
-    "test",
-    "leak-guard",
-    "smoke",
+    "linux",
     "package",
     "e2e",
 )
 
-NON_E2E_JOBS: tuple[str, ...] = tuple(j for j in ALL_JOBS if j != "e2e")
-ALL_NON_E2E_JOBS: frozenset[str] = frozenset(NON_E2E_JOBS)
+# Checks the `linux` job runs only when a changed file is one of their inputs:
+# a new advisory can fail them with nothing changed here, which must not fail
+# an unrelated pull request. Selecting one selects `linux` too.
+LINUX_CHECKS: tuple[str, ...] = ("deny", "audit")
 
-RUST_CORE_JOBS: frozenset[str] = frozenset(
-    {"fmt", "clippy", "machete", "test", "leak-guard"}
-)
-CRATE_SOURCE_JOBS: frozenset[str] = RUST_CORE_JOBS | {"smoke", "package"}
+# Everything a changed file can select but the e2e desktops.
+SELECTABLE: tuple[str, ...] = ALL_JOBS + LINUX_CHECKS
+ALL_NON_E2E_JOBS: frozenset[str] = frozenset(SELECTABLE) - {"e2e"}
+
+# Rust code outside the workspace's packages: `linux` runs the checks that
+# compile, format or scan it.
+RUST_CORE_JOBS: frozenset[str] = frozenset({"linux"})
+CRATE_SOURCE_JOBS: frozenset[str] = RUST_CORE_JOBS | {"package"}
 CRATE_MANIFEST_JOBS: frozenset[str] = CRATE_SOURCE_JOBS | {"deny", "audit"}
 
-# Map job id -> `changes` output key (hyphens normalized to underscores).
+# Map job or check id -> `changes` output key (hyphens normalized to
+# underscores).
 JOB_OUTPUT_KEYS: dict[str, str] = {
-    job: job.replace("-", "_") for job in ALL_JOBS
+    name: name.replace("-", "_") for name in SELECTABLE
 }
 
 # Single source of truth for the e2e matrix entries consumed by ci.yml.
@@ -136,14 +136,9 @@ DOCS_META_FILES: frozenset[str] = frozenset(
 )
 
 SKIP_REASON_HINTS: dict[str, str] = {
-    "fmt": "no Rust files, crate files, or `rustfmt.toml` changed",
-    "clippy": "no Rust files, crate files, or `clippy.toml` changed",
-    "machete": "no Rust files or crate manifests changed",
+    "linux": "no Rust files, crate files, or check configuration changed",
     "deny": "no `Cargo.toml`, `Cargo.lock`, or `deny.toml` changed",
     "audit": "no `Cargo.toml` or `Cargo.lock` changed",
-    "test": "no Rust files, crate files, or `.config/nextest.toml` changed",
-    "leak-guard": "no Rust files, crate files, or `.config/nextest.toml` changed",
-    "smoke": "no files under `crates/` or `apps/` changed",
     "package": "no crate files, manifests, `README.md`, or `LICENSE` changed",
     "e2e": "no changed files require desktop e2e runs",
 }
@@ -178,8 +173,8 @@ class ScopeResult:
 
     def github_outputs(self) -> dict[str, str]:
         outputs: dict[str, str] = {}
-        for job in ALL_JOBS:
-            outputs[JOB_OUTPUT_KEYS[job]] = "true" if self.jobs[job] else "false"
+        for name in SELECTABLE:
+            outputs[JOB_OUTPUT_KEYS[name]] = "true" if self.jobs[name] else "false"
         outputs["e2e_matrix"] = json.dumps(
             self.e2e_matrix(), separators=(",", ":")
         )
@@ -238,14 +233,14 @@ def classify_file(raw_path: str) -> FileDecision:
     if path == "rustfmt.toml":
         return FileDecision(
             path=path,
-            jobs=frozenset({"fmt"}),
+            jobs=frozenset({"linux"}),
             e2e=frozenset(),
             reason="rustfmt configuration",
         )
     if path == "clippy.toml":
         return FileDecision(
             path=path,
-            jobs=frozenset({"clippy"}),
+            jobs=frozenset({"linux"}),
             e2e=frozenset(),
             reason="clippy configuration",
         )
@@ -259,7 +254,7 @@ def classify_file(raw_path: str) -> FileDecision:
     if path == ".config/nextest.toml":
         return FileDecision(
             path=path,
-            jobs=frozenset({"test", "leak-guard"}),
+            jobs=frozenset({"linux"}),
             e2e=frozenset(),
             reason="nextest configuration",
         )
@@ -577,8 +572,8 @@ def classify_file(raw_path: str) -> FileDecision:
 
 def make_full_scope(reason: str, changed_files: Iterable[str] = ()) -> ScopeResult:
     files = tuple(sorted({normalize_path(p) for p in changed_files if p}))
-    jobs = {job: True for job in ALL_JOBS}
-    job_triggers = {job: () for job in ALL_JOBS}
+    jobs = {name: True for name in SELECTABLE}
+    job_triggers = {name: () for name in SELECTABLE}
     e2e_triggers = {desktop: () for desktop in ALL_E2E_DESKTOPS}
     return ScopeResult(
         full_run=True,
@@ -614,14 +609,17 @@ def compute_scope(
         )
 
     decisions = tuple(classify_file(path) for path in files)
-    job_trigger_lists: dict[str, list[str]] = {job: [] for job in ALL_JOBS}
+    job_trigger_lists: dict[str, list[str]] = {name: [] for name in SELECTABLE}
     e2e_trigger_lists: dict[str, list[str]] = {
         desktop: [] for desktop in ALL_E2E_DESKTOPS
     }
 
     for decision in decisions:
-        for job in decision.jobs:
-            job_trigger_lists[job].append(decision.path)
+        names = decision.jobs
+        if names & set(LINUX_CHECKS):
+            names |= {"linux"}
+        for name in names:
+            job_trigger_lists[name].append(decision.path)
         for desktop in decision.e2e:
             e2e_trigger_lists[desktop].append(decision.path)
         if decision.e2e:
@@ -630,7 +628,7 @@ def compute_scope(
     selected_desktops = tuple(
         desktop for desktop in ALL_E2E_DESKTOPS if e2e_trigger_lists[desktop]
     )
-    jobs = {job: bool(job_trigger_lists[job]) for job in ALL_JOBS}
+    jobs = {name: bool(job_trigger_lists[name]) for name in SELECTABLE}
 
     return ScopeResult(
         full_run=False,
@@ -692,7 +690,8 @@ def render_scope_summary(result: ScopeResult) -> str:
     lines.append("")
     lines.append("| Job | Action | Reason |")
     lines.append("| --- | --- | --- |")
-    for job in ALL_JOBS:
+    for job in SELECTABLE:
+        label = f"cargo-{job}, in `linux`" if job in LINUX_CHECKS else f"`{job}`"
         if result.jobs[job]:
             if result.full_run:
                 reason = result.full_run_reason or "full run"
@@ -701,7 +700,7 @@ def render_scope_summary(result: ScopeResult) -> str:
                 reason = f"selected desktops: {desktops} ({format_file_list(result.job_triggers[job])})"
             else:
                 reason = f"triggered by {format_file_list(result.job_triggers[job])}"
-            lines.append(f"| `{job}` | Run | {reason} |")
+            lines.append(f"| {label} | Run | {reason} |")
         else:
             if all_skipped:
                 reason = all_skipped_reason
@@ -710,7 +709,7 @@ def render_scope_summary(result: ScopeResult) -> str:
                     f"{SKIP_REASON_HINTS[job]} "
                     f"(changed: {format_file_list(result.changed_files)})"
                 )
-            lines.append(f"| `{job}` | Skip | {reason} |")
+            lines.append(f"| {label} | Skip | {reason} |")
 
     lines.append("")
     lines.append("### E2E Desktops")
