@@ -1,8 +1,8 @@
 # 07 — CLI
 
 Everything the GUI does, for scripts and keybinds. `clap` derive, with shell
-completions (`--completions <SHELL>`) and a man page (`--man`) generated from
-the CLI definition.
+completions (`--completions <SHELL>`) and man pages (`--man`, `--man-dir <DIR>`)
+generated from the CLI definition.
 
 | Command                                                                                                                                    | Does                                                                                                                                                                                                                |
 | ------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -20,6 +20,7 @@ the CLI definition.
 | `dsplr identify`                                                                                                                           | Show the identify overlay without the main window, for its time or until a panel is clicked (needs a GUI session with panels: `3` where the window system has none, `1` where no window opens)                      |
 | `dsplr --completions <SHELL>`                                                                                                              | Print shell completions (`bash`, `zsh`, `fish`, `powershell`, `elvish`, `nushell`) to stdout and exit                                                                                                               |
 | `dsplr --man`                                                                                                                              | Print the roff man page for `dsplr` to stdout and exit                                                                                                                                                              |
+| `dsplr --man-dir <DIR>`                                                                                                                    | Write `dsplr.1` and a page for each subcommand, nested ones included, into the existing directory `DIR` and exit; `1` when it is missing or a write fails                                                           |
 
 Common flags: `--backend <name>`, `--yes` (skip the confirm prompt; the revert
 point is still written), `--dry-run` (validate, and test where the backend has a
@@ -38,9 +39,10 @@ backend thread, and the revert watchdog a change starts, which is given the
 flag.
 
 `--completions <SHELL>` (`bash`, `zsh`, `fish`, `powershell`, `elvish`,
-`nushell`) and `--man` print to stdout and exit before touching any backend or
-display. Neither can be combined with the other, with `--backend`, or with any
-subcommand (usage error, exit `2`).
+`nushell`) and `--man` print to stdout, `--man-dir <DIR>` writes into `DIR`
+saying nothing, and all three exit before touching any backend or display. None
+can be combined with another, with `--backend`, or with any subcommand (usage
+error, exit `2`).
 
 The confirm prompt on a terminal reads one line within the timeout; no TTY and
 no `--yes` is an error, never a silent keep. `dsplr restore` with a profile runs

@@ -1098,10 +1098,10 @@ and the `monitors.lua` writer:
 ## CI and release
 
 Open items from moving the pipeline onto the shared actions of
-`kryptic-sh/actions` (pinned by commit at `v0.8.1`). The checks (one job each
-then, before `linux`), the `build` legs, `smoke-cross` and `rehearse-release`
-have run on `main` (green in run 50949599039, 2026-12-22, whose `CI` was red for
-three `e2e` entries); the publish jobs have not, as nothing is tagged yet.
+`kryptic-sh/actions` (pinned by commit). The checks (one job each then, before
+`linux`), the `build` legs, `smoke-cross` and `rehearse-release` have run on
+`main` (green in run 50949599039, 2026-12-22, whose `CI` was red for three `e2e`
+entries); the publish jobs have not, as nothing is tagged yet.
 
 - **The `release` environment has no secrets yet (owner).** `publish-crates` and
   `aur-bin` read `CARGO_REGISTRY_TOKEN` and `AUR_SSH_KEY` in

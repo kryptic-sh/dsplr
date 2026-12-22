@@ -62,6 +62,9 @@ struct Cli {
     /// Print the roff man page for dsplr and exit.
     #[arg(long, exclusive = true)]
     man: bool,
+    /// Write the man pages of dsplr and its subcommands into DIR and exit.
+    #[arg(long, value_name = "DIR", exclusive = true)]
+    man_dir: Option<PathBuf>,
     #[command(subcommand)]
     command: Option<Command>,
 }
@@ -99,10 +102,10 @@ impl CompletionShell {
 }
 
 impl Cli {
-    /// Parses CLI arguments and rejects combining `--completions` or `--man`
-    /// with a subcommand. `exclusive = true` already rejects combining them
-    /// with other flags (such as `--backend` or each other), while allowing
-    /// `--backend` before or after any subcommand.
+    /// Parses CLI arguments and rejects combining `--completions`, `--man` or
+    /// `--man-dir` with a subcommand. `exclusive = true` already rejects
+    /// combining them with other flags (such as `--backend` or each other),
+    /// while allowing `--backend` before or after any subcommand.
     fn parse_from_args<I, T>(args: I) -> Result<Self, clap::Error>
     where
         I: IntoIterator<Item = T>,
@@ -114,6 +117,8 @@ impl Cli {
                 Some("--completions <SHELL>")
             } else if cli.man {
                 Some("--man")
+            } else if cli.man_dir.is_some() {
+                Some("--man-dir <DIR>")
             } else {
                 None
             };
@@ -128,8 +133,17 @@ impl Cli {
     }
 }
 
+/// Writes the roff man page `dsplr.1`, as [`write_man_dir`] writes it, to `out`.
 fn render_man(out: &mut dyn Write) -> io::Result<()> {
-    clap_mangen::Man::new(Cli::command()).render(out)
+    // No `help` subcommand, as in `generate_to`: it has no page to point at.
+    clap_mangen::Man::new(Cli::command().disable_help_subcommand(true)).render(out)
+}
+
+/// Writes the man page of `dsplr` and of each of its subcommands into `dir`,
+/// which must exist: `dsplr.1`, `dsplr-list.1`, `dsplr-profile-list.1` and so
+/// on.
+fn write_man_dir(dir: &Path) -> io::Result<()> {
+    clap_mangen::generate_to(Cli::command(), dir)
 }
 
 /// `--backend`'s parser: one of [`Named::NAMES`], which clap lists when
@@ -374,6 +388,16 @@ fn main() -> ExitCode {
             return Exit::Failure.into();
         }
         return write_stdout(&buf).unwrap_or(Exit::Success).into();
+    }
+    if let Some(dir) = &cli.man_dir {
+        if let Err(error) = write_man_dir(dir) {
+            eprintln!(
+                "dsplr: cannot write the man pages to {}: {error}",
+                dir.display()
+            );
+            return Exit::Failure.into();
+        }
+        return Exit::Success.into();
     }
     if let Some(named) = cli.backend {
         FORCED.get_or_init(|| named);
@@ -623,7 +647,10 @@ fn write_to(writer: &mut impl Write, bytes: &[u8]) -> Option<Exit> {
 
 #[cfg(test)]
 mod tests {
+    use std::collections::BTreeSet;
+    use std::fs;
     use std::io::{self, Write};
+    use std::path::Path;
     use std::process::ExitCode;
 
     use clap::error::ErrorKind;
@@ -633,7 +660,7 @@ mod tests {
 
     use super::{
         ApplyArgs, Cli, Command, CompletionShell, Exit, ImportFrom, ProfileCommand, render_man,
-        write_to,
+        write_man_dir, write_to,
     };
 
     #[test]
@@ -1047,6 +1074,56 @@ mod tests {
         );
     }
 
+    /// The pages `--man-dir` owes: one for `command`, named `name`, and one
+    /// for each visible subcommand under it, named after the path to it.
+    fn man_page_names(command: &clap::Command, name: &str, names: &mut BTreeSet<String>) {
+        names.insert(format!("{name}.1"));
+        for sub in command.get_subcommands().filter(|sub| !sub.is_hide_set()) {
+            man_page_names(sub, &format!("{name}-{}", sub.get_name()), names);
+        }
+    }
+
+    #[test]
+    fn man_dir_writes_a_page_for_every_command_and_nothing_else() {
+        let dir = tempfile::tempdir().unwrap();
+        write_man_dir(dir.path()).unwrap();
+
+        let mut expected = BTreeSet::new();
+        man_page_names(&Cli::command(), "dsplr", &mut expected);
+        assert!(
+            expected.contains("dsplr-profile-import.1"),
+            "got {expected:?}"
+        );
+        let written: BTreeSet<String> = fs::read_dir(dir.path())
+            .unwrap()
+            .map(|entry| entry.unwrap().file_name().into_string().unwrap())
+            .collect();
+        assert_eq!(written, expected);
+
+        for name in &written {
+            let page = fs::read_to_string(dir.path().join(name)).unwrap();
+            let title = name.strip_suffix(".1").unwrap();
+            assert!(page.contains(&format!(".TH {title} 1")), "{name}: {page:?}");
+        }
+
+        // `--man` prints the same root page.
+        let mut root = Vec::new();
+        render_man(&mut root).unwrap();
+        assert_eq!(
+            String::from_utf8(root).unwrap(),
+            fs::read_to_string(dir.path().join("dsplr.1")).unwrap()
+        );
+    }
+
+    #[test]
+    fn man_dir_fails_when_the_directory_is_missing() {
+        let dir = tempfile::tempdir().unwrap();
+        let missing = dir.path().join("missing");
+        let error = write_man_dir(&missing).unwrap_err();
+        assert_eq!(error.kind(), io::ErrorKind::NotFound, "{error}");
+        assert!(!missing.exists());
+    }
+
     #[test]
     fn completions_and_man_parse_and_reject_combinations() {
         for (name, expected) in [
@@ -1068,10 +1145,17 @@ mod tests {
         assert_eq!(cli.completions, None);
         assert!(cli.command.is_none());
 
+        let cli = Cli::parse_from_args(["dsplr", "--man-dir", "d"]).unwrap();
+        assert_eq!(cli.man_dir.as_deref(), Some(Path::new("d")));
+        assert!(!cli.man);
+        assert_eq!(cli.completions, None);
+        assert!(cli.command.is_none());
+
         let cli = Cli::parse_from_args(["dsplr"]).unwrap();
         assert_eq!(cli.backend, None);
         assert_eq!(cli.completions, None);
         assert!(!cli.man);
+        assert_eq!(cli.man_dir, None);
         assert!(cli.command.is_none());
 
         for args in [
@@ -1093,6 +1177,10 @@ mod tests {
             &["dsplr", "--backend", "wlr", "--man"],
             &["dsplr", "--completions", "zsh", "--backend", "wlr"],
             &["dsplr", "--backend", "wlr", "--completions", "zsh"],
+            &["dsplr", "--man-dir", "d", "--man"],
+            &["dsplr", "--man-dir", "d", "--completions", "bash"],
+            &["dsplr", "--man-dir", "d", "list"],
+            &["dsplr", "--man-dir", "d", "--backend", "wlr"],
         ] {
             let error = Cli::parse_from_args(args).unwrap_err();
             assert_eq!(
@@ -1109,6 +1197,10 @@ mod tests {
                 ErrorKind::UnknownArgument,
             ),
             (&["dsplr", "list", "--man"], ErrorKind::UnknownArgument),
+            (
+                &["dsplr", "list", "--man-dir", "d"],
+                ErrorKind::UnknownArgument,
+            ),
             (&["dsplr", "--completions", "tcsh"], ErrorKind::InvalidValue),
         ] {
             let error = Cli::parse_from_args(args).unwrap_err();

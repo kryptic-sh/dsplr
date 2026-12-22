@@ -91,7 +91,7 @@ jobs:
         shell: bash
         run: touch "$RUNNER_TEMP/leak-marker"
       - id: checks
-        uses: kryptic-sh/actions/rust-checks@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
+        uses: kryptic-sh/actions/rust-checks@501f4ba05ab261fc2d767cca3dc1a9d11c2c7a79 # v0.9.0
         with:
           all-features: 'true'
           extra-clippy-args: --all-features
@@ -102,7 +102,7 @@ jobs:
           audit: ${{ needs.changes.outputs.audit != 'false' }}
       # Builds dsplr on its own, as the release does, without the features other
       # workspace members turn on in shared dependencies.
-      - name: Build dsplr, run it, and generate its completions and man page
+      - name: Build dsplr, run it, and generate its completions and man pages
         if: ${{ !cancelled() && steps.checks.outputs.setup-ok == 'true' }}
         shell: bash
         run: |
@@ -110,18 +110,28 @@ jobs:
           cargo build --locked -p dsplr
           cargo run --locked -p dsplr -- --version
           cargo run --locked -p dsplr -- --help
-          mkdir -p completions
+          mkdir -p completions man
           ./target/debug/dsplr --completions bash > completions/dsplr.bash
           ./target/debug/dsplr --completions zsh > completions/_dsplr
           ./target/debug/dsplr --completions fish > completions/dsplr.fish
           ./target/debug/dsplr --completions nushell > completions/dsplr.nu
-          ./target/debug/dsplr --man > dsplr.1
+          # A page per command, written without a word; `--man` prints the
+          # root one; a missing directory fails.
+          said=$(./target/debug/dsplr --man-dir man 2>&1)
+          test -z "$said"
+          ./target/debug/dsplr --man | cmp - man/dsplr.1
+          if ./target/debug/dsplr --man-dir man/missing; then
+            echo "--man-dir accepted a missing directory" >&2
+            exit 1
+          fi
+          # A glob that matches nothing stays as it is, and fails the test.
           for f in \
             completions/dsplr.bash \
             completions/_dsplr \
             completions/dsplr.fish \
             completions/dsplr.nu \
-            dsplr.1; do
+            man/dsplr.1 \
+            man/dsplr-*.1; do
             test -s "$f"
           done
       # tmxr's guard: the suite again with $HOME and the XDG directories pointed
@@ -171,7 +181,7 @@ jobs:
           name: dsplr-docs
           path: |
             completions/
-            dsplr.1
+            man/
 
   # Every crate packaged and built from its package, the libraries from a
   # local registry, as `cargo publish` will build them: a crate that cannot
@@ -187,7 +197,7 @@ jobs:
       contents: read
     steps:
       - uses: actions/checkout@v7
-      - uses: kryptic-sh/actions/rust-setup@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
+      - uses: kryptic-sh/actions/rust-setup@501f4ba05ab261fc2d767cca3dc1a9d11c2c7a79 # v0.9.0
       - run: cargo package --workspace --locked
 
   # Each desktop's e2e test against the real compositor, run headless under
@@ -234,7 +244,7 @@ jobs:
       IMAGE: https://geo.mirror.pkgbuild.com/images/latest/Arch-Linux-x86_64-cloudimg.qcow2
     steps:
       - uses: actions/checkout@v7
-      - uses: kryptic-sh/actions/rust-setup@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
+      - uses: kryptic-sh/actions/rust-setup@501f4ba05ab261fc2d767cca3dc1a9d11c2c7a79 # v0.9.0
       - name: Build the tests and fill the VM's share
         env:
           TEST: ${{ matrix.test || format('{0}_e2e', matrix.desktop) }}
@@ -360,7 +370,7 @@ jobs:
           print(f"ci's needs and changes' outputs agree on {len(scoped)} jobs")
           PY
       - if: always()
-        uses: kryptic-sh/actions/ci-verdict@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
+        uses: kryptic-sh/actions/ci-verdict@501f4ba05ab261fc2d767cca3dc1a9d11c2c7a79 # v0.9.0
         with:
           needs: ${{ toJSON(needs) }}
           allow-skipped: '*'
@@ -399,7 +409,7 @@ jobs:
             exit 1
           fi
       - if: startsWith(github.ref, 'refs/tags/v')
-        uses: kryptic-sh/actions/github-release@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
+        uses: kryptic-sh/actions/github-release@501f4ba05ab261fc2d767cca3dc1a9d11c2c7a79 # v0.9.0
         with:
           dry-run: 'true'
 
@@ -409,7 +419,7 @@ jobs:
   # `v*` tag. Each leg only uploads workflow artifacts: github-release attaches
   # them all to the release in one step once every leg and every check has
   # passed, so every archive goes public together. `linux`, whose smoke run
-  # makes the completions and the man page packaged here, and the preflight
+  # makes the completions and the man pages packaged here, and the preflight
   # gate it; github-release waits for the other checks.
   build:
     name: Package ${{ matrix.target }} (dry run; publishes on v* tags)
@@ -433,7 +443,7 @@ jobs:
             zigbuild_target: aarch64-unknown-linux-gnu.2.28
     steps:
       - uses: actions/checkout@v7
-      - uses: kryptic-sh/actions/rust-setup@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
+      - uses: kryptic-sh/actions/rust-setup@501f4ba05ab261fc2d767cca3dc1a9d11c2c7a79 # v0.9.0
         with:
           targets: ${{ matrix.target }}
           cache-key: ${{ matrix.target }}
@@ -475,7 +485,8 @@ jobs:
           cp target/${{ matrix.target }}/release/dsplr dist/
           cp README.md LICENSE dist/
           for f in \
-            dist/dsplr.1 \
+            dist/man/dsplr.1 \
+            dist/man/dsplr-*.1 \
             dist/completions/dsplr.bash \
             dist/completions/_dsplr \
             dist/completions/dsplr.fish \
@@ -512,8 +523,11 @@ jobs:
           mkdir unpacked
           tar -xzf dsplr-*-aarch64-unknown-linux-gnu.tar.gz -C unpacked
           ./unpacked/dsplr --version
+          # The archive carries exactly the pages the binary writes.
+          mkdir pages
+          ./unpacked/dsplr --man-dir pages
+          diff -r pages unpacked/man
           for f in \
-            unpacked/dsplr.1 \
             unpacked/completions/dsplr.bash \
             unpacked/completions/_dsplr \
             unpacked/completions/dsplr.fish \
@@ -554,7 +568,7 @@ jobs:
           pattern: dsplr-release-*
           merge-multiple: true
           path: dist
-      - uses: kryptic-sh/actions/github-release@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
+      - uses: kryptic-sh/actions/github-release@501f4ba05ab261fc2d767cca3dc1a9d11c2c7a79 # v0.9.0
         with:
           files: dist/*
 
@@ -583,14 +597,14 @@ jobs:
           persist-credentials: false
       # crates-publish needs cargo 1.90 or later, which the stable that
       # rust-setup installs is. No cache: the verify builds are one-offs.
-      - uses: kryptic-sh/actions/rust-setup@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
+      - uses: kryptic-sh/actions/rust-setup@501f4ba05ab261fc2d767cca3dc1a9d11c2c7a79 # v0.9.0
         with:
           # Empty, so the toolchain action does not add its own warnings
           # setting; the workflow-level `RUSTFLAGS` still applies, so
           # warnings still fail the publish build, as in the check jobs.
           build-warnings: ''
           cache: 'false'
-      - uses: kryptic-sh/actions/crates-publish@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
+      - uses: kryptic-sh/actions/crates-publish@501f4ba05ab261fc2d767cca3dc1a9d11c2c7a79 # v0.9.0
         with:
           token: ${{ secrets.CARGO_REGISTRY_TOKEN }}
       # The action returns once the sparse index lists the version; this
@@ -636,7 +650,7 @@ jobs:
       - uses: actions/checkout@v7
         with:
           persist-credentials: false
-      - uses: kryptic-sh/actions/aur-bin@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
+      - uses: kryptic-sh/actions/aur-bin@501f4ba05ab261fc2d767cca3dc1a9d11c2c7a79 # v0.9.0
         with:
           ssh-key: ${{ secrets.AUR_SSH_KEY }}
           files: pkg/aur/.gitignore
@@ -663,7 +677,7 @@ jobs:
           persist-credentials: false
       # Same setting as publish-crates, so the rehearsal builds with the same
       # flags.
-      - uses: kryptic-sh/actions/rust-setup@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
+      - uses: kryptic-sh/actions/rust-setup@501f4ba05ab261fc2d767cca3dc1a9d11c2c7a79 # v0.9.0
         with:
           build-warnings: ''
           cache: 'false'
@@ -690,11 +704,11 @@ jobs:
             echo "run=false" >> "$GITHUB_OUTPUT"
           fi
       - if: steps.armed.outputs.run == 'true'
-        uses: kryptic-sh/actions/github-release@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
+        uses: kryptic-sh/actions/github-release@501f4ba05ab261fc2d767cca3dc1a9d11c2c7a79 # v0.9.0
         with:
           tag: ${{ steps.version.outputs.tag }}
           dry-run: 'true'
-      - uses: kryptic-sh/actions/crates-publish@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
+      - uses: kryptic-sh/actions/crates-publish@501f4ba05ab261fc2d767cca3dc1a9d11c2c7a79 # v0.9.0
         with:
           dry-run: 'true'
       # The AUR dry run reads the .sha256 file of the release of the current
@@ -728,7 +742,7 @@ jobs:
               ;;
           esac
       - if: steps.released.outputs.exists == 'true'
-        uses: kryptic-sh/actions/aur-bin@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
+        uses: kryptic-sh/actions/aur-bin@501f4ba05ab261fc2d767cca3dc1a9d11c2c7a79 # v0.9.0
         with:
           dry-run: 'true'
           tag: ${{ steps.version.outputs.tag }}
@@ -753,7 +767,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     steps:
-      - uses: kryptic-sh/actions/ci-verdict@65098181195a7b93a1ff7e4c8ce8c8332a4591e5 # v0.8.1
+      - uses: kryptic-sh/actions/ci-verdict@501f4ba05ab261fc2d767cca3dc1a9d11c2c7a79 # v0.9.0
         with:
           needs: ${{ toJSON(needs) }}
           allow-skipped: aur-bin

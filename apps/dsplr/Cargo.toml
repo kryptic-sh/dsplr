@@ -17,7 +17,7 @@ readme.workspace = true
 # shared kryptic-sh/actions packaging actions.
 [package.metadata.kryptic]
 completions = true # `dsplr --completions bash|zsh|fish`
-man = true # `dsplr --man`
+man = "dir" # `dsplr --man-dir <DIR>`, a page per command
 
 # Linked: glibc and libgcc. Opened at run time (crcbl's dlopen): the Wayland
 # client library, the Vulkan loader, xkbcommon and fontconfig.

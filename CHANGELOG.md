@@ -55,10 +55,15 @@ and this project adheres to
 ### Added
 
 - `--completions <SHELL>` (`bash`, `zsh`, `fish`, `powershell`, `elvish`,
-  `nushell`) prints shell completion definitions to stdout, and `--man` prints
-  the roff man page for `dsplr` to stdout. Both exit before touching any backend
-  or display, and cannot be combined with each other, `--backend`, or any
-  subcommand (usage error, exit `2`).
+  `nushell`) prints shell completion definitions to stdout, `--man` prints the
+  roff man page for `dsplr` to stdout, and `--man-dir <DIR>` writes `dsplr.1`
+  and a page for each subcommand (`dsplr-list.1`, `dsplr-profile-import.1` and
+  the rest) into an existing directory. All three exit before touching any
+  backend or display, and cannot be combined with each other, `--backend`, or
+  any subcommand (usage error, exit `2`). The release archives carry the `bash`,
+  `zsh`, `fish` and `nushell` completions and, under `man/`, every page; the
+  `dsplr-bin` AUR package installs the `bash`, `zsh` and `fish` completions and
+  every page.
 - X11 is supported, through RandR 1.3 or later (crcbl-x11 0.19.1): i3, bspwm and
   other X window managers, found from `DISPLAY` when no Wayland compositor is,
   Plasma on X11 included. On GNOME on X11 Mutter is found first;

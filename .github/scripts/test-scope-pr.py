@@ -915,7 +915,7 @@ class WorkflowWiringTest(unittest.TestCase):
                 ("Mark the start for the leak guard", None, None),
                 ("kryptic-sh/actions/rust-checks", "checks", None),
                 (
-                    "Build dsplr, run it, and generate its completions and man page",
+                    "Build dsplr, run it, and generate its completions and man pages",
                     None,
                     after_setup,
                 ),

@@ -59,8 +59,8 @@ Once tagged, prebuilt Linux tarballs for `x86_64` and `aarch64` (`glibc 2.28+`)
 will be published on
 [GitHub Releases](https://github.com/kryptic-sh/dsplr/releases) with a `.sha256`
 checksum beside each archive. Each release archive bundles the `dsplr` binary,
-shell completions (`bash`, `zsh`, `fish`, `nushell`), and the `dsplr.1` man
-page.
+shell completions (`bash`, `zsh`, `fish`, `nushell`), and the man pages
+(`man/dsplr.1` and one for each subcommand).
 
 **Runtime libraries:** `dsplr` links only glibc and libgcc and opens the
 following libraries at run time via `dlopen`:
@@ -94,6 +94,7 @@ same backends and confirm/revert flow from the terminal:
 | `dsplr identify`                                            | Show each output's name and description on its monitor until timeout or click                                                                               |
 | `dsplr --completions <shell>`                               | Print shell completions (`bash`, `zsh`, `fish`, `powershell`, `elvish`, `nushell`) and exit                                                                 |
 | `dsplr --man`                                               | Print the roff man page and exit                                                                                                                            |
+| `dsplr --man-dir <dir>`                                     | Write `dsplr.1` and a man page for each subcommand into a directory and exit                                                                                |
 
 Common flags:
 
@@ -149,9 +150,9 @@ or a named key (`Tab`, `Escape`, `Return`, `BackSpace`, `Delete`, `Left`,
 (Shift, for named keys such as `S-Tab`; Shift is written directly on characters
 like `H`).
 
-## Shell completions and man page
+## Shell completions and man pages
 
-`dsplr-bin` installs completions and the man page automatically, and release
+`dsplr-bin` installs completions and the man pages automatically, and release
 archives bundle them alongside the binary. When building from source, generate
 them directly from `dsplr`:
 
@@ -167,8 +168,9 @@ dsplr --completions fish > ~/.config/fish/completions/dsplr.fish
 
 # Also supported: powershell, elvish, nushell
 
-# Man page
-dsplr --man > ~/.local/share/man/man1/dsplr.1
+# Man pages: dsplr.1 and one for each subcommand
+mkdir -p ~/.local/share/man/man1
+dsplr --man-dir ~/.local/share/man/man1
 ```
 
 ## License
