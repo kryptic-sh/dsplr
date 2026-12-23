@@ -3,6 +3,33 @@
 Work raised and not finished, decisions still open, and gaps in what has been
 verified. Delete an entry when it ships; `git log` keeps the history.
 
+## Write a refactor plan: file sizes, seams and names (asked by the owner, 2026-12-23)
+
+`AGENTS.md` now carries the org-wide rules on file size, seams, splitting and
+naming. Write the plan that brings this repo in line with them, as
+`docs/plan/NN-file-splits.md`, listed in `docs/plan/00-index.md`. No split
+starts before the plan is reviewed.
+
+No file is past the limits (1,500 production or 3,000 test lines) at `baf60c6`,
+so the plan may turn out to be a short list, or to find nothing to do.
+
+Between 1,000 and 1,500 production lines, to check for a second responsibility:
+`crates/dsplr-backend/src/randr/plan.rs` (1,136),
+`crates/dsplr-gui/src/window.rs` (1,077).
+
+The plan needs:
+
+- **Seams.** Read each file whole and list its responsibilities; name each new
+  module for what it owns. The line counts say where to look, not where to cut.
+- **Long functions** that need cutting at their steps, whatever their file's
+  size (not measured yet).
+- **Names** that break the naming rules, listed from a read of the config keys,
+  environment variables, CLI flags, constants, tests and modules (not checked
+  yet). Existing names that break the rules are renamed too, each in a commit of
+  its own.
+- **Order:** one slice per file, set against the other open plans and branches
+  that touch the same files.
+
 ## Where the project stands (2026-11-09)
 
 M0 (scaffold) and M1 (read Hyprland, `dsplr list`, `dsplr backend`) are done. On
@@ -248,6 +275,11 @@ milestone:
 
 ## Open work in the Linux-owned crates
 
+- **`docs/plan/02-architecture.md` is behind the code in two places**: it says
+  `dsplr-persist` has no platform code, but `execute_bit` in
+  `autorandr/profiles.rs` has `cfg(unix)` and `cfg(not(unix))` arms; and it
+  names the confirm constant `CONFIRM_TIMEOUT` (as does plan 12), while the code
+  has `CONFIRM_TIMEOUT_SECS` (`dsplr-config`).
 - **The fallback rule is not a `Layout` field** (plan 12, question 11, for the
   owner): `dsplr save` keeps every Hyprland `output = ""` call and sway
   `output *` command of a file it can read, says so (`Saved::kept_catch_all`),

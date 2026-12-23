@@ -124,6 +124,7 @@ PACKAGE_META_FILES: frozenset[str] = frozenset(
 
 DOCS_META_FILES: frozenset[str] = frozenset(
     {
+        "AGENTS.md",
         "CHANGELOG.md",
         ".editorconfig",
         ".gitattributes",

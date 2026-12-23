@@ -53,7 +53,7 @@ boolean output for each job and for `deny` and `audit`, which are checks inside
   `LICENSE` is copied into release tarballs in `build` and triggers `package`
   conservatively).
 - **Docs, repo metadata, and AUR repository files only** (`docs/**`,
-  `CHANGELOG.md`, `pkg/aur/**`, editor/git dotfiles, `.github`
+  `AGENTS.md`, `CHANGELOG.md`, `pkg/aur/**`, editor/git dotfiles, `.github`
   templates/CODEOWNERS/dependabot/cron): skip all Rust and `e2e` jobs.
 - **Tool configs:** `rustfmt.toml`, `clippy.toml` and `.config/nextest.toml` ->
   `linux`; `deny.toml` -> `linux` with `deny`.

@@ -117,6 +117,7 @@ class ScopeRulesTest(unittest.TestCase):
         docs_files = [
             "docs/backlog.md",
             "docs/plan/10-ci-and-release.md",
+            "AGENTS.md",
             "CHANGELOG.md",
             ".editorconfig",
             ".gitattributes",
