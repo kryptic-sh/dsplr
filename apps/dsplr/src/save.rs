@@ -1,5 +1,5 @@
 //! `dsplr save`: the displays as they are now, saved where the desktop reads
-//! them when it starts (`docs/plan/05-persistence-and-profiles.md`).
+//! them when it starts.
 
 use std::io::{self, BufRead, IsTerminal};
 

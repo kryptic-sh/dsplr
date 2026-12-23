@@ -14,9 +14,8 @@ pub use drag::SNAP_DISTANCE;
 pub use edits::{Direction, NUDGE_STEP, scale_choices};
 pub use rebase::Rebased;
 
-/// The desktop's state as the backend thread reports it
-/// (`docs/plan/02-architecture.md`): the layout, and what the backend that
-/// read it is called and can do.
+/// The desktop's state as the backend thread reports it: the layout, and
+/// what the backend that read it is called and can do.
 #[derive(Debug, Clone, PartialEq)]
 pub struct Snapshot {
     /// The backend's name, as `dsplr backend` prints it.

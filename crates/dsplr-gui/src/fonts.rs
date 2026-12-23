@@ -1,4 +1,4 @@
-//! The face the GUI writes in (C7 in `docs/plan/06-gui.md`): the system's
+//! The face the GUI writes in: the system's
 //! sans-serif through fontconfig, carrying the system's fallback faces for
 //! what it has no glyph for, as pikr does; crcbl's committed sans-serif
 //! (`Font::sans`) where the system has none that reads.

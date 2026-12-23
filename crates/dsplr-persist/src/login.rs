@@ -1,13 +1,12 @@
-//! Saving on X11 (`docs/plan/05-persistence-and-profiles.md#x11`): an X
-//! server keeps no display config of its own, so the layout goes to dsplr's
-//! profile store, as the profile for the outputs connected now
-//! ([`profile_name`]), and `dsplr restore` puts it back at login. That
-//! runs from an XDG autostart entry dsplr owns
+//! Saving on X11: an X server keeps no display config of its own, so the
+//! layout goes to dsplr's profile store, as the profile for the outputs
+//! connected now ([`profile_name`]), and `dsplr restore` puts it back at
+//! login. That runs from an XDG autostart entry dsplr owns
 //! (`$XDG_CONFIG_HOME/autostart/dsplr-restore.desktop`), written through the
-//! managed-file rules, or, under a window manager that runs no XDG
-//! autostart (i3, bspwm, as `XDG_CURRENT_DESKTOP` names it), from the line
-//! the user is shown to add to its own startup. A desktop that restores its
-//! own layout ([`OWN_RESTORE`]) gets neither.
+//! managed-file rules, or, under a window manager that runs no XDG autostart
+//! (i3, bspwm, as `XDG_CURRENT_DESKTOP` names it), from the line the user is
+//! shown to add to its own startup. A desktop that restores its own layout
+//! ([`OWN_RESTORE`]) gets neither.
 
 use std::ffi::OsString;
 use std::path::{Path, PathBuf};

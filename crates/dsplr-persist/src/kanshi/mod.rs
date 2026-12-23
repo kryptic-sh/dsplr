@@ -1,5 +1,4 @@
-//! kanshi's profiles imported into dsplr's profile store
-//! (`docs/plan/05-persistence-and-profiles.md`, "Importing kanshi profiles").
+//! kanshi's profiles imported into dsplr's profile store.
 //!
 //! [`config::read`] reads kanshi's config as kanshi does; [`import`] turns
 //! each profile into a dsplr profile's layout. A kanshi output leaves

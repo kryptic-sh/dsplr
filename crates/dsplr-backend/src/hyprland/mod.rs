@@ -1,4 +1,4 @@
-//! Hyprland, read over its IPC socket (`docs/plan/04-backends.md#hyprland`).
+//! Hyprland, read over its IPC socket (`docs/hyprland.md`).
 //!
 //! [`Hyprland`] finds the running compositor and asks it for its monitors;
 //! [`Monitor`] is its reply as Hyprland writes it, and [`layout`] turns that

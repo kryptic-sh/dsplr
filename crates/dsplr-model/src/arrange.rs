@@ -1,7 +1,6 @@
 //! Arranging outputs on the canvas: snapping a dragged output to the others,
 //! lifting the layout off negative positions on release, and normalising it
-//! to the origin where a backend needs that
-//! (`docs/plan/03-display-model.md#snapping`).
+//! to the origin where a backend needs that.
 
 use crate::rect::Rect;
 use crate::{Layout, OutputEntry, OutputId};

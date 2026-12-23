@@ -1,5 +1,5 @@
 //! KDE Plasma 6 on Wayland, over KWin's own protocols
-//! (`docs/plan/04-backends.md#kde-plasma-6-kde`): `kde_output_device_v2`
+//! (`docs/kde.md`): `kde_output_device_v2`
 //! through `kde_output_device_registry_v2` to read, `kde_output_order_v1`
 //! for the primary output, and `kde_output_management_v2` to apply.
 //!

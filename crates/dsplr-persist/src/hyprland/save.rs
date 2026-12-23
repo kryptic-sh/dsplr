@@ -1,6 +1,5 @@
 //! Saving a layout as the `monitors.lua` beside Hyprland's own config
-//! (`docs/plan/05-persistence-and-profiles.md`, "Rules for files dsplr
-//! writes" and "Hyprland").
+//! (`docs/hyprland.md`).
 
 use std::ffi::OsString;
 use std::fs;
@@ -1184,7 +1183,7 @@ hl.monitor({ output = "DP-9", mode = "1920x1080@60", position = "2560x0", scale 
         }
     }
 
-    /// The backlog's case: SER12 unplugged (its rule kept) and SER1
+    /// SER12 unplugged (its rule kept) and SER1
     /// connected. SER1's rule must come first, else Hyprland, matching
     /// `desc:` by prefix, gives it to the SER12 when that is plugged in.
     #[test]

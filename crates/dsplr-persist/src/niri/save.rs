@@ -1,6 +1,4 @@
-//! Saving a layout as the `outputs.kdl` beside niri's own config
-//! (`docs/plan/05-persistence-and-profiles.md`, "Rules for files dsplr
-//! writes" and "niri").
+//! Saving a layout as the `outputs.kdl` beside niri's own config.
 
 use std::ffi::OsString;
 use std::fs;

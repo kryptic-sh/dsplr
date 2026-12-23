@@ -1,5 +1,4 @@
-//! `dsplr watch`: the hotplug profile daemon
-//! (`docs/plan/05-persistence-and-profiles.md`, "Hotplug profiles").
+//! `dsplr watch`: the hotplug profile daemon.
 //!
 //! It follows the desktop's changes ([`Backend::watch`]) and, once they have
 //! been quiet for [`QUIET`], reads the displays. Only a change in which

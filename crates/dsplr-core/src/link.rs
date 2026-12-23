@@ -1,10 +1,9 @@
-//! What the window and the backend thread say to each other
-//! (`docs/plan/02-architecture.md`, "Process"): plain data, so neither side
-//! names the other's types. The window sends [`Request`]s; the backend
-//! thread answers with [`Reply`]s, and every request ends with
+//! What the window and the backend thread say to each other: plain data, so
+//! neither side names the other's types. The window sends [`Request`]s; the
+//! backend thread answers with [`Reply`]s, and every request ends with
 //! [`Reply::Done`]. The answer to a [`Reply::Confirm`] goes on a channel of
-//! its own as an [`Answer`], so a request is never read, or dropped, while
-//! the backend thread waits for one: it waits in its queue.
+//! its own as an [`Answer`], so a request is never read, or dropped, while the
+//! backend thread waits for one: it waits in its queue.
 
 use std::time::Instant;
 

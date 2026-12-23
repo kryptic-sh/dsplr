@@ -14,9 +14,9 @@ pub use read::{ReadError, ReadErrorKind, read_monitors_lua};
 pub use save::{REQUIRE_LINE, SaveError, save};
 pub use write::{WriteError, monitor_call, monitor_calls};
 
-/// How the file names each monitor (`docs/plan/12-open-questions.md`,
-/// question 4). Either way, a monitor without a serial, or one sharing its
-/// description with another monitor in the layout, is named by its connector:
+/// How the file names each monitor. Either way, a monitor without a serial,
+/// or one sharing its description with another monitor in the layout, is
+/// named by its connector:
 /// Hyprland matches `desc:` by prefix (so a description without a serial
 /// would catch every monitor of that model) and applies the last of two
 /// identical `desc:` rules to both.

@@ -1,4 +1,4 @@
-//! X11 through RandR (`docs/plan/04-backends.md`, "X11 (`Randr`)").
+//! X11 through RandR.
 //!
 //! [`resources`] is dsplr's own form of what the server reports;
 //! [`snapshot`] reads it as a layout, and [`plan`] turns a layout into the

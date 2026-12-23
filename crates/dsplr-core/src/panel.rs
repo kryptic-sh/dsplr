@@ -1,7 +1,7 @@
-//! The property panel for the selected output, as data: each field
-//! `docs/plan/06-gui.md` lists, its options, whether a pending edit changed
-//! it, and why it cannot be changed when it cannot. `dsplr-gui` builds the
-//! widgets from it and hands the choices back to the [`Editor`]'s edits.
+//! The property panel for the selected output, as data: each field, its
+//! options, whether a pending edit changed it, and why it cannot be changed
+//! when it cannot. `dsplr-gui` builds the widgets from it and hands the choices
+//! back to the [`Editor`]'s edits.
 
 use dsplr_model::{
     AdaptiveSync, BIT_DEPTHS, COLOUR_PRESETS, Capabilities, Mode, OVERSCAN_MAX, OutputEntry,

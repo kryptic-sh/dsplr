@@ -1,6 +1,6 @@
 //! The confirm dialog shown on every output after an apply that can hide or
-//! move a screen (`docs/plan/06-gui.md`, "Confirm dialog"): its draw list
-//! and buttons, and which output each of the window system's monitors is.
+//! move a screen: its draw list and buttons, and which output each of the
+//! window system's monitors is.
 
 use std::time::Duration;
 

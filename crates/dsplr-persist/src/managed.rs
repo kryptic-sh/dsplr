@@ -1,10 +1,9 @@
-//! Files dsplr owns (`docs/plan/05-persistence-and-profiles.md#rules-for-files-dsplr-writes`):
-//! a first line naming dsplr and a SHA-256 of the rest, so a file edited by
-//! hand since dsplr wrote it is recognised and not overwritten unasked; an
-//! atomic write, so a crash mid-save never leaves half a config; and what a
-//! save reports: the file it wrote ([`Saved`]), or the one it would not
-//! overwrite unasked ([`Conflict`]). [`read_existing`] and [`replace`] are
-//! the steps every save shares around its own format.
+//! Files dsplr owns: a first line naming dsplr and a SHA-256 of the rest, so
+//! a file edited by hand since dsplr wrote it is recognised and not
+//! overwritten unasked; an atomic write, so a crash mid-save never leaves
+//! half a config; and what a save reports: the file it wrote ([`Saved`]), or
+//! the one it would not overwrite unasked ([`Conflict`]). [`read_existing`]
+//! and [`replace`] are the steps every save shares around its own format.
 
 use std::ffi::OsString;
 use std::fs::{self, File, OpenOptions};
@@ -76,8 +75,7 @@ pub struct Conflict {
 impl Conflict {
     /// Whether replacing the file takes `--force` rather than a yes: it was
     /// edited by hand, or holds something dsplr cannot carry over. A
-    /// readable file someone else wrote takes only a yes
-    /// (`docs/plan/05-persistence-and-profiles.md`, "Importing").
+    /// readable file someone else wrote takes only a yes.
     pub const fn needs_force(&self) -> bool {
         self.unreadable.is_some() || matches!(self.ownership, Ownership::EditedByHand)
     }

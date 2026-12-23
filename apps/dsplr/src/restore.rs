@@ -1,5 +1,6 @@
 //! `dsplr restore --revert`: going back to the revert point, by hand or as
-//! the watchdog a change starts (`docs/plan/02-architecture.md`, step 5).
+//! the watchdog a change starts (`docs/design.md`, "Apply, confirm,
+//! revert", step 5).
 
 use std::env;
 use std::fs::{self, File, OpenOptions};

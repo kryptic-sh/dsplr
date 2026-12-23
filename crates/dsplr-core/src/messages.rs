@@ -1,7 +1,6 @@
 //! The backend thread's recent messages, and the window's notes about the
 //! desktop's changes (edits dropped with an output that went), which the bar
-//! shows one at a time: kept so the window can show them all again
-//! (`docs/plan/06-gui.md`).
+//! shows one at a time: kept so the window can show them all again.
 
 use std::collections::VecDeque;
 

@@ -6,8 +6,7 @@ Planned. Written on 2026-12-23 against `7db026a`, at the owner's request for a
 refactor plan covering all the code. Nothing here is done. No slice starts
 before the owner has reviewed this plan and says so.
 
-This is a work plan, not a design doc. It brings the code in line with the
-organisation rules in `AGENTS.md`.
+It brings the code in line with the organisation rules in `AGENTS.md`.
 
 ## Survey
 
@@ -232,8 +231,10 @@ To change:
   `niri::answers`, which use std sockets. Both move to tokio sockets under a
   timeout.
 - **Paths as `String`.** `expand` in `kanshi/config.rs` builds include paths
-  through `to_string_lossy` of `HOME`, variables and file names. It becomes
-  `OsString`. The bug is in the backlog.
+  through `to_string_lossy` of `HOME`, variables and file names. A byte that is
+  not UTF-8 in `HOME`, a `$VARIABLE` value or a name a glob finds becomes
+  U+FFFD, so the read usually ends in "cannot read", or reads the wrong file if
+  one exists under that name (found by reading, not run). It becomes `OsString`.
 - **Test module in mid-file.** `randr/resources.rs` has production code after
   its test module. Move the module to the end.
 - **Two module file styles.** `editor.rs` and `login.rs` have a directory beside
@@ -254,7 +255,7 @@ on input, outside the files read in full.
 
 28 slices, in build order. Each is one coder and one review, with one commit for
 each file, function or name. Moves come first, so later cuts read small files.
-Slice 12 is the exception: it fixes a logged bug in the code slice 11 has just
+Slice 12 is the exception: it fixes a known bug in the code slice 11 has just
 moved.
 
 Every move is proven the same way: old and new lines compared as sets, with only
@@ -279,16 +280,14 @@ A slice that adds a directory names the `scope-pr.py` rule that covers it.
    of `Connection::apply`. Then move. The `unsafe fn` docs move with their
    functions. Rule: `src/kde/`.
 5. `randr/x11.rs`. Keep the `#[doc(hidden)]` test hooks public at the same path.
-   Update plan 04, which names `randr::x11::send`. Rule: `src/randr/`.
+   Rule: `src/randr/`.
 6. `backend` `lib.rs`. The `cfg_attr(…, expect(unused_variables))` attributes
    stay on their functions.
 7. App `gui.rs`. In `scope-pr.py`, a `src/gui/` rule replaces the exact
-   `src/gui.rs` match, and its test cases follow. Update plans 02 and 06, which
-   name `gui.rs`, and `gui::next_try` in the backlog.
+   `src/gui.rs` match, and its test cases follow. Update `gui::next_try` in the
+   backlog.
 8. App `apply.rs`. Rule: none needed, `apply/` falls to the shared CLI rule.
-   Update plan 02, which names `apply.rs`.
-9. App `watch.rs` to `backoff.rs`. Update `watch::Backoff` in plans 02 and 05
-   and the backlog.
+9. App `watch.rs` to `backoff.rs`.
 10. App `profile.rs`. Rule: the shared CLI rule.
 11. `persist` `kanshi/config.rs`.
 12. The kanshi include paths: cut `expand` into variables and globs, then make
@@ -312,16 +311,15 @@ A slice that adds a directory names the `scope-pr.py` rule that covers it.
 ### Renames
 
 24. The two flags, with their e2e tests, `watchdogs` in `tests/e2e/support.rs`,
-    `CHANGELOG.md`, and plan 02 and the backlog, which name `--after`.
-25. Constants, with the docs that name them (plans 02, 05, 06 and the backlog),
-    and the CI environment variables, in `ci.yml`, `scope-pr.py` and its test.
+    `CHANGELOG.md`, and `docs/design.md`, which names `--after`.
+25. Constants, with the topic docs and backlog items that name them, and the CI
+    environment variables, in `ci.yml`, `scope-pr.py` and its test.
 26. Types, functions and test names.
 
 ### Idiom
 
 27. The enums and the `layout_json` error, the `#[allow]` lines and the test
-    module in `resources.rs`. Update plan 02's `thiserror` row, which says the
-    library crates return typed errors. CLI and GUI behaviour must not change.
+    module in `resources.rs`. CLI and GUI behaviour must not change.
 28. The wlr sockets. Detection of sway and niri must not change.
 
 ## What breaks silently
@@ -362,13 +360,12 @@ the KWin two-step apply for custom modes, the aarch64 build and `cargo package`.
 No job proves FreeBSD.
 
 The `hyprland`, `x11` and `xorg` e2e jobs fail on `main`; the other five pass
-(see the backlog). Slices 2, 5, 16, 18, 22 and 24 wait until they are fixed. The
-rest need not.
+([backlog](../backlog/e2e-desktops-red.md)). Slices 2, 5, 16, 18, 22 and 24 wait
+until they are fixed. The rest need not.
 
 ## Order against other work
 
-- The other plans are design docs. A refactor in an area goes before new work
-  there, so milestone work waits for that area's slices.
+- A refactor in an area goes before new work there.
 - Backlog items on the GUI, KDE or X11 should not start while their file's move
   is in flight.
 - Open pull requests 4 and 8 are dependency bumps. They touch manifests and the
@@ -408,6 +405,3 @@ Decisions for the owner. The first three are cheapest before the first release.
 7. **CI step variables.** The rule says every variable the project defines takes
    `DSPLR_`. The alternative is to exempt variables that live for one workflow
    step. Recommended: rename, as the rule reads.
-8. **This plan's end.** Delete it when it ships, as the organisation rule says,
-   although the numbered design docs are kept. Its number is not reused.
-   Recommended: delete.

@@ -3,8 +3,7 @@
 //! What is here: the confirm timeout override and the GUI's keys
 //! ([`keys`]). Every key is optional, and a missing file means the defaults;
 //! an unknown key is an error, so a typo is reported rather than ignored.
-//! The theme and the other settings in `docs/plan/02-architecture.md` are
-//! added with the code that reads them.
+//! A theme and other settings are added with the code that reads them.
 
 use std::num::NonZeroU32;
 use std::path::Path;
@@ -17,8 +16,7 @@ pub mod keys;
 pub use hjkl_config::{ConfigError, ConfigSource};
 
 /// How long a change waits to be kept before it is reverted, unless the
-/// config says otherwise: Mutter's own `DEFAULT_DISPLAY_CONFIGURATION_TIMEOUT`
-/// (`docs/plan/12-open-questions.md`, question 5).
+/// config says otherwise: Mutter's own `DEFAULT_DISPLAY_CONFIGURATION_TIMEOUT`.
 pub const CONFIRM_TIMEOUT_SECS: NonZeroU32 = NonZeroU32::new(20).unwrap();
 
 /// Every setting, as the config file gives it or the default.

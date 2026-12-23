@@ -345,7 +345,7 @@ struct ApplyArgs {
     confirm_timeout: Option<NonZeroU32>,
 }
 
-/// dsplr's exit codes (`docs/plan/07-cli.md`).
+/// dsplr's exit codes.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 enum Exit {
     Success = 0,

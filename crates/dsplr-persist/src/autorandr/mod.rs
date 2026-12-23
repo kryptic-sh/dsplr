@@ -1,6 +1,4 @@
-//! autorandr's profiles imported into dsplr's profile store
-//! (`docs/plan/05-persistence-and-profiles.md`, "Importing autorandr
-//! profiles").
+//! autorandr's profiles imported into dsplr's profile store.
 //!
 //! [`profiles::read`] reads autorandr's profile directories as autorandr
 //! does; [`import`] turns each profile into a dsplr profile's layout. Each

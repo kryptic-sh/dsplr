@@ -1,8 +1,8 @@
-//! `dsplr` with no command: the GUI (`docs/plan/06-gui.md`).
+//! `dsplr` with no command: the GUI.
 //!
-//! The process model is `docs/plan/02-architecture.md`'s: the backend lives
-//! on a thread of its own with a current-thread tokio runtime, and the main
-//! thread owns the window and the editor. The window sends
+//! The backend lives on a thread of its own with a current-thread tokio
+//! runtime, and the main thread owns the window and the editor, so it never
+//! blocks on the display server. The window sends
 //! [`Request`]s; the backend thread does each with the same code as the
 //! CLI's commands (the confirm flow of [`apply::drive`], `dsplr save`'s and
 //! `dsplr save --profile`'s steps, `dsplr restore --revert`'s) and answers
@@ -10,8 +10,7 @@
 //! asked to, and after each change the desktop reports through
 //! [`Backend::watch`]. A watch that ends is opened again with `dsplr watch`'s
 //! backoff ([`watch::Backoff`]), each step said in the bar, until its tries
-//! are spent; meanwhile Refresh and every request still read the displays
-//! (`docs/plan/02-architecture.md`).
+//! are spent; meanwhile Refresh and every request still read the displays.
 
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::thread;

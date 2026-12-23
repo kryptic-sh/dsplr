@@ -393,9 +393,9 @@ async fn changed(watch: &mut Watch, what: &str) {
 }
 
 /// `.socket2.sock` reports a reload and an output plugged in and removed,
-/// and a snapshot then shows each. A monitor rule set through `eval` is
-/// said to send no event (`hyprland::Events`); what this Hyprland does is
-/// printed, not asserted, as a record for the backlog's entry on it.
+/// and a snapshot then shows each. A monitor rule set through `eval` sends
+/// no event (`hyprland::Events`): what this Hyprland does is printed and
+/// asserted, so the test goes red if it starts sending one.
 async fn a_watch_follows_reloads_and_hotplug(backend: &Backend) {
     let version = Hyprland::from_env()
         .expect("the harness's Hyprland")
@@ -465,7 +465,7 @@ async fn a_watch_follows_reloads_and_hotplug(backend: &Backend) {
     .await;
 }
 
-/// The M2 exit check (`docs/plan/04-backends.md#hyprland`): whether a
+/// What `docs/hyprland.md` says of `eval` and protocol applies: whether a
 /// `wlr-output-management` apply undoes a mirror `eval` set, and whether
 /// state the protocol applied survives a later `eval` rule. The protocol is
 /// spoken by dsplr's own `wlr` backend, on Hyprland's own Wayland socket.

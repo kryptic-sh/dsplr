@@ -1,5 +1,5 @@
 //! The edits the keys and the property panel make to one output's pending
-//! settings (`docs/plan/06-gui.md`). Each goes through [`Editor::edit`], so
+//! settings. Each goes through [`Editor::edit`], so
 //! each is one undo step, and each returns whether it changed anything.
 //!
 //! Settings other than whether it is on are not changed on an output that is

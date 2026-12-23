@@ -1,5 +1,5 @@
 //! Desktop detection and one backend per desktop: Hyprland, wlroots
-//! compositors, KDE Plasma, GNOME and X11 (`docs/plan/04-backends.md`).
+//! compositors, KDE Plasma, GNOME and X11.
 //!
 //! [`detect`] finds the backend for the running desktop and reports what it
 //! looked at. Hyprland, KDE Plasma, GNOME, wlroots compositors and X11
@@ -126,7 +126,7 @@ pub enum Error {
     Conflict(Box<Conflict>),
 }
 
-/// How a layout was made to last (`docs/plan/05-persistence-and-profiles.md`).
+/// How a layout was made to last.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub enum Persisted {
     /// Written to a file the desktop reads when it starts.
@@ -494,7 +494,7 @@ impl Backend {
     /// stub that always succeeds, KDE's management protocol has none) once
     /// the layout is known to be sendable;
     /// the apply flow then skips the step rather than pretend it ran
-    /// (`docs/plan/02-architecture.md`, step 2).
+    /// (`docs/design.md`, "Apply, confirm, revert", step 2).
     #[cfg_attr(
         not(any(target_os = "linux", x11)),
         expect(unused_variables, reason = "no backend exists off Linux and FreeBSD")

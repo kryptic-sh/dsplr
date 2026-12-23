@@ -1,4 +1,4 @@
-//! What a key press does (`docs/plan/06-gui.md`'s key table). Keys are read
+//! What a key press does (the table in `README.md`). Keys are read
 //! from the keysym, so a keymap's layout decides what a key is: the
 //! window passes each function the press's `shortcut_keysym`, the keysym
 //! with Caps Lock left out (Shift kept), so `h` is `h` with Caps Lock on.
@@ -126,7 +126,7 @@ impl Keymap {
 }
 
 impl Default for Keymap {
-    /// The plan's table.
+    /// The default table.
     fn default() -> Self {
         Self::new(&Keys::default())
     }

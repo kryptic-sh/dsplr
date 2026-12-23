@@ -1,6 +1,6 @@
 //! The editor: the live layout and the pending edits over it, undo and redo,
 //! the selection, the edits the keys, the panel and dragging make, and the
-//! draw list and hit regions the GUI renders (`docs/plan/02-architecture.md`).
+//! draw list and hit regions the GUI renders.
 //! Plain data: no platform types, so the canvas is tested without a display.
 //!
 //! The apply, confirm and revert flow every front end drives is [`flow`].

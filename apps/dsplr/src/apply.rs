@@ -1,5 +1,5 @@
 //! `dsplr apply <FILE>`: a whole layout from a file, through the confirm flow
-//! (`docs/plan/02-architecture.md`, "Apply, confirm, revert"), which
+//! (`docs/design.md`, "Apply, confirm, revert"), which
 //! `dsplr set` ([`run`]) and `dsplr restore` with a profile ([`onto`])
 //! share.
 
@@ -96,7 +96,7 @@ pub async fn run(backend: &Backend, current: Layout, asked: &Layout, options: &O
     exit(outcome)
 }
 
-/// The exit code `dsplr apply` ends a change with (`docs/plan/07-cli.md`).
+/// The exit code `dsplr apply` ends a change with.
 pub const fn exit(outcome: Outcome) -> Exit {
     match outcome {
         Outcome::Kept | Outcome::Tested => Exit::Success,
@@ -810,7 +810,7 @@ mod tests {
         }
     }
 
-    /// `docs/plan/07-cli.md`'s codes for each way a change ends.
+    /// The exit code for each way a change ends.
     #[test]
     fn each_outcome_exits_with_its_documented_code() {
         use dsplr_core::flow::Outcome;

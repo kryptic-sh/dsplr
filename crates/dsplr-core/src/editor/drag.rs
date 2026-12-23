@@ -1,5 +1,4 @@
-//! Dragging an output on the canvas, with snapping
-//! (`docs/plan/03-display-model.md#snapping`).
+//! Dragging an output on the canvas, with snapping.
 //!
 //! A press on an output selects it, and on one placed on the canvas starts a
 //! drag. The canvas's fit is frozen for the drag, so the outputs do not

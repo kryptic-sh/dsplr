@@ -16,7 +16,7 @@
 //! ```
 //!
 //! Keys go in through `wtype`, which needs one keyboard held for the whole
-//! session (the backlog's harness entry), and are sent as one argument each,
+//! session (`docs/testing.md`), and are sent as one argument each,
 //! since `wtype` types a space between its arguments. CI's `gui` entry runs
 //! it so, in its VM.
 
@@ -113,7 +113,7 @@ fn ended(child: &mut Child, limit: Duration, what: &str) -> std::process::ExitSt
 }
 
 /// Holds a virtual keyboard for the session, so each `wtype` call's keys
-/// reach the window (the backlog's harness entry).
+/// reach the window (`docs/testing.md`).
 fn hold_keyboard() -> Running {
     Running(
         Command::new("wtype")

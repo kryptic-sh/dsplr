@@ -1,5 +1,5 @@
 //! GNOME, over Mutter's `org.gnome.Mutter.DisplayConfig` on the session bus
-//! (`docs/plan/04-backends.md#gnome-gnome`): `GetCurrentState` to read,
+//! (`docs/gnome.md`): `GetCurrentState` to read,
 //! `ApplyMonitorsConfig` to test (`verify`), apply (`temporary`) and save
 //! (`persistent`), and the `MonitorsChanged` signal to follow changes.
 //!

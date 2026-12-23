@@ -1,5 +1,5 @@
 //! Writers and readers for each desktop's saved display config, and dsplr's
-//! own profile store (`docs/plan/05-persistence-and-profiles.md`).
+//! own profile store.
 //!
 //! What is here: Hyprland's Lua `monitors.lua`, sway's `outputs` and niri's
 //! `outputs.kdl`, each written and read as text and saved beside the

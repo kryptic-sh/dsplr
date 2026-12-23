@@ -1,5 +1,5 @@
 //! wlroots compositors, over `zwlr_output_manager_v1`
-//! (`docs/plan/04-backends.md#wlroots-compositors-wlr`).
+//! (`docs/wlroots.md`).
 //!
 //! [`Wlr`] finds the compositor and does each read, test and apply on a
 //! connection of its own; [`Connection`] is one such connection, and

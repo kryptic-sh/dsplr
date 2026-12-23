@@ -26,6 +26,9 @@ and persists layouts where each desktop reads them:
 | GNOME (Wayland)                  | `gnome`       | Mutter writes `monitors.xml` once confirmed through GNOME Shell's keep-or-revert dialog                                           |
 | X11 window managers (RandR 1.3+) | `randr`/`x11` | Saves to dsplr's profile store with an XDG autostart entry (`dsplr restore --login`), or prints the startup line for i3 and bspwm |
 
+[Starting at login](docs/autostart.md) has the line that starts `dsplr watch` on
+each desktop.
+
 ## Status
 
 **Pre-release.** All backends (Hyprland, wlroots, KDE Plasma 6, GNOME, X11
@@ -34,9 +37,9 @@ release packaging are built and covered by CI end-to-end tests. Remaining before
 the first tagged release (`v0.1.0`): manual hardware verification on target
 desktops and external release channel setup.
 
-The design lives in [docs/plan/](docs/plan/00-index.md), the build order in
-[docs/plan/11-milestones.md](docs/plan/11-milestones.md), and what is still open
-in [docs/backlog.md](docs/backlog.md).
+The design lives in [docs/design.md](docs/design.md), the plans in
+[docs/plan/](docs/plan/README.md), and what is still open in
+[docs/backlog/](docs/backlog/README.md).
 
 ## Installing
 

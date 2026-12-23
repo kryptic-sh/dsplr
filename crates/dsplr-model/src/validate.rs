@@ -1,6 +1,5 @@
-//! Checking a `Layout` against what the active backend accepts
-//! (`docs/plan/03-display-model.md#validation`), before anything is tested or
-//! applied.
+//! Checking a `Layout` against what the active backend accepts, before
+//! anything is tested or applied.
 
 use std::collections::{HashMap, HashSet};
 use std::fmt;

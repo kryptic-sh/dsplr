@@ -1,10 +1,10 @@
-//! The crcbl windows (`docs/plan/06-gui.md`): the main window, with the
-//! canvas dsplr-core draws, where outputs are dragged and moved with keys,
-//! and the property panel, crcbl-ui widgets editing the selected output and
-//! the actions (Apply, Save, Revert, profiles), every edit pending with undo
-//! and redo; the confirm dialogs and the identify overlay, one panel per
-//! monitor, the overlay also shown alone ([`identify`]). The backend is on a
-//! thread of its own ([`Link`]).
+//! The crcbl windows: the main window, with the canvas dsplr-core draws,
+//! where outputs are dragged and moved with keys, and the property panel,
+//! crcbl-ui widgets editing the selected output and the actions (Apply, Save,
+//! Revert, profiles), every edit pending with undo and redo; the confirm
+//! dialogs and the identify overlay, one panel per monitor, the overlay also
+//! shown alone ([`identify`]). The backend is on a thread of its own
+//! ([`Link`]).
 
 mod confirm;
 mod fonts;
@@ -73,8 +73,7 @@ pub enum GuiError {
     Graph(#[from] GraphError),
 }
 
-/// The window's line to the backend thread (`docs/plan/02-architecture.md`,
-/// "Process").
+/// The window's line to the backend thread.
 pub struct Link {
     pub requests: Sender<Request>,
     /// The answers to [`Reply::Confirm`], on their own channel.

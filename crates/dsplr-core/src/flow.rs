@@ -1,4 +1,4 @@
-//! Apply, confirm, revert (`docs/plan/02-architecture.md`, steps 1 to 6) as
+//! Apply, confirm, revert (`docs/design.md`, steps 1 to 6) as
 //! a state machine with no I/O: the one flow `dsplr apply`, `dsplr set`,
 //! `dsplr restore` and the GUI's Apply drive. It says which [`Step`] comes
 //! next; the driver does it, against the backend, the revert point file, the
@@ -61,8 +61,7 @@ pub enum Step {
     Done(Outcome),
 }
 
-/// How a change ended, which the CLI turns into its exit code
-/// (`docs/plan/07-cli.md`).
+/// How a change ended, which the CLI turns into its exit code.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Outcome {
     /// Applied and kept (exit 0).

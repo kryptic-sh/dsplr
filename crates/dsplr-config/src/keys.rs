@@ -1,6 +1,6 @@
 //! The `[keys]` table: which keys do what in the GUI
-//! (`docs/plan/06-gui.md`, "Keys"). Each action takes a list of keys, and an
-//! action the file leaves out keeps the plan's. An unknown action, a key
+//! (`README.md`, "GUI keybindings"). Each action takes a list of keys, and an
+//! action the file leaves out keeps its defaults. An unknown action, a key
 //! name dsplr does not know, or one key for two actions is an error.
 
 use std::collections::HashMap;
@@ -223,7 +223,7 @@ macro_rules! keys {
             $(#[serde(default)] $field: Option<Vec<KeySpec>>,)*
         }
 
-        /// The plan's table.
+        /// The default table.
         impl Default for Keys {
             fn default() -> Self {
                 Self {

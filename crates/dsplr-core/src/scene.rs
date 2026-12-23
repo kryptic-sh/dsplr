@@ -1,6 +1,6 @@
 //! The main window's frame as a draw list: the canvas with every output on
-//! it, the tray of disabled outputs below, and the bar along the bottom
-//! (`docs/plan/06-gui.md`). The property panel is the GUI's, built from
+//! it, the tray of disabled outputs below, and the bar along the bottom.
+//! The property panel is the GUI's, built from
 //! [`crate::panel`] with crcbl-ui's widgets.
 
 use dsplr_model::{OutputId, OutputState, Problem, ProblemKind, Severity};

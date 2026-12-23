@@ -1,6 +1,6 @@
 //! The one `Layout` struct describing displays and their settings, which the
-//! GUI renders and every backend and config format converts to and from
-//! (`docs/plan/03-display-model.md`). No I/O.
+//! GUI renders and every backend and config format converts to and from. No
+//! I/O.
 //!
 //! What is here: the types, their JSON form, validation, snapping and
 //! normalisation, and pairing a saved layout's entries with the connected

@@ -1,5 +1,4 @@
-//! dsplr's profile store (`docs/plan/05-persistence-and-profiles.md`,
-//! "dsplr's profile store"): named layouts in
+//! dsplr's profile store: named layouts in
 //! `$XDG_CONFIG_HOME/dsplr/profiles/<name>.json`, for desktops that keep no
 //! display config of their own and for anyone who wants named layouts.
 //!

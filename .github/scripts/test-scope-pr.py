@@ -115,8 +115,8 @@ class ScopeRulesTest(unittest.TestCase):
 
     def test_docs_and_repo_meta_only_skips_all_jobs(self) -> None:
         docs_files = [
-            "docs/backlog.md",
-            "docs/plan/10-ci-and-release.md",
+            "docs/backlog/README.md",
+            "docs/plan/13-refactor.md",
             "AGENTS.md",
             "CHANGELOG.md",
             ".editorconfig",
@@ -422,7 +422,7 @@ class ScopeRulesTest(unittest.TestCase):
         result = scope.compute_scope(
             "pull_request",
             [
-                "docs/backlog.md",
+                "docs/backlog/README.md",
                 "deny.toml",
                 "crates/dsplr-backend/src/randr/plan.rs",
                 "tests/e2e/headless-sway.sh",

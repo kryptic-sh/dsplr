@@ -1,4 +1,4 @@
-//! Finding the backend for the running desktop (`docs/plan/04-backends.md#detection`).
+//! Finding the backend for the running desktop.
 
 use crate::Backend;
 
@@ -125,7 +125,7 @@ async fn detect_named_with(
     Detection { checks, backend }
 }
 
-/// Finds the backend for the running desktop, in the plan's order: Hyprland,
+/// Finds the backend for the running desktop, in this order: Hyprland,
 /// then KWin's output management, then Mutter's `DisplayConfig` on the
 /// session bus, then a wlroots compositor's output manager, then X11's
 /// RandR where there is no Wayland session. When
@@ -328,7 +328,7 @@ const KDE_CHECK: &str = "KDE";
 /// Mutter, when the session bus the environment names has
 /// `org.gnome.Mutter.DisplayConfig` owned and it describes the displays.
 /// Under X11 GNOME offers RandR too, and this comes first because Mutter
-/// persists (`docs/plan/04-backends.md#detection`).
+/// persists.
 #[cfg(target_os = "linux")]
 async fn gnome(
     var: &impl Fn(&str) -> Option<std::ffi::OsString>,

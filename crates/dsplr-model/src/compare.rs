@@ -1,5 +1,5 @@
 //! Comparing the layout read back after an apply with the one asked for
-//! (`docs/plan/02-architecture.md`, step 6). KDE and Hyprland's `eval` path
+//! (`docs/design.md`, step 6). KDE and Hyprland's `eval` path
 //! have no serial, so a change made by something else between the snapshot
 //! and the apply, or a value the desktop rounded, is only caught here; each
 //! difference is shown, never silently accepted.

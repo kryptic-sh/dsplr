@@ -7,7 +7,7 @@ name: CI
 # build the release archives and rehearse the release; a `v*` tag publishes it:
 # the GitHub Release with its notes and every archive, then crates.io, then the
 # AUR. The checks and the release steps that have one are the shared actions of
-# kryptic-sh/actions, pinned by commit. See docs/plan/10-ci-and-release.md.
+# kryptic-sh/actions, pinned by commit.
 
 on:
   pull_request:

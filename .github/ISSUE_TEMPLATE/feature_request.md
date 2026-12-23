@@ -19,7 +19,7 @@ labels: enhancement
 
 ## Scope
 
-<!-- Is this in scope per docs/plan/11-milestones.md? Which desktops? -->
+<!-- Is this in scope per docs/design.md? Which desktops? -->
 
 ## Additional context
 

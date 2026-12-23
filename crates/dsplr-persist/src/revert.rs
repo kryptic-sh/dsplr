@@ -1,4 +1,4 @@
-//! The revert point (`docs/plan/02-architecture.md`, step 3): the layout
+//! The revert point (`docs/design.md`, step 3): the layout
 //! before a change, written to `$XDG_STATE_HOME/dsplr/revert.json` before the
 //! change is applied, so the watchdog can put it back if dsplr dies before
 //! the change is kept, and `dsplr restore --revert` can by hand.

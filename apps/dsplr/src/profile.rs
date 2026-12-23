@@ -1,5 +1,4 @@
-//! dsplr's profile store from the command line
-//! (`docs/plan/05-persistence-and-profiles.md`, "dsplr's profile store"):
+//! dsplr's profile store from the command line:
 //! `dsplr save --profile NAME`, `dsplr restore [NAME]`,
 //! `dsplr profile list|show|rm`, and `dsplr profile import kanshi|autorandr`.
 
@@ -115,9 +114,8 @@ pub fn store_layout(
     }
 }
 
-/// `dsplr profile import kanshi [PATH]`: kanshi's profiles into the store
-/// (`docs/plan/05-persistence-and-profiles.md`, "Importing kanshi
-/// profiles"). The displays are read first, when a desktop is found, for
+/// `dsplr profile import kanshi [PATH]`: kanshi's profiles into the store.
+/// The displays are read first, when a desktop is found, for
 /// what kanshi leaves to an output. A profile of the same name in the store
 /// is replaced only with `force`. Exits `0` when every kanshi profile was
 /// imported, `1` when one was skipped or not written, and says which.
@@ -154,8 +152,7 @@ pub async fn import_kanshi(path: Option<PathBuf>, force: bool) -> Exit {
 }
 
 /// `dsplr profile import autorandr [PATH]`: autorandr's profiles into the
-/// store (`docs/plan/05-persistence-and-profiles.md`, "Importing autorandr
-/// profiles"), from `PATH` (a directory of profiles, or one profile's) or
+/// store, from `PATH` (a directory of profiles, or one profile's) or
 /// from every directory autorandr loads profiles from. As the kanshi
 /// import: the displays are read for what autorandr leaves to an output, a
 /// profile of the same name in the store is replaced only with `force`,

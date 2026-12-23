@@ -30,7 +30,7 @@ pub enum OutputId {
 }
 
 impl OutputId {
-    /// Picks the identity the plan's rule gives: `Edid` when `serial` has
+    /// Picks a monitor's identity: `Edid` when `serial` has
     /// anything but whitespace in it, else `Connector`.
     pub fn new(make: &str, model: &str, serial: &str, connector: &str) -> Self {
         if serial.trim().is_empty() {

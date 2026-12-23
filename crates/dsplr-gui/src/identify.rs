@@ -1,9 +1,9 @@
-//! The identify overlay (`docs/plan/06-gui.md`, "Identify overlay"): each
-//! monitor's output, its connector and description in large text, on that
-//! monitor ([`crate::panels`]) for [`IDENTIFY_TIME`]. It takes no keys; in
-//! the main window a click on it does nothing, and shown alone ([`show`], for
-//! `dsplr identify`) a click closes it. A window system without panels has
-//! nothing to show it with: the caller says it is unsupported there.
+//! The identify overlay: each monitor's output, its connector and description
+//! in large text, on that monitor ([`crate::panels`]) for [`IDENTIFY_TIME`].
+//! It takes no keys; in the main window a click on it does nothing, and shown
+//! alone ([`show`], for `dsplr identify`) a click closes it. A window system
+//! without panels has nothing to show it with: the caller says it is
+//! unsupported there.
 
 use std::time::{Duration, Instant};
 
