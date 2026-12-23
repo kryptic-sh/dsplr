@@ -3,33 +3,6 @@
 Work raised and not finished, decisions still open, and gaps in what has been
 verified. Delete an entry when it ships; `git log` keeps the history.
 
-## Write a refactor plan: file sizes, seams and names (asked by the owner, 2026-12-23)
-
-`AGENTS.md` now carries the org-wide rules on file size, seams, splitting and
-naming. Write the plan that brings this repo in line with them, as
-`docs/plan/NN-file-splits.md`, listed in `docs/plan/00-index.md`. No split
-starts before the plan is reviewed.
-
-No file is past the limits (1,500 production or 3,000 test lines) at `baf60c6`,
-so the plan may turn out to be a short list, or to find nothing to do.
-
-Between 1,000 and 1,500 production lines, to check for a second responsibility:
-`crates/dsplr-backend/src/randr/plan.rs` (1,136),
-`crates/dsplr-gui/src/window.rs` (1,077).
-
-The plan needs:
-
-- **Seams.** Read each file whole and list its responsibilities; name each new
-  module for what it owns. The line counts say where to look, not where to cut.
-- **Long functions** that need cutting at their steps, whatever their file's
-  size (not measured yet).
-- **Names** that break the naming rules, listed from a read of the config keys,
-  environment variables, CLI flags, constants, tests and modules (not checked
-  yet). Existing names that break the rules are renamed too, each in a commit of
-  its own.
-- **Order:** one slice per file, set against the other open plans and branches
-  that touch the same files.
-
 ## Where the project stands (2026-11-09)
 
 M0 (scaffold) and M1 (read Hyprland, `dsplr list`, `dsplr backend`) are done. On
@@ -275,6 +248,12 @@ milestone:
 
 ## Open work in the Linux-owned crates
 
+- **A kanshi `include` through a non-UTF-8 path fails.** `expand` in
+  `dsplr-persist`'s `kanshi/config.rs` puts `HOME`, `$VARIABLE` values and the
+  file names a glob finds through `to_string_lossy`, so a byte that is not UTF-8
+  becomes U+FFFD. The read then usually ends in "cannot read"; it reads the
+  wrong file only if one exists under the replaced name. Found by reading the
+  code, not run. The fix is slice 12 of `docs/plan/13-refactor.md`.
 - **`docs/plan/02-architecture.md` is behind the code in two places**: it says
   `dsplr-persist` has no platform code, but `execute_bit` in
   `autorandr/profiles.rs` has `cfg(unix)` and `cfg(not(unix))` arms; and it
@@ -1168,13 +1147,16 @@ entries); the publish jobs have not, as nothing is tagged yet.
   `xorg`.** All eight passed on 2026-12-14 (c580533) and only CI commits landed
   in between, so the likely cause is a newer package: the entries install from
   the rolling Arch cloud image. Not confirmed; no package versions were
-  compared. From run 50949599039:
-  - `x11`: Xvfb comes up at 1280x720 where the harness asks for 1920x1080
-    (`xvfb_is_found_and_read`), and the other tests fail on the missing mode.
-  - `hyprland`: `dsplr apply` refuses with "the mode is not one the output
-    lists, and this desktop takes no custom modes", for a headless output.
+  compared. In run 50995042223 the other five pass, and the red jobs pass some
+  of their tests:
+  - `x11`: looks environmental. A fresh Xvfb starts at 1280x1024, although the
+    harness passes 1920x1080 to `-screen`, and lists no 1920x1080 mode.
+  - `hyprland`: looks environmental. Hyprland reports a current mode of 0x0 and
+    logs that it cannot allocate GBM buffers, though the VM lists
+    `/dev/dri/renderD128`. `dsplr apply` then refuses with "the mode is not one
+    the output lists".
   - `xorg`: only `watch_restores_the_profile_for_a_monitor_plugged_in` times
-    out.
+    out. Unexplained.
 
   Start with the versions in the run's `pacman.log`, for Xvfb first. Pinning the
   image to a dated snapshot would tell a package change from a dsplr bug. **Fix

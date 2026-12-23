@@ -24,3 +24,4 @@ Section numbers are document identity. Build order is
 | 10  | [10-ci-and-release.md](10-ci-and-release.md)                     | CI checks now, release pipeline later                                                        |
 | 11  | [11-milestones.md](11-milestones.md)                             | Build order and exit checks                                                                  |
 | 12  | [12-open-questions.md](12-open-questions.md)                     | Provisional decisions awaiting the owner's call                                              |
+| 13  | [13-refactor.md](13-refactor.md)                                 | Planned: file splits, long functions, renames and Rust idiom                                 |
