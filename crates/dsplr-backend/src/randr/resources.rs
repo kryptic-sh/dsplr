@@ -117,27 +117,6 @@ impl ModeInfo {
     }
 }
 
-#[cfg(test)]
-mod tests {
-    use super::{ModeInfo, mode_flags};
-
-    #[test]
-    fn refresh_counts_double_scan_and_interlace_as_xrandr_does() {
-        // VESA's 640x480 at 59.94 Hz: 25.175 MHz over 800 by 525.
-        let mode = |flags| ModeInfo {
-            dot_clock: 25_175_000,
-            htotal: 800,
-            vtotal: 525,
-            flags,
-            ..ModeInfo::default()
-        };
-        assert_eq!(mode(0).refresh_mhz(), 59_940);
-        assert_eq!(mode(mode_flags::DOUBLE_SCAN).refresh_mhz(), 29_970);
-        assert_eq!(mode(mode_flags::INTERLACE).refresh_mhz(), 119_881);
-        assert_eq!(ModeInfo::default().refresh_mhz(), 0);
-    }
-}
-
 /// `RRGetScreenResourcesCurrent`'s reply.
 #[derive(Clone, Debug, PartialEq, Eq, Default)]
 pub struct ScreenResources {
@@ -246,4 +225,25 @@ pub struct Snapshot {
     pub screen: ScreenSize,
     /// `RRGetOutputPrimary`'s reply, `None` when no output is primary.
     pub primary: Option<OutputXid>,
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{ModeInfo, mode_flags};
+
+    #[test]
+    fn refresh_counts_double_scan_and_interlace_as_xrandr_does() {
+        // VESA's 640x480 at 59.94 Hz: 25.175 MHz over 800 by 525.
+        let mode = |flags| ModeInfo {
+            dot_clock: 25_175_000,
+            htotal: 800,
+            vtotal: 525,
+            flags,
+            ..ModeInfo::default()
+        };
+        assert_eq!(mode(0).refresh_mhz(), 59_940);
+        assert_eq!(mode(mode_flags::DOUBLE_SCAN).refresh_mhz(), 29_970);
+        assert_eq!(mode(mode_flags::INTERLACE).refresh_mhz(), 119_881);
+        assert_eq!(ModeInfo::default().refresh_mhz(), 0);
+    }
 }
