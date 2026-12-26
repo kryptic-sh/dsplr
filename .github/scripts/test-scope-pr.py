@@ -799,7 +799,7 @@ class WorkflowWiringTest(unittest.TestCase):
         event_gated = ["preflight", "build", "smoke-cross", "rehearse-release"]
         ci_job = jobs["ci"]
         self.assertEqual(ci_job["name"], "CI")
-        self.assertEqual(ci_job["if"], "always()")
+        self.assertEqual(ci_job["if"], "${{ !cancelled() }}")
         self.assertEqual(ci_job["needs"], ["changes", *JOBS, *event_gated])
         for name, expected in (
             ("by_event", set(event_gated)),
