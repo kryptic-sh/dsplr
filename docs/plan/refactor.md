@@ -351,9 +351,9 @@ A slice that adds a directory names the `scope-pr.py` rule that covers it.
 
 ## Checks
 
-For each slice: `cargo fmt --all -- --check`, clippy and tests of the touched
-crates, and `python3 .github/scripts/test-scope-pr.py` when a path rule,
-`ci.yml` or a script changes. Before landing: the full list in `AGENTS.md`.
+For each slice: `cargo fmtv --check`, clippy and tests of the touched crates,
+and `python3 .github/scripts/test-scope-pr.py` when a path rule, `ci.yml` or a
+script changes. Before landing: the full list in `AGENTS.md`.
 
 Only CI can prove the desktop e2e tests (KDE, GNOME and `xorg` run only there),
 the KWin two-step apply for custom modes, the aarch64 build and `cargo package`.

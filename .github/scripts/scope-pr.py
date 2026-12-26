@@ -106,6 +106,7 @@ ALL_E2E: frozenset[str] = frozenset(ALL_E2E_DESKTOPS)
 GLOBAL_TRIGGER_FILES: frozenset[str] = frozenset(
     {
         ".github/workflows/ci.yml",
+        ".cargo/config.toml",
         "Cargo.toml",
         "Cargo.lock",
         "rust-toolchain.toml",
@@ -127,6 +128,7 @@ DOCS_META_FILES: frozenset[str] = frozenset(
         "AGENTS.md",
         "CHANGELOG.md",
         ".editorconfig",
+        ".git-blame-ignore-revs",
         ".gitattributes",
         ".gitignore",
         ".github/CODEOWNERS",
