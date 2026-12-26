@@ -1,8 +1,8 @@
 # Plans
 
-One line per phase, in build order: a link to its `NN-kebab-name.md` file and
-its status. The milestones `M0` to `M9` have no files; what their exit checks
-still owe is in the [backlog](../backlog/README.md).
+One line per phase, in build order: a link to its `<kebab-name>.md` file and its
+status. The milestones `M0` to `M9` have no files; what their exit checks still
+owe is in the [backlog](../backlog/README.md).
 
 - M0 Scaffold: done.
 - M1 Model, Hyprland read and CLI: done.
@@ -14,5 +14,4 @@ still owe is in the [backlog](../backlog/README.md).
 - M7 X11: retired.
 - M8 Profiles and hotplug: done.
 - M9 Release: retired.
-- [13 Refactor](13-refactor.md): planned, not started; waits on the owner's
-  review.
+- [Refactor](refactor.md): planned, not started; waits on the owner's review.

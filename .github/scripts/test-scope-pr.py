@@ -116,7 +116,7 @@ class ScopeRulesTest(unittest.TestCase):
     def test_docs_and_repo_meta_only_skips_all_jobs(self) -> None:
         docs_files = [
             "docs/backlog/README.md",
-            "docs/plan/13-refactor.md",
+            "docs/plan/refactor.md",
             "AGENTS.md",
             "CHANGELOG.md",
             ".editorconfig",
