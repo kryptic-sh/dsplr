@@ -1,10 +1,19 @@
 //! Where the canvas is in the window, and how layout coordinates map onto it.
 
-use dsplr_model::{Layout, Rect};
+use dsplr_model::{
+    Layout,
+    Rect,
+};
 
-use crate::draw::{Bounds, Point};
+use crate::draw::{
+    Bounds,
+    Point,
+};
 use crate::editor::on_canvas;
-use crate::{Editor, Size};
+use crate::{
+    Editor,
+    Size,
+};
 
 /// The property panel's width.
 pub const PANEL_WIDTH: f32 = 320.0;
@@ -155,7 +164,10 @@ mod tests {
     use dsplr_model::Rect;
 
     use super::Fit;
-    use crate::{Bounds, Point};
+    use crate::{
+        Bounds,
+        Point,
+    };
 
     #[test]
     fn a_point_maps_back_to_the_layout_point_drawn_there() {

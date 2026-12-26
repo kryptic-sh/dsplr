@@ -19,18 +19,47 @@
 
 #![cfg(target_os = "linux")]
 
-use std::path::{Path, PathBuf};
-use std::process::{Command, Output, Stdio};
-use std::time::{Duration, Instant};
+use std::path::{
+    Path,
+    PathBuf,
+};
+use std::process::{
+    Command,
+    Output,
+    Stdio,
+};
+use std::time::{
+    Duration,
+    Instant,
+};
 
-use dsplr_backend::{Backend, Named};
+use dsplr_backend::{
+    Backend,
+    Named,
+};
 use std::time::SystemTime;
 
 use dsplr_model::{
-    AdaptiveSync, Layout, Mode, OutputEntry, OutputId, OutputState, Rect, RgbRange, Transform,
+    AdaptiveSync,
+    Layout,
+    Mode,
+    OutputEntry,
+    OutputId,
+    OutputState,
+    Rect,
+    RgbRange,
+    Transform,
 };
-use dsplr_persist::managed::{Comment, Ownership, ownership};
-use dsplr_persist::profile::{self, Profile, unix_ms};
+use dsplr_persist::managed::{
+    Comment,
+    Ownership,
+    ownership,
+};
+use dsplr_persist::profile::{
+    self,
+    Profile,
+    unix_ms,
+};
 use dsplr_persist::revert;
 
 #[path = "../../../tests/e2e/support.rs"]
@@ -39,12 +68,26 @@ mod support;
 mod sway_support;
 
 use support::{
-    WATCH_RESTORE, Watcher, answered_on_a_terminal, edited, entry, entry_mut, no_watchdogs,
-    on_a_terminal, plain, watchdogs,
+    WATCH_RESTORE,
+    Watcher,
+    answered_on_a_terminal,
+    edited,
+    entry,
+    entry_mut,
+    no_watchdogs,
+    on_a_terminal,
+    plain,
+    watchdogs,
 };
 use sway_support::{
-    FreshSway, config_home, harness_runtime, no_outputs_file, outputs_up_to, reload_until,
-    sway_config, swaymsg,
+    FreshSway,
+    config_home,
+    harness_runtime,
+    no_outputs_file,
+    outputs_up_to,
+    reload_until,
+    sway_config,
+    swaymsg,
 };
 
 /// The exit code of a usage error (`Exit::Usage`, clap's own).

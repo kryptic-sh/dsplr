@@ -7,19 +7,43 @@ use core::ffi::CStr;
 use std::ffi::CString;
 use std::path::Path;
 
-use crcbl_wayland::ffi::{WlArgument, WlProxy};
+use crcbl_wayland::ffi::{
+    WlArgument,
+    WlProxy,
+};
 use dsplr_model::Layout;
 
 use super::Error;
-use super::devices::{Device, ListedMode, ModeExtras, layout};
-use super::plan::{DeviceConfig, Plan, plan, without_new};
-use crate::wayland::client::{Client, Protocol, State};
-use crate::wayland::heads::{HeadMode, SnapshotError};
+use super::devices::{
+    Device,
+    ListedMode,
+    ModeExtras,
+    layout,
+};
+use super::plan::{
+    DeviceConfig,
+    Plan,
+    plan,
+    without_new,
+};
+use crate::wayland::client::{
+    Client,
+    Protocol,
+    State,
+};
+use crate::wayland::heads::{
+    HeadMode,
+    SnapshotError,
+};
 use crate::wayland::protocol::kde_output_device::{
-    kde_output_device_mode_v2, kde_output_device_registry_v2, kde_output_device_v2,
+    kde_output_device_mode_v2,
+    kde_output_device_registry_v2,
+    kde_output_device_v2,
 };
 use crate::wayland::protocol::kde_output_management::{
-    kde_mode_list_v2, kde_output_configuration_v2, kde_output_management_v2,
+    kde_mode_list_v2,
+    kde_output_configuration_v2,
+    kde_output_management_v2,
 };
 use crate::wayland::protocol::kde_output_order::kde_output_order_v1;
 use crate::wayland::protocol::wayland::wl_registry;
@@ -997,16 +1021,27 @@ mod tests {
     use crcbl_wayland::ffi::WlArgument;
 
     use super::{
-        kde_output_configuration_v2, kde_output_device_mode_v2, kde_output_device_registry_v2,
-        kde_output_device_v2, kde_output_order_v1,
+        kde_output_configuration_v2,
+        kde_output_device_mode_v2,
+        kde_output_device_registry_v2,
+        kde_output_device_v2,
+        kde_output_order_v1,
     };
     use crate::wayland::tests::dispatched;
 
     #[test]
     fn the_new_mode_is_found_by_the_device_s_uuid_whatever_its_place() {
-        use super::{Added, DeviceSlot, Kde, chosen};
+        use super::{
+            Added,
+            DeviceSlot,
+            Kde,
+            chosen,
+        };
         use crate::kde::devices::Device;
-        use crate::wayland::heads::{Head, HeadMode};
+        use crate::wayland::heads::{
+            Head,
+            HeadMode,
+        };
         let slot = |uuid: &str, modes: Vec<(u64, i32, i32, i32)>| DeviceSlot {
             device: Device {
                 uuid: uuid.into(),
@@ -1059,7 +1094,10 @@ mod tests {
     fn the_new_mode_is_the_one_kwin_added_at_the_size_nearest_the_refresh() {
         use super::new_mode;
         use crate::kde::devices::Device;
-        use crate::wayland::heads::{Head, HeadMode};
+        use crate::wayland::heads::{
+            Head,
+            HeadMode,
+        };
         let mode = |handle, width, height, refresh_mhz| HeadMode {
             handle,
             width,

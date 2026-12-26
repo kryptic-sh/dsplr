@@ -40,12 +40,22 @@ fn get_version(socket: &Path, timeout: Duration) -> std::io::Result<bool> {
 
 #[cfg(test)]
 pub(super) mod tests {
-    use std::io::{Read, Write};
+    use std::io::{
+        Read,
+        Write,
+    };
     use std::os::unix::net::UnixListener;
     use std::path::Path;
-    use std::time::{Duration, Instant};
+    use std::time::{
+        Duration,
+        Instant,
+    };
 
-    use super::{GET_VERSION, MAGIC, answers};
+    use super::{
+        GET_VERSION,
+        MAGIC,
+        answers,
+    };
 
     /// Long enough for a socket on this machine to answer, short enough
     /// that a stalled one does not slow the suite.

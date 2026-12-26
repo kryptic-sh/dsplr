@@ -23,11 +23,19 @@
 //! A server that goes away ends the watch with an error: the connection is
 //! dead. The caller connects again, with `dsplr watch`'s backoff.
 
-use crcbl_x11::{Atom, Connection, Event, NotifyMask};
+use crcbl_x11::{
+    Atom,
+    Connection,
+    Event,
+    NotifyMask,
+};
 use tokio::io::Interest;
 use tokio::io::unix::AsyncFd;
 
-use super::x11::{Error, connect_and};
+use super::x11::{
+    Error,
+    connect_and,
+};
 
 /// The RandR events [`Watch`] selects.
 const EVENTS: NotifyMask = NotifyMask(
@@ -149,7 +157,12 @@ const fn is_change(event: &Event, edid: Atom) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use crcbl_x11::{Event, OutputPropertyNotify, PropertyState, XError};
+    use crcbl_x11::{
+        Event,
+        OutputPropertyNotify,
+        PropertyState,
+        XError,
+    };
 
     use super::is_change;
 

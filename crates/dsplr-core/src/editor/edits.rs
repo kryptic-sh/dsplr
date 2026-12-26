@@ -7,11 +7,27 @@
 //! does not look at them.
 
 use dsplr_model::{
-    AdaptiveSync, BIT_DEPTHS, COLOUR_PRESETS, Capabilities, Mode, ModeSpec, OVERSCAN_MAX, OutputId,
-    Rect, RgbRange, SCALE_EPSILON, Transform, default_mode, is_valid_scale, pick_mode,
+    AdaptiveSync,
+    BIT_DEPTHS,
+    COLOUR_PRESETS,
+    Capabilities,
+    Mode,
+    ModeSpec,
+    OVERSCAN_MAX,
+    OutputId,
+    Rect,
+    RgbRange,
+    SCALE_EPSILON,
+    Transform,
+    default_mode,
+    is_valid_scale,
+    pick_mode,
 };
 
-use super::{Editor, on_canvas};
+use super::{
+    Editor,
+    on_canvas,
+};
 
 /// How far `h j k l` move an output, in layout pixels: one snap step.
 pub const NUDGE_STEP: i32 = 10;
@@ -345,13 +361,28 @@ impl Editor {
 #[cfg(test)]
 mod tests {
     use dsplr_model::{
-        AdaptiveSync, Capabilities, Mode, ModeSpec, OutputId, OutputState, Rect, RgbRange,
+        AdaptiveSync,
+        Capabilities,
+        Mode,
+        ModeSpec,
+        OutputId,
+        OutputState,
+        Rect,
+        RgbRange,
         Transform,
     };
 
-    use super::{Direction, NUDGE_STEP, scale_choices};
+    use super::{
+        Direction,
+        NUDGE_STEP,
+        scale_choices,
+    };
     use crate::Editor;
-    use crate::fixtures::{output, owners_machine, three_monitors};
+    use crate::fixtures::{
+        output,
+        owners_machine,
+        three_monitors,
+    };
 
     /// DP-1 (0,360, 1920x1080), DP-2 (1920,0, turned and at 1.25: 1152x2048)
     /// and HDMI-A-1 (off), each listing 1920x1080 at 60 and 144 Hz and

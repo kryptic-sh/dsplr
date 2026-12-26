@@ -16,20 +16,38 @@ mod panel;
 mod panels;
 mod window;
 
-use std::sync::mpsc::{self, Receiver, Sender};
+use std::sync::mpsc::{
+    self,
+    Receiver,
+    Sender,
+};
 use std::thread;
-use std::time::{Duration, Instant};
+use std::time::{
+    Duration,
+    Instant,
+};
 
 use crcbl_app::backend::GpuError;
 use crcbl_app::present::PresentError;
 use crcbl_frame::graph::GraphError;
 use crcbl_hal::HalError;
 use crcbl_shell::{
-    LogicalSize, Shell, ShellBackend, ShellError, ShellEvent, WindowDesc, WindowId, WindowRole,
+    LogicalSize,
+    Shell,
+    ShellBackend,
+    ShellError,
+    ShellEvent,
+    WindowDesc,
+    WindowId,
+    WindowRole,
 };
 use dsplr_config::keys::Keys;
 use dsplr_core::Editor;
-use dsplr_core::link::{Answer, Reply, Request};
+use dsplr_core::link::{
+    Answer,
+    Reply,
+    Request,
+};
 use dsplr_model::Layout;
 
 use crate::gpu::Gpu;
@@ -38,7 +56,10 @@ use crate::gpu::Gpu;
 pub const TITLE: &str = "dsplr";
 
 pub use confirm::CONFIRM_TITLE;
-pub use identify::{IDENTIFY_UNSUPPORTED, Identified};
+pub use identify::{
+    IDENTIFY_UNSUPPORTED,
+    Identified,
+};
 
 /// The window's size when it opens, in logical pixels.
 const WINDOW_SIZE: LogicalSize = LogicalSize {

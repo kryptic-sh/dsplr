@@ -32,13 +32,32 @@
 use std::ffi::OsString;
 use std::time::Duration;
 
-use crcbl_x11::{ConnectError, Connection, OutputConnection, PropertyValue};
+use crcbl_x11::{
+    ConnectError,
+    Connection,
+    OutputConnection,
+    PropertyValue,
+};
 
 use super::resources::{
-    Connection as Connected, CrtcInfo, CrtcXid, ModeInfo, ModeXid, OutputInfo, OutputXid, Panning,
-    Rotation, ScreenResources, ScreenSize, SizeRange, Snapshot,
+    Connection as Connected,
+    CrtcInfo,
+    CrtcXid,
+    ModeInfo,
+    ModeXid,
+    OutputInfo,
+    OutputXid,
+    Panning,
+    Rotation,
+    ScreenResources,
+    ScreenSize,
+    SizeRange,
+    Snapshot,
 };
-use super::snapshot::{SnapshotError, layout};
+use super::snapshot::{
+    SnapshotError,
+    layout,
+};
 use dsplr_model::Layout;
 
 /// How long one read of the server's state may take.
@@ -490,7 +509,10 @@ fn send_operations(
     plan: &super::Plan,
     grabbed: &mut bool,
 ) -> Result<(), Error> {
-    use super::{ModeRef, Operation};
+    use super::{
+        ModeRef,
+        Operation,
+    };
 
     let x = |what| move |error| Error::X { what, error };
     let root = connection.screen().root;
@@ -603,7 +625,11 @@ fn status(
     status: crcbl_x11::SetConfigStatus,
     configured: bool,
 ) -> Result<(), Error> {
-    use crcbl_x11::SetConfigStatus::{InvalidConfigTime, InvalidTime, Success};
+    use crcbl_x11::SetConfigStatus::{
+        InvalidConfigTime,
+        InvalidTime,
+        Success,
+    };
     match status {
         Success => Ok(()),
         InvalidConfigTime | InvalidTime if !configured => Err(Error::Stale { request, status }),
@@ -833,12 +859,26 @@ fn read(connection: &Connection) -> Result<Snapshot, Error> {
 // Abstract-namespace sockets and /proc/net/unix are Linux's.
 #[cfg(all(test, target_os = "linux"))]
 mod tests {
-    use std::time::{Duration, Instant};
+    use std::time::{
+        Duration,
+        Instant,
+    };
 
     use crcbl_x11::Connection;
 
-    use super::{Error, blocking_for, on_server, server_lock, status, xwayland, xwayland_outputs};
-    use crate::randr::resources::{OutputInfo, Snapshot};
+    use super::{
+        Error,
+        blocking_for,
+        on_server,
+        server_lock,
+        status,
+        xwayland,
+        xwayland_outputs,
+    };
+    use crate::randr::resources::{
+        OutputInfo,
+        Snapshot,
+    };
 
     /// A server that takes the connection and never answers: libxcb waits
     /// for its setup reply forever. The call still returns at its limit,
@@ -847,7 +887,10 @@ mod tests {
     #[test]
     fn a_server_that_never_answers_is_given_up_on_at_the_limit() {
         use std::os::linux::net::SocketAddrExt;
-        use std::os::unix::net::{SocketAddr, UnixListener};
+        use std::os::unix::net::{
+            SocketAddr,
+            UnixListener,
+        };
 
         // A display number no X server has (nothing bound to its socket
         // name, as a file or in the abstract namespace), and a listener on
@@ -901,7 +944,12 @@ mod tests {
 
     #[test]
     fn a_stale_status_is_stale_only_before_anything_was_configured() {
-        use crcbl_x11::SetConfigStatus::{Failed, InvalidConfigTime, InvalidTime, Success};
+        use crcbl_x11::SetConfigStatus::{
+            Failed,
+            InvalidConfigTime,
+            InvalidTime,
+            Success,
+        };
         assert!(status("SetCrtcConfig", Success, true).is_ok());
         for stale in [InvalidConfigTime, InvalidTime] {
             assert!(matches!(

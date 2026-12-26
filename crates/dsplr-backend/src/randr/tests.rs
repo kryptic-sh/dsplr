@@ -13,13 +13,39 @@
 //! two outputs clone each other.
 
 use dsplr_model::{
-    Layout, Mode, ModeHandle, OutputEntry, OutputId, OutputState, PnpNames, Transform,
+    Layout,
+    Mode,
+    ModeHandle,
+    OutputEntry,
+    OutputId,
+    OutputState,
+    PnpNames,
+    Transform,
 };
 
-use super::plan::{ModeRef, Note, Operation, PlanError, equivalent_rotation, plan, rotation};
+use super::plan::{
+    ModeRef,
+    Note,
+    Operation,
+    PlanError,
+    equivalent_rotation,
+    plan,
+    rotation,
+};
 use super::resources::{
-    CrtcInfo, CrtcXid, ModeInfo, ModeXid, OutputInfo, OutputXid, Panning, Rotation,
-    ScreenResources, ScreenSize, SizeRange, Snapshot, mode_flags,
+    CrtcInfo,
+    CrtcXid,
+    ModeInfo,
+    ModeXid,
+    OutputInfo,
+    OutputXid,
+    Panning,
+    Rotation,
+    ScreenResources,
+    ScreenSize,
+    SizeRange,
+    Snapshot,
+    mode_flags,
 };
 
 const SCREEN: OutputXid = OutputXid(0x3c);

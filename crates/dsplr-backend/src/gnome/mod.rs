@@ -20,9 +20,16 @@ mod state;
 
 use std::collections::HashMap;
 use std::ffi::OsString;
-use std::future::{Future, poll_fn};
+use std::future::{
+    Future,
+    poll_fn,
+};
 use std::pin::Pin;
-use std::sync::{Arc, Mutex, PoisonError};
+use std::sync::{
+    Arc,
+    Mutex,
+    PoisonError,
+};
 use std::time::Duration;
 
 use dsplr_model::Layout;
@@ -30,8 +37,15 @@ use zbus::Address;
 use zbus::export::futures_core::Stream;
 use zbus::proxy::CacheProperties;
 
-use bus::{DisplayConfigProxy, MonitorsChangedStream, SERVICE};
-pub use plan::{Method, PlanError};
+use bus::{
+    DisplayConfigProxy,
+    MonitorsChangedStream,
+    SERVICE,
+};
+pub use plan::{
+    Method,
+    PlanError,
+};
 pub use state::SnapshotError;
 use state::State;
 

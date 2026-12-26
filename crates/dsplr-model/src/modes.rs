@@ -1,7 +1,10 @@
 //! Choosing a mode among the modes an output lists: the rules `dsplr set`
 //! and the GUI share.
 
-use crate::{Mode, ModeSpec};
+use crate::{
+    Mode,
+    ModeSpec,
+};
 
 /// The mode an output turned on without one takes: the one it prefers, else
 /// its largest, at its highest refresh (Hyprland's `highres`).
@@ -61,8 +64,15 @@ pub fn pick_mode(
 
 #[cfg(test)]
 mod tests {
-    use super::{default_mode, pick_mode};
-    use crate::{Mode, ModeHandle, ModeSpec};
+    use super::{
+        default_mode,
+        pick_mode,
+    };
+    use crate::{
+        Mode,
+        ModeHandle,
+        ModeSpec,
+    };
 
     fn spec(width: u32, height: u32, refresh_mhz: Option<u32>) -> ModeSpec {
         ModeSpec {

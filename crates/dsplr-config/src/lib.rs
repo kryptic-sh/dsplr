@@ -13,7 +13,10 @@ use serde::Deserialize;
 
 pub mod keys;
 
-pub use hjkl_config::{ConfigError, ConfigSource};
+pub use hjkl_config::{
+    ConfigError,
+    ConfigSource,
+};
 
 /// How long a change waits to be kept before it is reverted, unless the
 /// config says otherwise: Mutter's own `DEFAULT_DISPLAY_CONFIGURATION_TIMEOUT`.
@@ -82,7 +85,10 @@ mod tests {
     use std::fs;
     use std::time::Duration;
 
-    use super::{Config, ConfigError};
+    use super::{
+        Config,
+        ConfigError,
+    };
 
     fn load(text: &str) -> Result<Config, ConfigError> {
         let dir = tempfile::tempdir().unwrap();

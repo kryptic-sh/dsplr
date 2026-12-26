@@ -10,6 +10,18 @@ mod monitors;
 mod snapshot;
 
 pub use events::Events;
-pub use ipc::{Error, Hyprland, REQUEST_TIMEOUT, monitor_rules};
-pub use monitors::{ModeError, Monitor, parse_mode};
-pub use snapshot::{SnapshotError, layout};
+pub use ipc::{
+    Error,
+    Hyprland,
+    REQUEST_TIMEOUT,
+    monitor_rules,
+};
+pub use monitors::{
+    ModeError,
+    Monitor,
+    parse_mode,
+};
+pub use snapshot::{
+    SnapshotError,
+    layout,
+};

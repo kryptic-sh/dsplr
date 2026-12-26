@@ -5,18 +5,36 @@
 //! without panels has nothing to show it with: the caller says it is
 //! unsupported there.
 
-use std::time::{Duration, Instant};
+use std::time::{
+    Duration,
+    Instant,
+};
 
-use crcbl_shell::{Shell, ShellCaps, ShellEvent, WindowId};
+use crcbl_shell::{
+    Shell,
+    ShellCaps,
+    ShellEvent,
+    WindowId,
+};
 use crcbl_ui::font::Font;
 use crcbl_ui::text::FontAtlas;
 use dsplr_core::Theme;
-use dsplr_core::dialog::{IDENTIFY_SIZE, IDENTIFY_TIME, draw_identify};
+use dsplr_core::dialog::{
+    IDENTIFY_SIZE,
+    IDENTIFY_TIME,
+    draw_identify,
+};
 use dsplr_model::Layout;
 
 use crate::gpu::Gpu;
-use crate::panels::{Kind, Panels};
-use crate::{GuiError, fonts};
+use crate::panels::{
+    Kind,
+    Panels,
+};
+use crate::{
+    GuiError,
+    fonts,
+};
 
 const KIND: Kind = Kind {
     namespace: "dsplr-identify",
@@ -184,7 +202,12 @@ fn run(
 
 #[cfg(test)]
 mod tests {
-    use crcbl_shell::{ButtonState, HeadlessShell, PhysicalPoint, PointerButton};
+    use crcbl_shell::{
+        ButtonState,
+        HeadlessShell,
+        PhysicalPoint,
+        PointerButton,
+    };
 
     use super::*;
 

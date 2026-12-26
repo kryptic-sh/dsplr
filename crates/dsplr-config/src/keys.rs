@@ -328,7 +328,13 @@ keys! {
 
 #[cfg(test)]
 mod tests {
-    use super::{Key, KeyError, KeySpec, Keys, Named};
+    use super::{
+        Key,
+        KeyError,
+        KeySpec,
+        Keys,
+        Named,
+    };
 
     fn spec(text: &str) -> KeySpec {
         text.parse()

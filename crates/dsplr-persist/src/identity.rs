@@ -3,7 +3,10 @@
 //! report. Both compositors name outputs this way, so their writers share
 //! it.
 
-use dsplr_model::{OutputEntry, OutputId};
+use dsplr_model::{
+    OutputEntry,
+    OutputId,
+};
 
 /// The identifier `make model serial`, with `Unknown` for a part not
 /// reported (`swaymsg -t get_outputs` on headless sway 1.12 shows all three

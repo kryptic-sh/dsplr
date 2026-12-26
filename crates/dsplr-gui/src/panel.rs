@@ -5,11 +5,25 @@
 //! changed is disabled, with why as its tooltip. What the user changes comes
 //! back as [`Change`]s for the editor.
 
-use crcbl_ui::tree::{Engagement, Response, Ui};
+use crcbl_ui::tree::{
+    Engagement,
+    Response,
+    Ui,
+};
 use dsplr_core::Theme;
 use dsplr_core::link::Question;
-use dsplr_core::panel::{Choice, Field, Panel};
-use dsplr_model::{AdaptiveSync, Mode, OutputId, RgbRange, Transform};
+use dsplr_core::panel::{
+    Choice,
+    Field,
+    Panel,
+};
+use dsplr_model::{
+    AdaptiveSync,
+    Mode,
+    OutputId,
+    RgbRange,
+    Transform,
+};
 
 /// The widest a typed scale may be, and the smallest; a drag moves it by
 /// `SCALE_SPEED` per pixel, an engaged step by `SCALE_STEP`.
@@ -520,18 +534,42 @@ fn scale(ui: &mut Ui, panel: &Panel, drafts: &mut Drafts, changes: &mut Vec<Chan
 #[cfg(test)]
 mod tests {
     use crcbl_ui::text::FontAtlas;
-    use crcbl_ui::tree::{AvailableSpace, Ui};
+    use crcbl_ui::tree::{
+        AvailableSpace,
+        Ui,
+    };
     use crcbl_ui::widget::PointerInput;
-    use dsplr_core::link::{Question, Request};
+    use dsplr_core::link::{
+        Question,
+        Request,
+    };
     use dsplr_core::panel::panel;
-    use dsplr_core::{Editor, Snapshot, Theme};
+    use dsplr_core::{
+        Editor,
+        Snapshot,
+        Theme,
+    };
     use dsplr_model::{
-        AdaptiveSync, Capabilities, Layout, Mode, Output, OutputEntry, OutputId, OutputState,
+        AdaptiveSync,
+        Capabilities,
+        Layout,
+        Mode,
+        Output,
+        OutputEntry,
+        OutputId,
+        OutputState,
         RgbRange,
     };
     use glam::Vec2;
 
-    use super::{ActionDrafts, Actions, Built, Drafts, build, stylesheet};
+    use super::{
+        ActionDrafts,
+        Actions,
+        Built,
+        Drafts,
+        build,
+        stylesheet,
+    };
 
     fn editor() -> Editor {
         editor_with(Capabilities {

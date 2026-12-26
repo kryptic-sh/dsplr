@@ -255,7 +255,13 @@ impl Parser<'_> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Call, Field, SyntaxError, Value, parse};
+    use super::{
+        Call,
+        Field,
+        SyntaxError,
+        Value,
+        parse,
+    };
 
     #[test]
     fn calls_comments_and_every_value_kind_parse() {

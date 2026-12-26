@@ -4,8 +4,18 @@
 //! back to the [`Editor`]'s edits.
 
 use dsplr_model::{
-    AdaptiveSync, BIT_DEPTHS, COLOUR_PRESETS, Capabilities, Mode, OVERSCAN_MAX, OutputEntry,
-    OutputId, OutputState, RgbRange, SCALE_EPSILON, Transform,
+    AdaptiveSync,
+    BIT_DEPTHS,
+    COLOUR_PRESETS,
+    Capabilities,
+    Mode,
+    OVERSCAN_MAX,
+    OutputEntry,
+    OutputId,
+    OutputState,
+    RgbRange,
+    SCALE_EPSILON,
+    Transform,
 };
 
 use crate::Editor;
@@ -395,9 +405,20 @@ fn colour_presets(current: Option<&str>) -> Choice<String> {
 
 #[cfg(test)]
 mod tests {
-    use dsplr_model::{Mode, RgbRange};
+    use dsplr_model::{
+        Mode,
+        RgbRange,
+    };
 
-    use super::{Choice, Field, NOT_REPORTED, OFF_REASON, PRIMARY_MIRROR, Panel, panel};
+    use super::{
+        Choice,
+        Field,
+        NOT_REPORTED,
+        OFF_REASON,
+        PRIMARY_MIRROR,
+        Panel,
+        panel,
+    };
     use crate::Editor;
     use crate::fixtures::owners_machine;
 

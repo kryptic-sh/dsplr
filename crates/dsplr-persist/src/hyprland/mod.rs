@@ -8,11 +8,27 @@ mod read;
 mod save;
 mod write;
 
-use dsplr_model::{Layout, OutputEntry, OutputId};
+use dsplr_model::{
+    Layout,
+    OutputEntry,
+    OutputId,
+};
 
-pub use read::{ReadError, ReadErrorKind, read_monitors_lua};
-pub use save::{REQUIRE_LINE, SaveError, save};
-pub use write::{WriteError, monitor_call, monitor_calls};
+pub use read::{
+    ReadError,
+    ReadErrorKind,
+    read_monitors_lua,
+};
+pub use save::{
+    REQUIRE_LINE,
+    SaveError,
+    save,
+};
+pub use write::{
+    WriteError,
+    monitor_call,
+    monitor_calls,
+};
 
 /// How the file names each monitor. Either way, a monitor without a serial,
 /// or one sharing its description with another monitor in the layout, is
@@ -100,9 +116,18 @@ fn output_name(layout: &Layout, entry: &OutputEntry, naming: MonitorNaming) -> O
 
 #[cfg(test)]
 mod tests {
-    use dsplr_model::{Layout, Output, OutputEntry, OutputId, OutputState};
+    use dsplr_model::{
+        Layout,
+        Output,
+        OutputEntry,
+        OutputId,
+        OutputState,
+    };
 
-    use super::{MonitorNaming, output_name};
+    use super::{
+        MonitorNaming,
+        output_name,
+    };
 
     fn entry(id: OutputId, output: Option<(&str, &str)>) -> OutputEntry {
         OutputEntry {

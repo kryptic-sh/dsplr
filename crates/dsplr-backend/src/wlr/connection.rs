@@ -4,18 +4,36 @@
 
 use core::ffi::CStr;
 
-use crcbl_wayland::ffi::{WlArgument, WlProxy};
+use crcbl_wayland::ffi::{
+    WlArgument,
+    WlProxy,
+};
 use dsplr_model::Layout;
 
 use super::Error;
-use super::plan::{HeadConfig, plan};
-use crate::wayland::client::{Client, Protocol, State};
-use crate::wayland::heads::{Head, HeadMode, SnapshotError, layout};
+use super::plan::{
+    HeadConfig,
+    plan,
+};
+use crate::wayland::client::{
+    Client,
+    Protocol,
+    State,
+};
+use crate::wayland::heads::{
+    Head,
+    HeadMode,
+    SnapshotError,
+    layout,
+};
 use crate::wayland::plan::ModeChoice;
 use crate::wayland::protocol::wayland::wl_registry;
 use crate::wayland::protocol::wlr_output_management::{
-    zwlr_output_configuration_head_v1, zwlr_output_configuration_v1, zwlr_output_head_v1,
-    zwlr_output_manager_v1, zwlr_output_mode_v1,
+    zwlr_output_configuration_head_v1,
+    zwlr_output_configuration_v1,
+    zwlr_output_head_v1,
+    zwlr_output_manager_v1,
+    zwlr_output_mode_v1,
 };
 
 /// The newest `zwlr_output_manager_v1` dsplr speaks: the vendored XML's.
@@ -537,7 +555,11 @@ fn head_event(
 mod tests {
     use crcbl_wayland::ffi::WlArgument;
 
-    use super::{wl_registry, zwlr_output_head_v1, zwlr_output_mode_v1};
+    use super::{
+        wl_registry,
+        zwlr_output_head_v1,
+        zwlr_output_mode_v1,
+    };
     use crate::wayland::tests::dispatched;
 
     #[test]

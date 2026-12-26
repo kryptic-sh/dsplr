@@ -10,7 +10,11 @@
 //! `int` truncates), since a step done in the wrong width moves a timing by
 //! one, and the tests hold it to libxcvt's own output.
 
-use super::resources::{ModeInfo, ModeXid, mode_flags};
+use super::resources::{
+    ModeInfo,
+    ModeXid,
+    mode_flags,
+};
 
 /// Character cell granularity: the width is rounded down to it.
 const H_GRANULARITY: i32 = 8;

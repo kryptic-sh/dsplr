@@ -3,18 +3,33 @@
 //! where the window system has no panels. Enter or Keep keeps; Esc, Revert,
 //! closing the toplevel or the countdown running out reverts.
 
-use std::time::{Duration, Instant};
+use std::time::{
+    Duration,
+    Instant,
+};
 
-use crcbl_shell::{Shell, ShellEvent, WindowId};
+use crcbl_shell::{
+    Shell,
+    ShellEvent,
+    WindowId,
+};
 use crcbl_ui::font::Font;
 use crcbl_ui::text::FontAtlas;
 use dsplr_core::Theme;
-use dsplr_core::dialog::{Choice, DIALOG_SIZE, DialogFrame, draw_dialog};
+use dsplr_core::dialog::{
+    Choice,
+    DIALOG_SIZE,
+    DialogFrame,
+    draw_dialog,
+};
 use dsplr_model::Layout;
 
 use crate::GuiError;
 use crate::gpu::Gpu;
-use crate::panels::{Kind, Panels};
+use crate::panels::{
+    Kind,
+    Panels,
+};
 
 /// The dialogs of one change, until it is answered.
 pub struct Confirming {

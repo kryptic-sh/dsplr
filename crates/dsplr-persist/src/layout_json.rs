@@ -4,7 +4,10 @@
 //! know, so the file still reads as a layout, for `dsplr apply` too.
 
 use dsplr_model::Layout;
-use serde_json::{Map, Value};
+use serde_json::{
+    Map,
+    Value,
+};
 
 /// `layout` as pretty-printed JSON with each of `extra`'s keys set to its
 /// value, ending in a newline.

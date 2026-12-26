@@ -10,9 +10,21 @@
 //! keyboard into ([`panel_nav`]). Only the first is configurable: the
 //! others are the keys every dialog and form takes.
 
-use crcbl_shell::{Keysym, Modifiers};
-use crcbl_ui::tree::{Direction as NavDirection, NavInput};
-use dsplr_config::keys::{self as config, Key, KeySpec, Keys, Named};
+use crcbl_shell::{
+    Keysym,
+    Modifiers,
+};
+use crcbl_ui::tree::{
+    Direction as NavDirection,
+    NavInput,
+};
+use dsplr_config::keys::{
+    self as config,
+    Key,
+    KeySpec,
+    Keys,
+    Named,
+};
 use dsplr_core::Direction;
 
 /// What a key asks the canvas to do, to the selected output where it acts
@@ -253,11 +265,19 @@ pub fn panel_nav(keysym: Keysym, modifiers: Modifiers) -> Option<NavInput> {
 
 #[cfg(test)]
 mod tests {
-    use crcbl_shell::{Keysym, Modifiers};
+    use crcbl_shell::{
+        Keysym,
+        Modifiers,
+    };
     use crcbl_ui::tree::NavInput;
     use dsplr_core::Direction;
 
-    use super::{Action, Keymap, answer, nav};
+    use super::{
+        Action,
+        Keymap,
+        answer,
+        nav,
+    };
 
     fn key(c: char) -> Keysym {
         Keysym::from_char(c)

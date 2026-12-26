@@ -15,10 +15,22 @@
 //! change made meanwhile (`dsplr watch`'s) can tell one is in flight and
 //! wait, rather than replace the revert point and disarm that watchdog.
 
-use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicU64, Ordering};
-use std::time::{SystemTime, UNIX_EPOCH};
-use std::{fs, io};
+use std::path::{
+    Path,
+    PathBuf,
+};
+use std::sync::atomic::{
+    AtomicU64,
+    Ordering,
+};
+use std::time::{
+    SystemTime,
+    UNIX_EPOCH,
+};
+use std::{
+    fs,
+    io,
+};
 
 use dsplr_model::Layout;
 
@@ -211,9 +223,22 @@ pub fn remove_if(path: &Path, token: &str) -> Result<bool, RevertError> {
 mod tests {
     use std::fs;
 
-    use dsplr_model::{Layout, Mode, OutputEntry, OutputId, OutputState};
+    use dsplr_model::{
+        Layout,
+        Mode,
+        OutputEntry,
+        OutputId,
+        OutputState,
+    };
 
-    use super::{RevertError, RevertPoint, keep, load, remove_if, save};
+    use super::{
+        RevertError,
+        RevertPoint,
+        keep,
+        load,
+        remove_if,
+        save,
+    };
 
     fn layout() -> Layout {
         Layout {

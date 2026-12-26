@@ -3,7 +3,11 @@
 //! to the origin where a backend needs that.
 
 use crate::rect::Rect;
-use crate::{Layout, OutputEntry, OutputId};
+use crate::{
+    Layout,
+    OutputEntry,
+    OutputId,
+};
 
 /// Normalising would move an output's position outside `i32`.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
@@ -226,7 +230,13 @@ fn snap_axis(start: i64, len: i64, others: impl Iterator<Item = Span>, threshold
 #[cfg(test)]
 mod tests {
     use super::PositionOutOfRange;
-    use crate::{Layout, Mode, OutputEntry, OutputId, OutputState};
+    use crate::{
+        Layout,
+        Mode,
+        OutputEntry,
+        OutputId,
+        OutputState,
+    };
 
     fn monitor(name: &str, width: u32, height: u32, x: i32, y: i32) -> OutputEntry {
         OutputEntry {

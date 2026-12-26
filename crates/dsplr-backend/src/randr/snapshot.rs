@@ -28,10 +28,26 @@
 //! the planner refuses to plan over one ([`super::PlanError::Transformed`]).
 
 use dsplr_model::edid::Edid;
-use dsplr_model::{Layout, Mode, ModeHandle, Output, OutputEntry, OutputId, OutputState, PnpNames};
+use dsplr_model::{
+    Layout,
+    Mode,
+    ModeHandle,
+    Output,
+    OutputEntry,
+    OutputId,
+    OutputState,
+    PnpNames,
+};
 
 use super::plan::transform;
-use super::resources::{Connection, CrtcInfo, ModeInfo, ModeXid, OutputInfo, Snapshot};
+use super::resources::{
+    Connection,
+    CrtcInfo,
+    ModeInfo,
+    ModeXid,
+    OutputInfo,
+    Snapshot,
+};
 
 /// Why a snapshot cannot be read as a layout.
 #[derive(Clone, Debug, PartialEq, Eq, thiserror::Error)]

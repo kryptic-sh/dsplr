@@ -263,7 +263,10 @@ async fn hyprland(
     var: &impl Fn(&str) -> Option<std::ffi::OsString>,
     checks: &mut Vec<Check>,
 ) -> Hyprland {
-    use crate::hyprland::{Error, Hyprland as Ipc};
+    use crate::hyprland::{
+        Error,
+        Hyprland as Ipc,
+    };
 
     let hyprland = match Ipc::from_vars(var) {
         Ok(hyprland) => hyprland,
@@ -388,10 +391,17 @@ mod tests {
     use std::ffi::OsString;
     use std::path::Path;
 
-    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    use tokio::io::{
+        AsyncReadExt,
+        AsyncWriteExt,
+    };
     use tokio::net::UnixListener;
 
-    use super::{Named, detect_named_with, detect_with};
+    use super::{
+        Named,
+        detect_named_with,
+        detect_with,
+    };
 
     fn env(runtime: &Path) -> impl Fn(&str) -> Option<OsString> + '_ {
         move |name| match name {

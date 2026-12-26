@@ -229,7 +229,10 @@ pub struct Snapshot {
 
 #[cfg(test)]
 mod tests {
-    use super::{ModeInfo, mode_flags};
+    use super::{
+        ModeInfo,
+        mode_flags,
+    };
 
     #[test]
     fn refresh_counts_double_scan_and_interlace_as_xrandr_does() {

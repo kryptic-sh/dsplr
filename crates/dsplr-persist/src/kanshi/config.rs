@@ -4,11 +4,17 @@
 //! imports is one kanshi would run.
 
 use std::ffi::OsString;
-use std::path::{Path, PathBuf};
+use std::path::{
+    Path,
+    PathBuf,
+};
 
 use dsplr_model::Transform;
 
-use super::scfg::{self, Directive};
+use super::scfg::{
+    self,
+    Directive,
+};
 
 /// A mode as a kanshi output names it.
 #[derive(Debug, Clone, Copy, PartialEq)]
@@ -585,7 +591,15 @@ mod tests {
 
     use dsplr_model::Transform;
 
-    use super::{ConfigError, KanshiMode, KanshiOutput, default_path, expand, glob_matches, read};
+    use super::{
+        ConfigError,
+        KanshiMode,
+        KanshiOutput,
+        default_path,
+        expand,
+        glob_matches,
+        read,
+    };
 
     fn vars<'a>(pairs: &'a [(&'a str, &'a str)]) -> impl Fn(&str) -> Option<OsString> + 'a {
         move |name| {

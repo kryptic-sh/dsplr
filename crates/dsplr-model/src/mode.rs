@@ -1,7 +1,10 @@
 use std::fmt;
 use std::str::FromStr;
 
-use serde::{Deserialize, Serialize};
+use serde::{
+    Deserialize,
+    Serialize,
+};
 
 /// One display mode an output offers, or the mode an output is set to.
 ///
@@ -192,7 +195,14 @@ pub fn hz_to_mhz(hz: f64) -> Option<u32> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Mode, ModeSpec, REFRESH_TOLERANCE_MHZ, hz_text_to_mhz, hz_to_mhz, mhz_to_hz_text};
+    use super::{
+        Mode,
+        ModeSpec,
+        REFRESH_TOLERANCE_MHZ,
+        hz_text_to_mhz,
+        hz_to_mhz,
+        mhz_to_hz_text,
+    };
 
     fn spec(width: u32, height: u32, refresh_mhz: Option<u32>) -> ModeSpec {
         ModeSpec {

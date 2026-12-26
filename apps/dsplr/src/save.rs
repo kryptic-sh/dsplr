@@ -1,12 +1,28 @@
 //! `dsplr save`: the displays as they are now, saved where the desktop reads
 //! them when it starts.
 
-use std::io::{self, BufRead, IsTerminal};
+use std::io::{
+    self,
+    BufRead,
+    IsTerminal,
+};
 
-use dsplr_backend::{Backend, Error, Persisted};
+use dsplr_backend::{
+    Backend,
+    Error,
+    Persisted,
+};
 use dsplr_persist::diff::line_diff;
-use dsplr_persist::login::{self, Login, Wm};
-use dsplr_persist::managed::{Conflict, Ownership, Saved};
+use dsplr_persist::login::{
+    self,
+    Login,
+    Wm,
+};
+use dsplr_persist::managed::{
+    Conflict,
+    Ownership,
+    Saved,
+};
 
 use crate::Exit;
 use crate::apply::is_yes;
@@ -352,7 +368,10 @@ mod tests {
 
     #[test]
     fn an_x11_save_names_the_profile_and_how_it_comes_back_at_login() {
-        use dsplr_persist::login::{Login, Wm};
+        use dsplr_persist::login::{
+            Login,
+            Wm,
+        };
 
         let entry = PathBuf::from("/h/.config/autostart/dsplr-restore.desktop");
         let written = x11(Login::Autostart {
@@ -398,7 +417,10 @@ mod tests {
 
     #[test]
     fn only_a_monitors_lua_is_said_to_be_perhaps_nwg_displays() {
-        use dsplr_persist::managed::{Conflict, Ownership};
+        use dsplr_persist::managed::{
+            Conflict,
+            Ownership,
+        };
 
         let note = |path: &str| {
             super::conflict_notes(&Conflict {

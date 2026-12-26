@@ -5,14 +5,33 @@
 use std::path::PathBuf;
 use std::time::SystemTime;
 
-use dsplr_backend::{Backend, Named};
+use dsplr_backend::{
+    Backend,
+    Named,
+};
 use dsplr_model::Layout;
 use dsplr_persist::diff::line_diff;
 use dsplr_persist::login;
-use dsplr_persist::managed::{FileError, refuse_symlink};
-use dsplr_persist::profile::{self, Fit, Profile, ProfileError, ProfileName, unix_ms};
+use dsplr_persist::managed::{
+    FileError,
+    refuse_symlink,
+};
+use dsplr_persist::profile::{
+    self,
+    Fit,
+    Profile,
+    ProfileError,
+    ProfileName,
+    unix_ms,
+};
 
-use crate::{Exit, apply, find_backend, print, save};
+use crate::{
+    Exit,
+    apply,
+    find_backend,
+    print,
+    save,
+};
 
 /// The store's directory, or, when there is none, the error reported and
 /// the exit code.
@@ -120,7 +139,10 @@ pub fn store_layout(
 /// is replaced only with `force`. Exits `0` when every kanshi profile was
 /// imported, `1` when one was skipped or not written, and says which.
 pub async fn import_kanshi(path: Option<PathBuf>, force: bool) -> Exit {
-    use dsplr_persist::kanshi::{self, config};
+    use dsplr_persist::kanshi::{
+        self,
+        config,
+    };
 
     let Some(path) = path.or_else(|| config::default_path(|name| std::env::var_os(name))) else {
         eprintln!(
@@ -629,10 +651,24 @@ pub fn remove(name: &ProfileName) -> Exit {
 
 #[cfg(test)]
 mod tests {
-    use dsplr_model::{Layout, OutputEntry, OutputId, OutputState};
-    use dsplr_persist::profile::{Profile, ProfileName};
+    use dsplr_model::{
+        Layout,
+        OutputEntry,
+        OutputId,
+        OutputState,
+    };
+    use dsplr_persist::profile::{
+        Profile,
+        ProfileName,
+    };
 
-    use super::{Blocked, Replace, age, describe, store_layout};
+    use super::{
+        Blocked,
+        Replace,
+        age,
+        describe,
+        store_layout,
+    };
 
     #[test]
     fn an_age_is_its_largest_whole_unit() {

@@ -32,10 +32,17 @@
 #[path = "build/cdata.rs"]
 mod cdata;
 
-use std::path::{Path, PathBuf};
+use std::path::{
+    Path,
+    PathBuf,
+};
 
 use cdata::without_cdata;
-use crcbl_wl_scanner::{Options, Source, parse_protocol};
+use crcbl_wl_scanner::{
+    Options,
+    Source,
+    parse_protocol,
+};
 
 const PROTOCOLS: &[(&str, &str)] = &[
     ("wayland", "protocols/wayland.xml"),

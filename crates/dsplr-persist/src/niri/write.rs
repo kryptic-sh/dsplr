@@ -4,9 +4,19 @@
 //! niri cannot parse makes it drop the whole config (a nested niri 26.04
 //! started on one came up at its defaults).
 
-use dsplr_model::{AdaptiveSync, Layout, OutputEntry, OutputId, is_valid_scale, mhz_to_hz_text};
+use dsplr_model::{
+    AdaptiveSync,
+    Layout,
+    OutputEntry,
+    OutputId,
+    is_valid_scale,
+    mhz_to_hz_text,
+};
 
-use super::{output_name, quoted};
+use super::{
+    output_name,
+    quoted,
+};
 
 /// The largest scale niri takes ("value must be between 0 and 10").
 const MAX_SCALE: f64 = 10.0;
@@ -151,10 +161,21 @@ fn node(name: &str, settings: &[String]) -> String {
 #[cfg(test)]
 pub(super) mod tests {
     use dsplr_model::{
-        AdaptiveSync, Layout, Mode, Output, OutputEntry, OutputId, OutputState, Transform,
+        AdaptiveSync,
+        Layout,
+        Mode,
+        Output,
+        OutputEntry,
+        OutputId,
+        OutputState,
+        Transform,
     };
 
-    use super::{WriteError, output_node, output_nodes};
+    use super::{
+        WriteError,
+        output_node,
+        output_nodes,
+    };
 
     /// The owner's machine: the panel off, the AOC at 2560x1440@120.
     pub(in crate::niri) fn owners_layout() -> Layout {

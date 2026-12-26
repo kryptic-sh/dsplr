@@ -3,19 +3,48 @@
 //! revert", step 5).
 
 use std::env;
-use std::fs::{self, File, OpenOptions};
+use std::fs::{
+    self,
+    File,
+    OpenOptions,
+};
 use std::io;
-use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
-use std::time::{Duration, SystemTime, UNIX_EPOCH};
+use std::path::{
+    Path,
+    PathBuf,
+};
+use std::process::{
+    Command,
+    Stdio,
+};
+use std::time::{
+    Duration,
+    SystemTime,
+    UNIX_EPOCH,
+};
 
-use dsplr_backend::{Backend, Named};
-use dsplr_persist::revert::{self, RevertPoint};
+use dsplr_backend::{
+    Backend,
+    Named,
+};
+use dsplr_persist::revert::{
+    self,
+    RevertPoint,
+};
 
-use dsplr_core::flow::{Failure, report};
+use dsplr_core::flow::{
+    Failure,
+    report,
+};
 
-use crate::apply::{settle, settle_limit};
-use crate::{Exit, find_backend};
+use crate::apply::{
+    settle,
+    settle_limit,
+};
+use crate::{
+    Exit,
+    find_backend,
+};
 
 /// How long the watchdog waits past the longest the dsplr that started it
 /// can take to settle and ask, so that dsplr's own revert or keep comes
@@ -233,12 +262,22 @@ fn load(
 mod tests {
     use std::fs;
     use std::path::Path;
-    use std::time::{Duration, SystemTime, UNIX_EPOCH};
+    use std::time::{
+        Duration,
+        SystemTime,
+        UNIX_EPOCH,
+    };
 
     use dsplr_backend::Named;
 
     use super::{
-        LOG_LIMIT, log_line, log_path, open_log, settle_limit, watchdog_args, watchdog_delay,
+        LOG_LIMIT,
+        log_line,
+        log_path,
+        open_log,
+        settle_limit,
+        watchdog_args,
+        watchdog_delay,
     };
     use crate::apply::SETTLE;
 

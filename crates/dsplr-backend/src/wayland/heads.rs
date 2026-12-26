@@ -3,7 +3,15 @@
 //! and the part of KDE's output devices they have in common.
 
 use dsplr_model::{
-    AdaptiveSync, Layout, Mode, ModeHandle, Output, OutputEntry, OutputId, OutputState, Transform,
+    AdaptiveSync,
+    Layout,
+    Mode,
+    ModeHandle,
+    Output,
+    OutputEntry,
+    OutputId,
+    OutputState,
+    Transform,
 };
 
 /// A `wl_fixed` counts in units of 1/this.
@@ -252,10 +260,21 @@ fn mode_error(connector: &str, mode: &HeadMode) -> SnapshotError {
 
 #[cfg(test)]
 pub(crate) mod tests {
-    use dsplr_model::{AdaptiveSync, Mode, ModeHandle, OutputId, Transform};
+    use dsplr_model::{
+        AdaptiveSync,
+        Mode,
+        ModeHandle,
+        OutputId,
+        Transform,
+    };
 
     use super::{
-        ADAPTIVE_SYNC_ENABLED, Head, HeadMode, SnapshotError, fixed_to_scale, layout,
+        ADAPTIVE_SYNC_ENABLED,
+        Head,
+        HeadMode,
+        SnapshotError,
+        fixed_to_scale,
+        layout,
         scale_to_fixed,
     };
 

@@ -13,19 +13,48 @@
 
 #![cfg(target_os = "linux")]
 
-use dsplr_backend::wlr::{self, PlanError, Wlr};
-use dsplr_backend::{Backend, Error, Persisted};
-use dsplr_model::{AdaptiveSync, Layout, Mode, OutputId, ProblemKind, Transform};
-use dsplr_persist::managed::{Comment, Ownership, ownership};
+use dsplr_backend::wlr::{
+    self,
+    PlanError,
+    Wlr,
+};
+use dsplr_backend::{
+    Backend,
+    Error,
+    Persisted,
+};
+use dsplr_model::{
+    AdaptiveSync,
+    Layout,
+    Mode,
+    OutputId,
+    ProblemKind,
+    Transform,
+};
+use dsplr_persist::managed::{
+    Comment,
+    Ownership,
+    ownership,
+};
 
 #[path = "../../../tests/e2e/support.rs"]
 mod support;
 #[path = "../../../tests/e2e/sway_support.rs"]
 mod sway_support;
 
-use support::{edited, entry, entry_mut};
+use support::{
+    edited,
+    entry,
+    entry_mut,
+};
 use sway_support::{
-    FreshSway, harness_runtime, no_outputs_file, outputs_up_to, reload_until, sway_config, swaymsg,
+    FreshSway,
+    harness_runtime,
+    no_outputs_file,
+    outputs_up_to,
+    reload_until,
+    sway_config,
+    swaymsg,
 };
 
 /// A mode sway's `test` refuses: it cannot allocate the buffer (its log says

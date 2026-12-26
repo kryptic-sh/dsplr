@@ -6,7 +6,10 @@
 //! Only the 128-byte base block is read; extension blocks after it (CTA-861,
 //! DisplayID) are accepted and left alone.
 
-use crate::{OutputId, PnpNames};
+use crate::{
+    OutputId,
+    PnpNames,
+};
 
 /// The length of the base block, and of each extension block.
 const BLOCK: usize = 128;
@@ -254,8 +257,17 @@ fn timing(d: &[u8]) -> Timing {
 
 #[cfg(test)]
 mod tests {
-    use super::{Edid, EdidError, Identity, Made, Timing};
-    use crate::{OutputId, PnpNames};
+    use super::{
+        Edid,
+        EdidError,
+        Identity,
+        Made,
+        Timing,
+    };
+    use crate::{
+        OutputId,
+        PnpNames,
+    };
 
     /// An EDID built byte by byte per the VESA E-EDID layout: vendor `DEL`,
     /// product 0x12AB, serial number 0x0000ABCD, week 12 of 2020, EDID 1.4,

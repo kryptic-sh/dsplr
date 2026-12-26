@@ -215,7 +215,13 @@ impl fmt::Display for DrawList {
 
 #[cfg(test)]
 mod tests {
-    use super::{Bounds, Color, DrawList, Hit, Point};
+    use super::{
+        Bounds,
+        Color,
+        DrawList,
+        Hit,
+        Point,
+    };
 
     #[test]
     fn a_colour_reads_as_hex() {

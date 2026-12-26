@@ -10,16 +10,39 @@
 //! connected now: one for exactly those, as kanshi picks, else, as dsplr's
 //! own fallback, one for some of them.
 
-use std::path::{Path, PathBuf};
+use std::path::{
+    Path,
+    PathBuf,
+};
 use std::str::FromStr;
-use std::time::{SystemTime, UNIX_EPOCH};
-use std::{fmt, fs, io};
+use std::time::{
+    SystemTime,
+    UNIX_EPOCH,
+};
+use std::{
+    fmt,
+    fs,
+    io,
+};
 
-use dsplr_model::{Layout, OutputId, assign};
-use serde_json::{Value, json};
+use dsplr_model::{
+    Layout,
+    OutputId,
+    assign,
+};
+use serde_json::{
+    Value,
+    json,
+};
 
 use crate::layout_json;
-use crate::managed::{FileError, read_existing, refuse_symlink, write_atomic, write_if_unchanged};
+use crate::managed::{
+    FileError,
+    read_existing,
+    refuse_symlink,
+    write_atomic,
+    write_if_unchanged,
+};
 
 /// The extension of a profile file.
 const EXTENSION: &str = "json";
@@ -440,11 +463,30 @@ pub fn summaries_json(profiles: &[Profile]) -> Result<String, serde_json::Error>
 mod tests {
     use std::fs;
 
-    use dsplr_model::{Layout, Mode, Output, OutputEntry, OutputId, OutputState};
+    use dsplr_model::{
+        Layout,
+        Mode,
+        Output,
+        OutputEntry,
+        OutputId,
+        OutputState,
+    };
 
     use super::{
-        Fit, NameError, Profile, ProfileError, ProfileName, list, load, path, pick, read_text,
-        remove, save, save_replacing, summaries_json,
+        Fit,
+        NameError,
+        Profile,
+        ProfileError,
+        ProfileName,
+        list,
+        load,
+        path,
+        pick,
+        read_text,
+        remove,
+        save,
+        save_replacing,
+        summaries_json,
     };
 
     fn name(text: &str) -> ProfileName {

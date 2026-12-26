@@ -26,7 +26,11 @@ mod support;
 #[path = "../../../tests/e2e/x11_support.rs"]
 mod x11_support;
 
-use support::{edited, entry, entry_mut};
+use support::{
+    edited,
+    entry,
+    entry_mut,
+};
 use x11_support::xorg_runtime;
 
 /// Runs xrandr on the harness's display with `args`; returns what it printed.

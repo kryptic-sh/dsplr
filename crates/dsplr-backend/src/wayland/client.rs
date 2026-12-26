@@ -10,20 +10,43 @@
 //! reference to the [`State`] the dispatcher writes from being alive while
 //! it runs.
 
-use core::ffi::{CStr, c_int, c_void};
+use core::ffi::{
+    CStr,
+    c_int,
+    c_void,
+};
 use core::fmt;
 use core::ptr;
-use std::io::{self, ErrorKind};
+use std::io::{
+    self,
+    ErrorKind,
+};
 use std::os::fd::OwnedFd;
 use std::os::unix::net::UnixStream;
-use std::path::{Path, PathBuf};
+use std::path::{
+    Path,
+    PathBuf,
+};
 
 use crcbl_wayland::Display;
-use crcbl_wayland::ffi::{self, Lib, WlArgument, WlMessage, WlProxy};
+use crcbl_wayland::ffi::{
+    self,
+    Lib,
+    WlArgument,
+    WlMessage,
+    WlProxy,
+};
 use tokio::io::unix::AsyncFd;
 
-use super::protocol::wayland::{wl_callback, wl_display, wl_registry};
-use super::{Error, REQUEST_TIMEOUT};
+use super::protocol::wayland::{
+    wl_callback,
+    wl_display,
+    wl_registry,
+};
+use super::{
+    Error,
+    REQUEST_TIMEOUT,
+};
 
 /// A protocol a [`Client`] speaks: what its objects are and what each of
 /// their events does to its data.

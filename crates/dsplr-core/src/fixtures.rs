@@ -1,7 +1,15 @@
 //! Layouts the tests share.
 
 use dsplr_model::{
-    AdaptiveSync, Capabilities, Layout, Mode, Output, OutputEntry, OutputId, OutputState, Transform,
+    AdaptiveSync,
+    Capabilities,
+    Layout,
+    Mode,
+    Output,
+    OutputEntry,
+    OutputId,
+    OutputState,
+    Transform,
 };
 
 use std::path::PathBuf;

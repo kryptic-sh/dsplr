@@ -2,14 +2,37 @@ use std::ffi::OsString;
 use std::fs;
 use std::path::Path;
 
-use dsplr_model::{Layout, Mode, Output, OutputEntry, OutputId, OutputState};
+use dsplr_model::{
+    Layout,
+    Mode,
+    Output,
+    OutputEntry,
+    OutputId,
+    OutputState,
+};
 
 use super::{
-    AUTOSTART_FILE, Login, SaveError, Wm, entry, exec_argument, own_restore, profile_name, save,
+    AUTOSTART_FILE,
+    Login,
+    SaveError,
+    Wm,
+    entry,
+    exec_argument,
+    own_restore,
+    profile_name,
+    save,
     string_value,
 };
-use crate::managed::{Comment, FileError, Ownership, ownership};
-use crate::profile::{self, Profile};
+use crate::managed::{
+    Comment,
+    FileError,
+    Ownership,
+    ownership,
+};
+use crate::profile::{
+    self,
+    Profile,
+};
 
 const EXE: &str = "/usr/bin/dsplr";
 

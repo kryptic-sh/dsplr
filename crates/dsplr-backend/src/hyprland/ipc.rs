@@ -2,16 +2,32 @@
 
 use std::ffi::OsString;
 use std::io;
-use std::path::{Path, PathBuf};
+use std::path::{
+    Path,
+    PathBuf,
+};
 use std::time::Duration;
 
-use tokio::io::{AsyncReadExt, AsyncWriteExt};
+use tokio::io::{
+    AsyncReadExt,
+    AsyncWriteExt,
+};
 use tokio::net::UnixStream;
 
 use dsplr_model::Layout;
-use dsplr_persist::hyprland::{MonitorNaming, MonitorsLua, SaveError, WriteError, monitor_calls};
+use dsplr_persist::hyprland::{
+    MonitorNaming,
+    MonitorsLua,
+    SaveError,
+    WriteError,
+    monitor_calls,
+};
 
-use super::{Monitor, SnapshotError, layout};
+use super::{
+    Monitor,
+    SnapshotError,
+    layout,
+};
 
 /// How long a request may take before dsplr gives up on it, connecting
 /// included. `hyprctl` uses the same receive timeout.
@@ -223,14 +239,27 @@ mod tests {
     use std::ffi::OsString;
     use std::path::Path;
 
-    use tokio::io::{AsyncReadExt, AsyncWriteExt};
+    use tokio::io::{
+        AsyncReadExt,
+        AsyncWriteExt,
+    };
     use tokio::net::UnixListener;
 
-    use super::{Error, Hyprland, colour_as_changed, socket_dir};
+    use super::{
+        Error,
+        Hyprland,
+        colour_as_changed,
+        socket_dir,
+    };
 
     #[test]
     fn colour_and_depth_are_stated_only_where_the_change_makes_them() {
-        use dsplr_model::{Layout, OutputEntry, OutputId, OutputState};
+        use dsplr_model::{
+            Layout,
+            OutputEntry,
+            OutputId,
+            OutputState,
+        };
         let entry = |name: &str, preset: &str, bits| OutputEntry {
             id: OutputId::Connector(name.into()),
             output: None,

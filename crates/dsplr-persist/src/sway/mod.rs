@@ -6,13 +6,30 @@ mod read;
 mod save;
 mod write;
 
-use dsplr_model::{Layout, OutputEntry, OutputId, Transform};
+use dsplr_model::{
+    Layout,
+    OutputEntry,
+    OutputId,
+    Transform,
+};
 
 use crate::identity::identifier;
 
-pub use read::{OutputsBlock, ReadError, read_outputs};
-pub use save::{INCLUDE_LINE, SaveError, save};
-pub use write::{WriteError, output_block, output_blocks};
+pub use read::{
+    OutputsBlock,
+    ReadError,
+    read_outputs,
+};
+pub use save::{
+    INCLUDE_LINE,
+    SaveError,
+    save,
+};
+pub use write::{
+    WriteError,
+    output_block,
+    output_blocks,
+};
 
 /// sway's name for each transform. sway turns the quarter turns clockwise
 /// and `wl_output.transform` counter-clockwise, so sway's `90` is
@@ -140,9 +157,23 @@ fn words(line: &str) -> Option<Vec<String>> {
 
 #[cfg(test)]
 mod tests {
-    use dsplr_model::{Layout, Output, OutputEntry, OutputId, OutputState, Transform};
+    use dsplr_model::{
+        Layout,
+        Output,
+        OutputEntry,
+        OutputId,
+        OutputState,
+        Transform,
+    };
 
-    use super::{TRANSFORMS, identifier, names, output_name, transform_name, words};
+    use super::{
+        TRANSFORMS,
+        identifier,
+        names,
+        output_name,
+        transform_name,
+        words,
+    };
 
     pub(super) fn entry(id: OutputId, connector: &str) -> OutputEntry {
         OutputEntry {

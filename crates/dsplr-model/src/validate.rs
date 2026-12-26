@@ -1,12 +1,26 @@
 //! Checking a `Layout` against what the active backend accepts, before
 //! anything is tested or applied.
 
-use std::collections::{HashMap, HashSet};
+use std::collections::{
+    HashMap,
+    HashSet,
+};
 use std::fmt;
 
-use crate::layout::{SCALE_EPSILON, is_valid_scale};
+use crate::layout::{
+    SCALE_EPSILON,
+    is_valid_scale,
+};
 use crate::rect::Rect;
-use crate::{AdaptiveSync, Capabilities, Layout, LayoutMode, Mode, OutputEntry, OutputId};
+use crate::{
+    AdaptiveSync,
+    Capabilities,
+    Layout,
+    LayoutMode,
+    Mode,
+    OutputEntry,
+    OutputId,
+};
 
 /// One thing wrong with a layout, naming the output and the setting.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -377,9 +391,21 @@ fn check_placement(
 
 #[cfg(test)]
 mod tests {
-    use super::{Field, Problem, ProblemKind, Severity};
+    use super::{
+        Field,
+        Problem,
+        ProblemKind,
+        Severity,
+    };
     use crate::{
-        AdaptiveSync, Capabilities, Layout, LayoutMode, Mode, Output, OutputEntry, OutputId,
+        AdaptiveSync,
+        Capabilities,
+        Layout,
+        LayoutMode,
+        Mode,
+        Output,
+        OutputEntry,
+        OutputId,
         OutputState,
     };
 

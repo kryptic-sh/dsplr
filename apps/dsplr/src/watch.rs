@@ -14,16 +14,37 @@
 //! or reverted.
 
 use std::collections::HashSet;
-use std::path::{Path, PathBuf};
-use std::time::{Duration, SystemTime};
+use std::path::{
+    Path,
+    PathBuf,
+};
+use std::time::{
+    Duration,
+    SystemTime,
+};
 
-use dsplr_backend::{Backend, Watch};
-use dsplr_model::{Layout, OutputId};
+use dsplr_backend::{
+    Backend,
+    Watch,
+};
+use dsplr_model::{
+    Layout,
+    OutputId,
+};
 use dsplr_persist::profile::unix_ms;
-use dsplr_persist::revert::{self, RevertPoint};
+use dsplr_persist::revert::{
+    self,
+    RevertPoint,
+};
 use tokio::time::Instant;
 
-use crate::{Exit, apply, find_backend, profile, restore};
+use crate::{
+    Exit,
+    apply,
+    find_backend,
+    profile,
+    restore,
+};
 
 /// How long the desktop's changes must stop before the displays are read:
 /// a dock attaches its outputs one after another, and each is a change.
@@ -447,7 +468,10 @@ struct Stop {
 #[cfg(unix)]
 impl Stop {
     fn new() -> std::io::Result<Self> {
-        use tokio::signal::unix::{SignalKind, signal};
+        use tokio::signal::unix::{
+            SignalKind,
+            signal,
+        };
         Ok(Self {
             interrupt: signal(SignalKind::interrupt())?,
             terminate: signal(SignalKind::terminate())?,
@@ -487,14 +511,29 @@ impl Stop {
 mod tests {
     use std::time::Duration;
 
-    use dsplr_model::{Layout, Mode, OutputEntry, OutputId, OutputState};
+    use dsplr_model::{
+        Layout,
+        Mode,
+        OutputEntry,
+        OutputId,
+        OutputState,
+    };
     use tokio::time::Instant;
 
     use dsplr_persist::revert::RevertPoint;
 
     use super::{
-        BACKOFF_FIRST, BACKOFF_MAX, Backoff, Connected, Debounce, QUIET, QUIET_MAX,
-        RECONNECT_TRIES, STAYED_UP, Tracker, busy,
+        BACKOFF_FIRST,
+        BACKOFF_MAX,
+        Backoff,
+        Connected,
+        Debounce,
+        QUIET,
+        QUIET_MAX,
+        RECONNECT_TRIES,
+        STAYED_UP,
+        Tracker,
+        busy,
     };
 
     fn entry(connector: &str, serial: &str) -> OutputEntry {

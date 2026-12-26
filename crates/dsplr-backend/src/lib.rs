@@ -17,8 +17,14 @@
 
 use std::time::Duration;
 
-use dsplr_model::{Capabilities, Layout};
-use dsplr_persist::managed::{Conflict, Saved};
+use dsplr_model::{
+    Capabilities,
+    Layout,
+};
+use dsplr_persist::managed::{
+    Conflict,
+    Saved,
+};
 
 #[cfg(test)]
 #[path = "../build/cdata.rs"]
@@ -36,7 +42,13 @@ pub mod wayland;
 #[cfg(target_os = "linux")]
 pub mod wlr;
 
-pub use detect::{Check, Detection, Named, detect, detect_named};
+pub use detect::{
+    Check,
+    Detection,
+    Named,
+    detect,
+    detect_named,
+};
 
 /// The backend for the running desktop, found by [`detect`].
 #[derive(Clone, Debug)]
@@ -623,7 +635,10 @@ impl Backend {
             }
             #[cfg(target_os = "linux")]
             Self::Hyprland(_) => {
-                use dsplr_persist::hyprland::{SaveError, save};
+                use dsplr_persist::hyprland::{
+                    SaveError,
+                    save,
+                };
                 use dsplr_persist::managed::FileError;
                 match save(|name| std::env::var_os(name), layout, approved) {
                     Ok(saved) => Ok(Persisted::File(saved)),
@@ -647,7 +662,10 @@ impl Backend {
             #[cfg(target_os = "linux")]
             Self::Wlr(ref wlr) => {
                 use dsplr_persist::managed::FileError;
-                use dsplr_persist::{niri, sway};
+                use dsplr_persist::{
+                    niri,
+                    sway,
+                };
                 let var = |name: &str| std::env::var_os(name);
                 match wlr.compositor().await {
                     wlr::Compositor::Sway => match sway::save(var, layout, approved) {
@@ -693,7 +711,10 @@ impl Backend {
             }),
             #[cfg(x11)]
             Self::Randr(_) => {
-                use dsplr_persist::login::{SaveError, save};
+                use dsplr_persist::login::{
+                    SaveError,
+                    save,
+                };
                 use dsplr_persist::managed::FileError;
                 let dir = dsplr_persist::profile::default_dir()
                     .map_err(|error| Error::Login(SaveError::Profile(error)))?;
@@ -736,7 +757,12 @@ mod tests {
     use dsplr_model::OutputId;
     use dsplr_persist::hyprland::WriteError;
 
-    use super::{Error, gnome, hyprland, wlr};
+    use super::{
+        Error,
+        gnome,
+        hyprland,
+        wlr,
+    };
 
     #[test]
     fn a_refusal_is_the_desktop_s_one_before_sending_dsplr_s_and_a_vanished_output_stale() {

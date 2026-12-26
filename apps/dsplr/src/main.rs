@@ -9,16 +9,36 @@
 //! `dsplr` alone opens the GUI.
 
 use std::fs;
-use std::io::{self, Write};
+use std::io::{
+    self,
+    Write,
+};
 use std::num::NonZeroU32;
-use std::path::{Path, PathBuf};
+use std::path::{
+    Path,
+    PathBuf,
+};
 use std::process::ExitCode;
 use std::sync::OnceLock;
 use std::time::Duration;
 
-use clap::builder::{PossibleValuesParser, TypedValueParser};
-use clap::{Args, CommandFactory, Parser, Subcommand};
-use dsplr_backend::{Backend, Detection, Named, detect, detect_named};
+use clap::builder::{
+    PossibleValuesParser,
+    TypedValueParser,
+};
+use clap::{
+    Args,
+    CommandFactory,
+    Parser,
+    Subcommand,
+};
+use dsplr_backend::{
+    Backend,
+    Detection,
+    Named,
+    detect,
+    detect_named,
+};
 use dsplr_config::Config;
 use dsplr_model::Layout;
 use dsplr_persist::profile::ProfileName;
@@ -649,18 +669,32 @@ fn write_to(writer: &mut impl Write, bytes: &[u8]) -> Option<Exit> {
 mod tests {
     use std::collections::BTreeSet;
     use std::fs;
-    use std::io::{self, Write};
+    use std::io::{
+        self,
+        Write,
+    };
     use std::path::Path;
     use std::process::ExitCode;
 
     use clap::error::ErrorKind;
-    use clap::{CommandFactory, Parser};
+    use clap::{
+        CommandFactory,
+        Parser,
+    };
 
     use dsplr_backend::Named;
 
     use super::{
-        ApplyArgs, Cli, Command, CompletionShell, Exit, ImportFrom, ProfileCommand, render_man,
-        write_man_dir, write_to,
+        ApplyArgs,
+        Cli,
+        Command,
+        CompletionShell,
+        Exit,
+        ImportFrom,
+        ProfileCommand,
+        render_man,
+        write_man_dir,
+        write_to,
     };
 
     #[test]

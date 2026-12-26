@@ -18,14 +18,31 @@ mod scfg;
 use std::str::FromStr;
 
 use dsplr_model::{
-    AdaptiveSync, Layout, Mode, OutputEntry, OutputId, OutputState, Transform, default_mode,
-    hz_to_mhz, is_valid_scale,
+    AdaptiveSync,
+    Layout,
+    Mode,
+    OutputEntry,
+    OutputId,
+    OutputState,
+    Transform,
+    default_mode,
+    hz_to_mhz,
+    is_valid_scale,
 };
 
-pub use config::{ConfigError, KanshiConfig, KanshiMode, KanshiOutput, KanshiProfile};
+pub use config::{
+    ConfigError,
+    KanshiConfig,
+    KanshiMode,
+    KanshiOutput,
+    KanshiProfile,
+};
 pub use scfg::ScfgError;
 
-pub use crate::import::{Imported, Skipped};
+pub use crate::import::{
+    Imported,
+    Skipped,
+};
 
 use crate::identity::identifier;
 use crate::import::name_from;
@@ -329,11 +346,26 @@ mod tests {
     use std::str::FromStr;
 
     use dsplr_model::{
-        AdaptiveSync, Layout, Mode, Output, OutputEntry, OutputId, OutputState, Transform,
+        AdaptiveSync,
+        Layout,
+        Mode,
+        Output,
+        OutputEntry,
+        OutputId,
+        OutputState,
+        Transform,
     };
 
-    use super::config::{KanshiConfig, KanshiMode, KanshiOutput, KanshiProfile};
-    use super::{Skipped, import};
+    use super::config::{
+        KanshiConfig,
+        KanshiMode,
+        KanshiOutput,
+        KanshiProfile,
+    };
+    use super::{
+        Skipped,
+        import,
+    };
     use crate::profile::ProfileName;
 
     fn profile(name: Option<&str>, outputs: Vec<KanshiOutput>) -> KanshiProfile {

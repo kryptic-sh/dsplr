@@ -1,9 +1,17 @@
 //! `dsplr identify`: the GUI's identify overlay, each monitor's output named
 //! on it, without the main window.
 
-use dsplr_gui::{GuiError, IDENTIFY_UNSUPPORTED, Identified};
+use dsplr_gui::{
+    GuiError,
+    IDENTIFY_UNSUPPORTED,
+    Identified,
+};
 
-use crate::{Exit, find_backend, snapshot};
+use crate::{
+    Exit,
+    find_backend,
+    snapshot,
+};
 
 pub async fn run() -> Exit {
     let backend = match find_backend().await {

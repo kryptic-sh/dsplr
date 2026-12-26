@@ -17,10 +17,20 @@
 #![cfg(target_os = "linux")]
 
 use std::path::PathBuf;
-use std::process::{Command, Output, Stdio};
-use std::time::{Duration, Instant};
+use std::process::{
+    Command,
+    Output,
+    Stdio,
+};
+use std::time::{
+    Duration,
+    Instant,
+};
 
-use dsplr_model::{Layout, OutputId};
+use dsplr_model::{
+    Layout,
+    OutputId,
+};
 
 #[path = "../../../tests/e2e/support.rs"]
 mod support;
@@ -28,7 +38,13 @@ mod support;
 mod x11_support;
 
 use support::{
-    Watcher, answered_on_a_terminal, entry, no_watchdogs, on_a_terminal, plain, watchdogs,
+    Watcher,
+    answered_on_a_terminal,
+    entry,
+    no_watchdogs,
+    on_a_terminal,
+    plain,
+    watchdogs,
 };
 use x11_support::harness_runtime;
 

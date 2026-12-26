@@ -223,7 +223,12 @@ impl Parser<'_> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Directive, MAX_NESTING, ScfgError, parse};
+    use super::{
+        Directive,
+        MAX_NESTING,
+        ScfgError,
+        parse,
+    };
 
     fn directive(name: &str, params: &[&str], line: usize) -> Directive {
         Directive {

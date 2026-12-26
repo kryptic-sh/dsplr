@@ -22,15 +22,31 @@
 
 #![cfg(target_os = "linux")]
 
-use std::io::{BufRead, BufReader};
+use std::io::{
+    BufRead,
+    BufReader,
+};
 use std::path::PathBuf;
-use std::process::{Child, Command, Stdio};
+use std::process::{
+    Child,
+    Command,
+    Stdio,
+};
 use std::sync::mpsc;
-use std::time::{Duration, Instant};
+use std::time::{
+    Duration,
+    Instant,
+};
 
 use dsplr_core::Theme;
-use dsplr_core::dialog::{IDENTIFY_SIZE, IDENTIFY_TIME};
-use dsplr_gui::{CONFIRM_TITLE, TITLE};
+use dsplr_core::dialog::{
+    IDENTIFY_SIZE,
+    IDENTIFY_TIME,
+};
+use dsplr_gui::{
+    CONFIRM_TITLE,
+    TITLE,
+};
 use dsplr_model::Layout;
 
 #[path = "../../../tests/e2e/support.rs"]
@@ -39,7 +55,10 @@ mod support;
 mod sway_support;
 
 use support::entry;
-use sway_support::{config_home, harness_runtime};
+use sway_support::{
+    config_home,
+    harness_runtime,
+};
 
 /// The confirm timeout the test configures: short, so the timed-out run and
 /// the watchdog's wait stay short.

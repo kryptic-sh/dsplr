@@ -4,7 +4,11 @@ use crcbl_ui::draw_list::DrawList;
 use crcbl_ui::font::Font;
 use crcbl_ui::font::layout::TextLayout;
 use crcbl_ui::style::from_srgb8;
-use dsplr_core::{Bounds, Color, Item};
+use dsplr_core::{
+    Bounds,
+    Color,
+    Item,
+};
 use glam::Vec2;
 
 /// A theme colour as the linear `[r, g, b, a]` crcbl draws with.
@@ -62,9 +66,17 @@ fn corners(bounds: Bounds) -> (Vec2, Vec2) {
 
 #[cfg(test)]
 mod tests {
-    use crcbl_ui::draw_list::{DrawCommand, DrawList};
+    use crcbl_ui::draw_list::{
+        DrawCommand,
+        DrawList,
+    };
     use crcbl_ui::font::Font;
-    use dsplr_core::{Bounds, Color, Item, Point};
+    use dsplr_core::{
+        Bounds,
+        Color,
+        Item,
+        Point,
+    };
 
     use super::paint;
 

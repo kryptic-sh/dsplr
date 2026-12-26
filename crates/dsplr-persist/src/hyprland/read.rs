@@ -10,11 +10,21 @@
 //! as its text and a key dsplr does not write as Lua.
 
 use dsplr_model::{
-    AdaptiveSync, Mode, ModeSpec, OutputEntry, OutputId, OutputState, Transform, is_valid_scale,
+    AdaptiveSync,
+    Mode,
+    ModeSpec,
+    OutputEntry,
+    OutputId,
+    OutputState,
+    Transform,
+    is_valid_scale,
 };
 
 use super::MonitorsLua;
-use super::lua::{self, Value};
+use super::lua::{
+    self,
+    Value,
+};
 use super::write::lua_string;
 
 /// Why a `monitors.lua` could not be read.
@@ -470,10 +480,27 @@ fn unsupported(field: &str, value: &str, line: usize) -> ReadError {
 
 #[cfg(test)]
 mod tests {
-    use dsplr_model::{AdaptiveSync, Layout, Mode, OutputEntry, OutputId, OutputState, Transform};
+    use dsplr_model::{
+        AdaptiveSync,
+        Layout,
+        Mode,
+        OutputEntry,
+        OutputId,
+        OutputState,
+        Transform,
+    };
 
-    use super::{ReadError, ReadErrorKind, read_monitors_lua, read_rules};
-    use crate::hyprland::{MonitorNaming, MonitorsLua, monitor_calls};
+    use super::{
+        ReadError,
+        ReadErrorKind,
+        read_monitors_lua,
+        read_rules,
+    };
+    use crate::hyprland::{
+        MonitorNaming,
+        MonitorsLua,
+        monitor_calls,
+    };
 
     /// The owner's `monitors.lua` as nwg-displays generated it, serial
     /// masked to the same length.

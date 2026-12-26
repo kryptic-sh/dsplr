@@ -3,9 +3,20 @@
 //! had and keeps a setting left out as it was at runtime (seen on headless
 //! sway 1.12: a mode set before a reload stays when the config names none).
 
-use dsplr_model::{AdaptiveSync, Layout, OutputEntry, OutputId, is_valid_scale, mhz_to_hz_text};
+use dsplr_model::{
+    AdaptiveSync,
+    Layout,
+    OutputEntry,
+    OutputId,
+    is_valid_scale,
+    mhz_to_hz_text,
+};
 
-use super::{output_name, quoted, transform_name};
+use super::{
+    output_name,
+    quoted,
+    transform_name,
+};
 
 /// Why a layout could not be written.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
@@ -132,10 +143,21 @@ fn block(name: &str, settings: &[String]) -> String {
 #[cfg(test)]
 mod tests {
     use dsplr_model::{
-        AdaptiveSync, Layout, Mode, Output, OutputEntry, OutputId, OutputState, Transform,
+        AdaptiveSync,
+        Layout,
+        Mode,
+        Output,
+        OutputEntry,
+        OutputId,
+        OutputState,
+        Transform,
     };
 
-    use super::{WriteError, output_block, output_blocks};
+    use super::{
+        WriteError,
+        output_block,
+        output_blocks,
+    };
     use crate::sway::quoted;
 
     /// The owner's machine: the panel off, the AOC at 2560x1440@120.

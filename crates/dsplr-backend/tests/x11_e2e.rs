@@ -14,15 +14,26 @@
 
 #![cfg(target_os = "linux")]
 
-use dsplr_backend::{Backend, Error, Named};
-use dsplr_model::{Mode, OutputId};
+use dsplr_backend::{
+    Backend,
+    Error,
+    Named,
+};
+use dsplr_model::{
+    Mode,
+    OutputId,
+};
 
 #[path = "../../../tests/e2e/support.rs"]
 mod support;
 #[path = "../../../tests/e2e/x11_support.rs"]
 mod x11_support;
 
-use support::{edited, entry, entry_mut};
+use support::{
+    edited,
+    entry,
+    entry_mut,
+};
 use x11_support::harness_runtime;
 
 #[tokio::test(flavor = "current_thread")]
@@ -126,8 +137,15 @@ async fn xvfb_is_found_and_read() {
 #[tokio::test(flavor = "current_thread")]
 #[ignore = "needs the Xvfb harness: tests/e2e/headless-x11.sh"]
 async fn a_request_failing_under_the_grab_leaves_the_server_ungrabbed() {
-    use dsplr_backend::randr::resources::{ModeXid, Rotation};
-    use dsplr_backend::randr::{ModeRef, Operation, Plan};
+    use dsplr_backend::randr::resources::{
+        ModeXid,
+        Rotation,
+    };
+    use dsplr_backend::randr::{
+        ModeRef,
+        Operation,
+        Plan,
+    };
 
     harness_runtime();
     let Some(Backend::Randr(randr)) = dsplr_backend::detect().await.backend else {
@@ -252,7 +270,10 @@ fn signal_server(signal: &str) {
 #[tokio::test(flavor = "current_thread")]
 #[ignore = "needs the Xvfb harness: tests/e2e/headless-x11.sh"]
 async fn a_server_that_stops_answering_ends_the_read_at_the_reply_limit() {
-    use std::time::{Duration, Instant};
+    use std::time::{
+        Duration,
+        Instant,
+    };
 
     harness_runtime();
     let backend = dsplr_backend::detect().await.backend.expect("found");

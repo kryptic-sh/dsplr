@@ -4,7 +4,10 @@
 //! Anything else is refused rather than read past, since saving over it
 //! would lose it.
 
-use super::{SETTINGS, words};
+use super::{
+    SETTINGS,
+    words,
+};
 
 /// One `output` command of an `outputs` file: the name it is for, and its
 /// text as it stands in the file, a block from its `{` line to its `}`.
@@ -124,8 +127,14 @@ fn settings(words: &[String]) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{OutputsBlock, read_outputs};
-    use crate::managed::{Comment, with_header};
+    use super::{
+        OutputsBlock,
+        read_outputs,
+    };
+    use crate::managed::{
+        Comment,
+        with_header,
+    };
     use crate::sway::output_blocks;
 
     #[test]

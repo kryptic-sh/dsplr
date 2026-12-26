@@ -2,15 +2,40 @@
 //! each output device is set to, and the output order, decided before
 //! anything is sent.
 
-use dsplr_model::{AdaptiveSync, Layout, OVERSCAN_MAX, OutputEntry, OutputId, RgbRange};
+use dsplr_model::{
+    AdaptiveSync,
+    Layout,
+    OVERSCAN_MAX,
+    OutputEntry,
+    OutputId,
+    RgbRange,
+};
 
 use super::devices::{
-    CAPABILITY_CUSTOM_MODES, CAPABILITY_DISABLE, CAPABILITY_OVERSCAN, CAPABILITY_RGB_RANGE,
-    CAPABILITY_VRR, Device, ListedMode, RGB_AUTOMATIC, RGB_FULL, RGB_LIMITED, VRR_ALWAYS,
-    VRR_AUTOMATIC, VRR_NEVER,
+    CAPABILITY_CUSTOM_MODES,
+    CAPABILITY_DISABLE,
+    CAPABILITY_OVERSCAN,
+    CAPABILITY_RGB_RANGE,
+    CAPABILITY_VRR,
+    Device,
+    ListedMode,
+    RGB_AUTOMATIC,
+    RGB_FULL,
+    RGB_LIMITED,
+    VRR_ALWAYS,
+    VRR_AUTOMATIC,
+    VRR_NEVER,
 };
-use crate::wayland::heads::{Head, scale_to_fixed};
-use crate::wayland::plan::{ModeChoice, PlanError, assign, choose_mode};
+use crate::wayland::heads::{
+    Head,
+    scale_to_fixed,
+};
+use crate::wayland::plan::{
+    ModeChoice,
+    PlanError,
+    assign,
+    choose_mode,
+};
 
 /// The protocol named in a [`PlanError::Unsupported`].
 const PROTOCOL: &str = "kde-output-management-v2";
@@ -351,14 +376,38 @@ fn priorities(
 
 #[cfg(test)]
 mod tests {
-    use dsplr_model::{AdaptiveSync, Layout, Mode, OutputId, OutputState, RgbRange, Transform};
-
-    use super::super::devices::tests::{devices, order};
-    use super::super::devices::{
-        CAPABILITY_CUSTOM_MODES, CAPABILITY_DISABLE, CAPABILITY_VRR, Device, ListedMode,
-        MODE_CUSTOM, ModeExtras, VRR_AUTOMATIC, layout,
+    use dsplr_model::{
+        AdaptiveSync,
+        Layout,
+        Mode,
+        OutputId,
+        OutputState,
+        RgbRange,
+        Transform,
     };
-    use super::{DeviceConfig, Plan, Settings, plan, without_new};
+
+    use super::super::devices::tests::{
+        devices,
+        order,
+    };
+    use super::super::devices::{
+        CAPABILITY_CUSTOM_MODES,
+        CAPABILITY_DISABLE,
+        CAPABILITY_VRR,
+        Device,
+        ListedMode,
+        MODE_CUSTOM,
+        ModeExtras,
+        VRR_AUTOMATIC,
+        layout,
+    };
+    use super::{
+        DeviceConfig,
+        Plan,
+        Settings,
+        plan,
+        without_new,
+    };
     use crate::wayland::heads::HeadMode;
     use crate::wayland::plan::PlanError;
 

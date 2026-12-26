@@ -22,9 +22,23 @@ use std::time::Duration;
 
 use dsplr_backend::hyprland::Hyprland;
 use dsplr_backend::wlr::Wlr;
-use dsplr_backend::{Backend, Persisted, Watch};
-use dsplr_model::{AdaptiveSync, Layout, Mode, OutputId, Transform};
-use dsplr_persist::managed::{Comment, Ownership, ownership};
+use dsplr_backend::{
+    Backend,
+    Persisted,
+    Watch,
+};
+use dsplr_model::{
+    AdaptiveSync,
+    Layout,
+    Mode,
+    OutputId,
+    Transform,
+};
+use dsplr_persist::managed::{
+    Comment,
+    Ownership,
+    ownership,
+};
 
 #[path = "../../../tests/e2e/hyprland_support.rs"]
 mod hyprland_support;
@@ -32,9 +46,18 @@ mod hyprland_support;
 mod support;
 
 use hyprland_support::{
-    SETTLE, config_home, harness_runtime, hyprctl, hyprland_wayland_display, snapshot_until,
+    SETTLE,
+    config_home,
+    harness_runtime,
+    hyprctl,
+    hyprland_wayland_display,
+    snapshot_until,
 };
-use support::{edited, entry, entry_mut};
+use support::{
+    edited,
+    entry,
+    entry_mut,
+};
 
 #[tokio::test(flavor = "current_thread")]
 #[ignore = "needs the headless Hyprland harness: tests/e2e/headless-hyprland.sh"]

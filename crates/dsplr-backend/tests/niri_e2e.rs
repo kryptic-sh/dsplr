@@ -18,10 +18,21 @@
 
 use std::ffi::OsString;
 
-use dsplr_backend::wlr::{Compositor, Wlr};
-use dsplr_backend::{Backend, Error, Persisted};
+use dsplr_backend::wlr::{
+    Compositor,
+    Wlr,
+};
+use dsplr_backend::{
+    Backend,
+    Error,
+    Persisted,
+};
 use dsplr_model::Layout;
-use dsplr_persist::managed::{Comment, Ownership, ownership};
+use dsplr_persist::managed::{
+    Comment,
+    Ownership,
+    ownership,
+};
 
 #[path = "../../../tests/e2e/niri_support.rs"]
 mod niri_support;
@@ -29,9 +40,19 @@ mod niri_support;
 mod support;
 
 use niri_support::{
-    FreshNiri, harness_runtime, niri_config, no_outputs_file, placed, until, validate,
+    FreshNiri,
+    harness_runtime,
+    niri_config,
+    no_outputs_file,
+    placed,
+    until,
+    validate,
 };
-use support::{edited, entry, entry_mut};
+use support::{
+    edited,
+    entry,
+    entry_mut,
+};
 
 /// The one output of a nested niri.
 const WINIT: &str = "winit";

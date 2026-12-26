@@ -3,13 +3,35 @@
 //! The property panel is the GUI's, built from
 //! [`crate::panel`] with crcbl-ui's widgets.
 
-use dsplr_model::{OutputId, OutputState, Problem, ProblemKind, Severity};
+use dsplr_model::{
+    OutputId,
+    OutputState,
+    Problem,
+    ProblemKind,
+    Severity,
+};
 
-use crate::draw::{Bounds, Color, DrawList, Hit, Point};
+use crate::draw::{
+    Bounds,
+    Color,
+    DrawList,
+    Hit,
+    Point,
+};
 use crate::editor::on_canvas;
-use crate::fit::{MARGIN, TILE_HEIGHT, fit, rects, regions};
+use crate::fit::{
+    MARGIN,
+    TILE_HEIGHT,
+    fit,
+    rects,
+    regions,
+};
 use crate::panel::name;
-use crate::{Editor, Messages, Theme};
+use crate::{
+    Editor,
+    Messages,
+    Theme,
+};
 
 /// A tray tile's width, and the space between two.
 const TILE_WIDTH: f32 = 168.0;
@@ -338,11 +360,28 @@ fn mode_line(state: &OutputState) -> String {
 
 #[cfg(test)]
 mod tests {
-    use dsplr_model::{Capabilities, Layout, OutputId};
+    use dsplr_model::{
+        Capabilities,
+        Layout,
+        OutputId,
+    };
 
-    use super::{Size, draw};
-    use crate::fixtures::{KEYS, assert_snapshot, owners_machine, three_monitors};
-    use crate::{Editor, Point, Snapshot, Theme};
+    use super::{
+        Size,
+        draw,
+    };
+    use crate::fixtures::{
+        KEYS,
+        assert_snapshot,
+        owners_machine,
+        three_monitors,
+    };
+    use crate::{
+        Editor,
+        Point,
+        Snapshot,
+        Theme,
+    };
 
     const WINDOW: Size = Size {
         width: 1280.0,

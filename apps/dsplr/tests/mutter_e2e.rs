@@ -18,10 +18,19 @@
 
 #![cfg(target_os = "linux")]
 
-use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::path::{
+    Path,
+    PathBuf,
+};
+use std::process::{
+    Command,
+    Stdio,
+};
 
-use dsplr_model::{Layout, LayoutMode};
+use dsplr_model::{
+    Layout,
+    LayoutMode,
+};
 use dsplr_persist::revert;
 
 #[path = "../../../tests/e2e/mutter_support.rs"]
@@ -29,8 +38,20 @@ mod mutter_support;
 #[path = "../../../tests/e2e/support.rs"]
 mod support;
 
-use mutter_support::{harness_outputs, harness_runtime, mutter_backend, saved, shows};
-use support::{connectors, edited, entry, entry_mut, row};
+use mutter_support::{
+    harness_outputs,
+    harness_runtime,
+    mutter_backend,
+    saved,
+    shows,
+};
+use support::{
+    connectors,
+    edited,
+    entry,
+    entry_mut,
+    row,
+};
 
 /// The exit code of a layout validation refused (`Exit::Refused`).
 const REFUSED: i32 = 3;

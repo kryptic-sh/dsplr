@@ -7,7 +7,14 @@
 use std::fmt;
 
 use crate::layout::SCALE_EPSILON;
-use crate::{Capabilities, Layout, LayoutMode, OutputEntry, OutputId, OutputState};
+use crate::{
+    Capabilities,
+    Layout,
+    LayoutMode,
+    OutputEntry,
+    OutputId,
+    OutputState,
+};
 
 /// One way the layout read back differs from the one asked for.
 #[derive(Debug, Clone, PartialEq, Eq)]
@@ -329,9 +336,19 @@ fn compare_known(
 
 #[cfg(test)]
 mod tests {
-    use super::{Difference, Setting};
+    use super::{
+        Difference,
+        Setting,
+    };
     use crate::{
-        AdaptiveSync, Capabilities, Layout, LayoutMode, Mode, OutputEntry, OutputId, OutputState,
+        AdaptiveSync,
+        Capabilities,
+        Layout,
+        LayoutMode,
+        Mode,
+        OutputEntry,
+        OutputId,
+        OutputState,
         Transform,
     };
 

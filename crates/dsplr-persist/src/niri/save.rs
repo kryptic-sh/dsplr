@@ -2,16 +2,38 @@
 
 use std::ffi::OsString;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::{
+    Path,
+    PathBuf,
+};
 
-use dsplr_model::{AdaptiveSync, Layout};
+use dsplr_model::{
+    AdaptiveSync,
+    Layout,
+};
 
 use super::{
-    OutputsNode, SETTINGS, Token, WriteError, names, on_demand, output_nodes, read_outputs, tokens,
+    OutputsNode,
+    SETTINGS,
+    Token,
+    WriteError,
+    names,
+    on_demand,
+    output_nodes,
+    read_outputs,
+    tokens,
 };
 use crate::identity::kept_ids;
 use crate::managed::{
-    Comment, FileError, NO_CONFIG_DIR, Saved, config_home, home, paths, read_existing, replace,
+    Comment,
+    FileError,
+    NO_CONFIG_DIR,
+    Saved,
+    config_home,
+    home,
+    paths,
+    read_existing,
+    replace,
     with_header,
 };
 
@@ -340,14 +362,39 @@ fn overridden_before(before: &[TopNode], layout: &Layout) -> bool {
 mod tests {
     use std::ffi::OsString;
     use std::fs;
-    use std::path::{Path, PathBuf};
+    use std::path::{
+        Path,
+        PathBuf,
+    };
 
-    use dsplr_model::{AdaptiveSync, Layout, OutputId, Transform};
+    use dsplr_model::{
+        AdaptiveSync,
+        Layout,
+        OutputId,
+        Transform,
+    };
 
-    use super::{SaveError, TopNode, find_config, save, top_level};
-    use crate::managed::{Comment, Conflict, FileError, Ownership, Saved, ownership, with_header};
+    use super::{
+        SaveError,
+        TopNode,
+        find_config,
+        save,
+        top_level,
+    };
+    use crate::managed::{
+        Comment,
+        Conflict,
+        FileError,
+        Ownership,
+        Saved,
+        ownership,
+        with_header,
+    };
     use crate::niri::read_outputs;
-    use crate::niri::write::tests::{OWNERS_NODES, owners_layout};
+    use crate::niri::write::tests::{
+        OWNERS_NODES,
+        owners_layout,
+    };
 
     /// [`owners_layout`] as a snapshot reads it: each output's make, model
     /// and serial reported.
@@ -643,7 +690,10 @@ mod tests {
     #[cfg(unix)]
     #[test]
     fn an_include_is_found_in_the_forms_niri_reads() {
-        use super::{INCLUDE_LINE, includes};
+        use super::{
+            INCLUDE_LINE,
+            includes,
+        };
 
         let main_config = Path::new("/h/.config/niri/config.kdl");
         let outputs = Path::new("/h/.config/niri/outputs.kdl");

@@ -25,13 +25,29 @@ mod read;
 mod save;
 mod write;
 
-use dsplr_model::{Layout, OutputEntry, OutputId};
+use dsplr_model::{
+    Layout,
+    OutputEntry,
+    OutputId,
+};
 
 use crate::identity;
 
-pub use read::{OutputsNode, ReadError, read_outputs};
-pub use save::{INCLUDE_LINE, SaveError, save};
-pub use write::{WriteError, output_node, output_nodes};
+pub use read::{
+    OutputsNode,
+    ReadError,
+    read_outputs,
+};
+pub use save::{
+    INCLUDE_LINE,
+    SaveError,
+    save,
+};
+pub use write::{
+    WriteError,
+    output_node,
+    output_nodes,
+};
 
 /// The nodes an `output` node holds that dsplr writes. A node with another
 /// one is not dsplr's to replace.
@@ -207,9 +223,22 @@ fn string(chars: &mut impl Iterator<Item = char>) -> Option<String> {
 
 #[cfg(test)]
 mod tests {
-    use dsplr_model::{Layout, Output, OutputEntry, OutputId, OutputState};
+    use dsplr_model::{
+        Layout,
+        Output,
+        OutputEntry,
+        OutputId,
+        OutputState,
+    };
 
-    use super::{Token, identifier, names, output_name, quoted, tokens};
+    use super::{
+        Token,
+        identifier,
+        names,
+        output_name,
+        quoted,
+        tokens,
+    };
 
     pub(super) fn entry(id: OutputId, connector: &str) -> OutputEntry {
         OutputEntry {

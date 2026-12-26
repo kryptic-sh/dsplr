@@ -2,7 +2,10 @@
 //! store: snake_case field names, refresh in millihertz, no backend mode
 //! handles, and a `version` that may change before 1.0.
 
-use serde::{Deserialize, Serialize};
+use serde::{
+    Deserialize,
+    Serialize,
+};
 
 use crate::Layout;
 
@@ -68,8 +71,17 @@ mod tests {
 
     use super::JsonError;
     use crate::{
-        AdaptiveSync, Layout, LayoutMode, Mode, ModeHandle, Output, OutputEntry, OutputId,
-        OutputState, RgbRange, Transform,
+        AdaptiveSync,
+        Layout,
+        LayoutMode,
+        Mode,
+        ModeHandle,
+        Output,
+        OutputEntry,
+        OutputId,
+        OutputState,
+        RgbRange,
+        Transform,
     };
 
     fn two_monitors() -> Layout {

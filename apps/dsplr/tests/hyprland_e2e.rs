@@ -19,15 +19,41 @@
 
 #![cfg(target_os = "linux")]
 
-use std::io::{Read, Write};
-use std::path::{Path, PathBuf};
-use std::process::{Child, Command, Output, Stdio};
-use std::time::{Duration, Instant, SystemTime};
+use std::io::{
+    Read,
+    Write,
+};
+use std::path::{
+    Path,
+    PathBuf,
+};
+use std::process::{
+    Child,
+    Command,
+    Output,
+    Stdio,
+};
+use std::time::{
+    Duration,
+    Instant,
+    SystemTime,
+};
 
 use dsplr_backend::Backend;
-use dsplr_model::{Layout, Transform};
-use dsplr_persist::managed::{Comment, Ownership, ownership};
-use dsplr_persist::profile::{self, Profile, unix_ms};
+use dsplr_model::{
+    Layout,
+    Transform,
+};
+use dsplr_persist::managed::{
+    Comment,
+    Ownership,
+    ownership,
+};
+use dsplr_persist::profile::{
+    self,
+    Profile,
+    unix_ms,
+};
 use dsplr_persist::revert;
 
 #[path = "../../../tests/e2e/hyprland_support.rs"]
@@ -35,8 +61,21 @@ mod hyprland_support;
 #[path = "../../../tests/e2e/support.rs"]
 mod support;
 
-use hyprland_support::{config_home, harness_runtime, hyprctl, snapshot_until};
-use support::{Watcher, answered_on_a_terminal, edited, entry, entry_mut, on_a_terminal, plain};
+use hyprland_support::{
+    config_home,
+    harness_runtime,
+    hyprctl,
+    snapshot_until,
+};
+use support::{
+    Watcher,
+    answered_on_a_terminal,
+    edited,
+    entry,
+    entry_mut,
+    on_a_terminal,
+    plain,
+};
 
 /// The confirm timeout the declined and timed-out runs use.
 const CONFIRM_SECS: u32 = 2;

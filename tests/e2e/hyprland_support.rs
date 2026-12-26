@@ -8,10 +8,16 @@
     reason = "included into each Hyprland e2e test binary, and each uses a subset"
 )]
 
-use std::io::{Read, Write};
+use std::io::{
+    Read,
+    Write,
+};
 use std::os::unix::net::UnixStream;
 use std::path::PathBuf;
-use std::time::{Duration, Instant};
+use std::time::{
+    Duration,
+    Instant,
+};
 
 use dsplr_backend::Backend;
 use dsplr_model::Layout;

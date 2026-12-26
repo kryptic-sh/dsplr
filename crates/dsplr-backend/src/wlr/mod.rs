@@ -17,15 +17,28 @@ mod plan;
 mod sway;
 
 use std::ffi::OsString;
-use std::path::{Path, PathBuf};
+use std::path::{
+    Path,
+    PathBuf,
+};
 use std::time::Duration;
 
 use dsplr_model::Layout;
 
-pub use crate::wayland::heads::{Head, HeadMode, SnapshotError};
+pub use crate::wayland::heads::{
+    Head,
+    HeadMode,
+    SnapshotError,
+};
 pub use crate::wayland::plan::PlanError;
-pub use crate::wayland::{OPERATION_TIMEOUT, REQUEST_TIMEOUT};
-use crate::wayland::{bounded, socket_path};
+pub use crate::wayland::{
+    OPERATION_TIMEOUT,
+    REQUEST_TIMEOUT,
+};
+use crate::wayland::{
+    bounded,
+    socket_path,
+};
 pub use connection::Connection;
 pub use plan::ADAPTIVE_SYNC_SINCE;
 
@@ -195,7 +208,11 @@ impl Wlr {
 mod tests {
     use std::path::PathBuf;
 
-    use super::{Compositor, Error, Wlr};
+    use super::{
+        Compositor,
+        Error,
+        Wlr,
+    };
     use crate::wayland::tests::vars;
 
     /// Detection does not ask sway's socket: one that never answers costs

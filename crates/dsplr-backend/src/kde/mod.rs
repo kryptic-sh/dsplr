@@ -18,7 +18,10 @@ mod devices;
 mod plan;
 
 use std::ffi::OsString;
-use std::path::{Path, PathBuf};
+use std::path::{
+    Path,
+    PathBuf,
+};
 use std::time::Duration;
 
 use dsplr_model::Layout;
@@ -26,10 +29,21 @@ use dsplr_model::Layout;
 pub use crate::wayland::REQUEST_TIMEOUT;
 pub use crate::wayland::heads::SnapshotError;
 pub use crate::wayland::plan::PlanError;
-use crate::wayland::{bounded, bounded_by, socket_path};
-pub use connection::{Connection, REGISTRY_SINCE};
+use crate::wayland::{
+    bounded,
+    bounded_by,
+    socket_path,
+};
+pub use connection::{
+    Connection,
+    REGISTRY_SINCE,
+};
 pub use devices::Device;
-pub use plan::{CUSTOM_MODES_SINCE, KWIN_SCALE_STEPS, REPLICATION_SINCE};
+pub use plan::{
+    CUSTOM_MODES_SINCE,
+    KWIN_SCALE_STEPS,
+    REPLICATION_SINCE,
+};
 
 /// The longest one read or apply takes, connecting included: an apply that
 /// adds a custom mode waits for the connection, KWin's answer to the mode
@@ -156,7 +170,10 @@ impl Kde {
 
 #[cfg(test)]
 mod tests {
-    use super::{Error, Kde};
+    use super::{
+        Error,
+        Kde,
+    };
     use crate::wayland::tests::vars;
 
     #[tokio::test]

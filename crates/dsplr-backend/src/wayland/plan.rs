@@ -3,9 +3,18 @@
 //! connector, picking the mode object a mode names, and why a layout cannot
 //! be sent. Each backend's own `plan` builds its requests on these.
 
-use dsplr_model::{Layout, Mode, ModeHandle, OutputEntry, OutputId};
+use dsplr_model::{
+    Layout,
+    Mode,
+    ModeHandle,
+    OutputEntry,
+    OutputId,
+};
 
-use super::heads::{Head, HeadMode};
+use super::heads::{
+    Head,
+    HeadMode,
+};
 
 /// How a head's mode is set.
 #[derive(Clone, Debug, PartialEq, Eq)]

@@ -4,18 +4,35 @@
 //! is `mutter_e2e`'s, under `tests/e2e/headless-mutter.sh`.
 
 use std::collections::HashMap;
-use std::io::{BufRead, BufReader};
-use std::process::{Child, Command, Stdio};
-use std::sync::{Arc, Mutex};
+use std::io::{
+    BufRead,
+    BufReader,
+};
+use std::process::{
+    Child,
+    Command,
+    Stdio,
+};
+use std::sync::{
+    Arc,
+    Mutex,
+};
 use std::time::Duration;
 
 use dsplr_model::Layout;
 use zbus::fdo;
 use zbus::object_server::SignalEmitter;
 
-use super::bus::{CurrentState, LogicalMonitorConfig, SERVICE};
+use super::bus::{
+    CurrentState,
+    LogicalMonitorConfig,
+    SERVICE,
+};
 use super::state::tests::two_monitors;
-use super::{Error, Gnome};
+use super::{
+    Error,
+    Gnome,
+};
 use crate::wayland::tests::vars;
 
 /// A `dbus-daemon` of the test's own, stopped when dropped.

@@ -1,10 +1,21 @@
 use std::fmt;
 use std::str::FromStr;
 
-use serde::{Deserialize, Serialize};
+use serde::{
+    Deserialize,
+    Serialize,
+};
 
-use crate::name::{ParseNameError, parse_name};
-use crate::{Capabilities, Mode, OutputId, Transform};
+use crate::name::{
+    ParseNameError,
+    parse_name,
+};
+use crate::{
+    Capabilities,
+    Mode,
+    OutputId,
+    Transform,
+};
 
 /// Two scales closer than this are the same scale. Backends report scales as
 /// doubles or `wl_fixed`, so an exact comparison would tell two scales apart
@@ -379,8 +390,16 @@ impl fmt::Display for RgbRange {
 
 #[cfg(test)]
 mod tests {
-    use super::{AdaptiveSync, LayoutMode, OutputState};
-    use crate::{Layout, Mode, Transform};
+    use super::{
+        AdaptiveSync,
+        LayoutMode,
+        OutputState,
+    };
+    use crate::{
+        Layout,
+        Mode,
+        Transform,
+    };
 
     fn state(transform: Transform, scale: f64) -> OutputState {
         OutputState {

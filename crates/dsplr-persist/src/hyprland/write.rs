@@ -3,9 +3,19 @@
 //! a setting left out keeps whatever it was (`disabled`, `mirror`), which
 //! matters for a live `eval` even more than for a file read fresh.
 
-use dsplr_model::{AdaptiveSync, Layout, OutputEntry, OutputId, is_valid_scale};
+use dsplr_model::{
+    AdaptiveSync,
+    Layout,
+    OutputEntry,
+    OutputId,
+    is_valid_scale,
+};
 
-use super::{MonitorNaming, MonitorsLua, output_name};
+use super::{
+    MonitorNaming,
+    MonitorsLua,
+    output_name,
+};
 
 /// Why a layout could not be written.
 #[derive(Debug, Clone, PartialEq, Eq, thiserror::Error)]
@@ -220,11 +230,26 @@ pub(super) fn lua_string(text: &str) -> String {
 #[cfg(test)]
 mod tests {
     use dsplr_model::{
-        AdaptiveSync, Layout, Mode, Output, OutputEntry, OutputId, OutputState, Transform,
+        AdaptiveSync,
+        Layout,
+        Mode,
+        Output,
+        OutputEntry,
+        OutputId,
+        OutputState,
+        Transform,
     };
 
-    use super::{WriteError, lua_string, monitor_call, monitor_calls};
-    use crate::hyprland::{MonitorNaming, MonitorsLua};
+    use super::{
+        WriteError,
+        lua_string,
+        monitor_call,
+        monitor_calls,
+    };
+    use crate::hyprland::{
+        MonitorNaming,
+        MonitorsLua,
+    };
 
     /// The owner's machine: the panel off, the AOC at 2560x1440@120.
     fn owners_layout() -> Layout {

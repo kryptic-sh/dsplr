@@ -5,12 +5,28 @@
 
 use std::collections::HashMap;
 
-use dsplr_model::{Layout, LayoutMode, Mode, ModeHandle, OutputEntry, OutputId, SCALE_EPSILON};
+use dsplr_model::{
+    Layout,
+    LayoutMode,
+    Mode,
+    ModeHandle,
+    OutputEntry,
+    OutputId,
+    SCALE_EPSILON,
+};
 use zbus::OwnedVariant;
 
-use super::bus::{LogicalMonitorConfig, MonitorConfig};
+use super::bus::{
+    LogicalMonitorConfig,
+    MonitorConfig,
+};
 use super::state::{
-    LAYOUT_MODE_LOGICAL, LAYOUT_MODE_PHYSICAL, Monitor, MonitorMode, State, rgb_range_value,
+    LAYOUT_MODE_LOGICAL,
+    LAYOUT_MODE_PHYSICAL,
+    Monitor,
+    MonitorMode,
+    State,
+    rgb_range_value,
 };
 
 /// `ApplyMonitorsConfig`'s method.
@@ -389,12 +405,26 @@ fn monitor_config(monitor: &Monitor, mode: &MonitorMode, entry: &OutputEntry) ->
 
 #[cfg(test)]
 mod tests {
-    use dsplr_model::{AdaptiveSync, Layout, LayoutMode, Mode, RgbRange, Transform};
+    use dsplr_model::{
+        AdaptiveSync,
+        Layout,
+        LayoutMode,
+        Mode,
+        RgbRange,
+        Transform,
+    };
     use zbus::OwnedVariant;
 
-    use super::{LAYOUT_MODE_LOGICAL, PlanError, plan};
+    use super::{
+        LAYOUT_MODE_LOGICAL,
+        PlanError,
+        plan,
+    };
     use crate::gnome::state::State;
-    use crate::gnome::state::tests::{properties, two_monitors};
+    use crate::gnome::state::tests::{
+        properties,
+        two_monitors,
+    };
 
     fn state() -> State {
         State::from_wire(two_monitors(), &dsplr_model::PnpNames::default()).expect("reads")

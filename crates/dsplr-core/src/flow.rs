@@ -6,7 +6,13 @@
 //! result back as an [`Answer`]. What it has to say to the user it keeps as
 //! [`Flow::messages`], the same lines for every front end.
 
-use dsplr_model::{Capabilities, Difference, Layout, Problem, Setting};
+use dsplr_model::{
+    Capabilities,
+    Difference,
+    Layout,
+    Problem,
+    Setting,
+};
 
 /// A change to make: from `current`, the snapshot just read, to `asked`, a
 /// whole layout naming the live outputs.
@@ -476,10 +482,24 @@ pub fn needs_confirm(asked: &Layout, current: &Layout, capabilities: &Capabiliti
 
 #[cfg(test)]
 mod tests {
-    use dsplr_model::{AdaptiveSync, Difference};
+    use dsplr_model::{
+        AdaptiveSync,
+        Difference,
+    };
 
-    use super::{Answer, Change, Failure, Flow, Options, Outcome, Step};
-    use crate::fixtures::{three_monitors, wlr};
+    use super::{
+        Answer,
+        Change,
+        Failure,
+        Flow,
+        Options,
+        Outcome,
+        Step,
+    };
+    use crate::fixtures::{
+        three_monitors,
+        wlr,
+    };
 
     /// What a fake backend and user answer each step with.
     struct Fake {
@@ -549,7 +569,18 @@ mod tests {
         }
     }
 
-    use Step::{Apply, Confirm, Discard, Done, Keep, Prepare, Revert, Settle, ShowNow, Test};
+    use Step::{
+        Apply,
+        Confirm,
+        Discard,
+        Done,
+        Keep,
+        Prepare,
+        Revert,
+        Settle,
+        ShowNow,
+        Test,
+    };
 
     #[test]
     fn a_kept_change_is_tested_guarded_applied_read_back_confirmed_and_kept() {
@@ -847,7 +878,10 @@ mod tests {
 
     #[test]
     fn only_a_change_that_can_hide_or_move_a_screen_needs_confirming() {
-        use dsplr_model::{Capabilities, Transform};
+        use dsplr_model::{
+            Capabilities,
+            Transform,
+        };
 
         use super::needs_confirm;
 

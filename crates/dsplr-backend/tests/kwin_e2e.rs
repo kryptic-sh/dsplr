@@ -18,16 +18,37 @@
 #![cfg(target_os = "linux")]
 
 use dsplr_backend::kde;
-use dsplr_backend::{Backend, Error, Persisted};
-use dsplr_model::{AdaptiveSync, Layout, Mode, Transform};
+use dsplr_backend::{
+    Backend,
+    Error,
+    Persisted,
+};
+use dsplr_model::{
+    AdaptiveSync,
+    Layout,
+    Mode,
+    Transform,
+};
 
 #[path = "../../../tests/e2e/kwin_support.rs"]
 mod kwin_support;
 #[path = "../../../tests/e2e/support.rs"]
 mod support;
 
-use kwin_support::{KWIN_WAIT, harness_outputs, kwin_backend, kwin_output_config, shows};
-use support::{connectors, edited, entry, entry_mut, row};
+use kwin_support::{
+    KWIN_WAIT,
+    harness_outputs,
+    kwin_backend,
+    kwin_output_config,
+    shows,
+};
+use support::{
+    connectors,
+    edited,
+    entry,
+    entry_mut,
+    row,
+};
 
 async fn snapshot(backend: &Backend) -> Layout {
     backend.snapshot().await.expect("snapshot")

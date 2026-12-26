@@ -6,12 +6,25 @@
 //! and [`replace`] are the steps every save shares around its own format.
 
 use std::ffi::OsString;
-use std::fs::{self, File, OpenOptions};
-use std::io::{self, Write};
-use std::path::{Path, PathBuf};
+use std::fs::{
+    self,
+    File,
+    OpenOptions,
+};
+use std::io::{
+    self,
+    Write,
+};
+use std::path::{
+    Path,
+    PathBuf,
+};
 
 use dsplr_model::OutputId;
-use sha2::{Digest, Sha256};
+use sha2::{
+    Digest,
+    Sha256,
+};
 
 /// What starts a comment line in the file's language.
 #[derive(Debug, Clone, Copy, PartialEq, Eq)]
@@ -442,7 +455,13 @@ mod tests {
     use std::fs;
 
     use super::{
-        Comment, FileError, Ownership, ownership, sha256_hex, with_header, write_atomic,
+        Comment,
+        FileError,
+        Ownership,
+        ownership,
+        sha256_hex,
+        with_header,
+        write_atomic,
         write_if_unchanged,
     };
 

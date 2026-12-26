@@ -3,10 +3,29 @@
 
 use std::path::Path;
 
-use dsplr_model::{Layout, Mode, Output, OutputEntry, OutputId, OutputState, PnpNames, Transform};
+use dsplr_model::{
+    Layout,
+    Mode,
+    Output,
+    OutputEntry,
+    OutputId,
+    OutputState,
+    PnpNames,
+    Transform,
+};
 
-use super::profiles::{AutorandrOutput, AutorandrProfile, Read};
-use super::{Imported, Skipped, import, read, transform};
+use super::profiles::{
+    AutorandrOutput,
+    AutorandrProfile,
+    Read,
+};
+use super::{
+    Imported,
+    Skipped,
+    import,
+    read,
+    transform,
+};
 
 /// An EDID 1.4 base block: vendor `DEL`, product 0x12AB, and `serial` in a
 /// serial number descriptor when given; its checksum set.

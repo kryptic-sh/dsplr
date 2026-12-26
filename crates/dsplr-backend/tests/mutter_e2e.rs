@@ -19,9 +19,22 @@
 
 use std::collections::HashMap;
 
-use dsplr_backend::gnome::{self, PlanError};
-use dsplr_backend::{Backend, Error, Persisted};
-use dsplr_model::{Layout, LayoutMode, Mode, OutputId, Transform};
+use dsplr_backend::gnome::{
+    self,
+    PlanError,
+};
+use dsplr_backend::{
+    Backend,
+    Error,
+    Persisted,
+};
+use dsplr_model::{
+    Layout,
+    LayoutMode,
+    Mode,
+    OutputId,
+    Transform,
+};
 
 #[path = "../../../tests/e2e/mutter_support.rs"]
 mod mutter_support;
@@ -29,10 +42,22 @@ mod mutter_support;
 mod support;
 
 use mutter_support::{
-    MUTTER_WAIT, harness_outputs, harness_runtime, has_logical_monitor, monitors_xml,
-    mutter_backend, saved, shows,
+    MUTTER_WAIT,
+    harness_outputs,
+    harness_runtime,
+    has_logical_monitor,
+    monitors_xml,
+    mutter_backend,
+    saved,
+    shows,
 };
-use support::{connectors, edited, entry, entry_mut, row};
+use support::{
+    connectors,
+    edited,
+    entry,
+    entry_mut,
+    row,
+};
 
 async fn snapshot(backend: &Backend) -> Layout {
     backend.snapshot().await.expect("snapshot")

@@ -38,10 +38,16 @@
 //! rest: deliberately, since the others are as autorandr wrote them.
 
 use std::ffi::OsString;
-use std::path::{Path, PathBuf};
+use std::path::{
+    Path,
+    PathBuf,
+};
 
 use crate::import::Skipped;
-use crate::managed::{config_home, home};
+use crate::managed::{
+    config_home,
+    home,
+};
 
 /// The hook scripts autorandr runs (`exec_scripts`), from a profile's
 /// directory and from its own directories, each also as a `NAME.d`
@@ -499,7 +505,14 @@ fn option(line: &str) -> Option<(String, Option<String>)> {
 mod tests {
     use std::path::Path;
 
-    use super::{Block, legacy_name, parse_config, parse_setup, read, read_profile};
+    use super::{
+        Block,
+        legacy_name,
+        parse_config,
+        parse_setup,
+        read,
+        read_profile,
+    };
 
     fn write(dir: &Path, file: &str, text: &str) {
         std::fs::create_dir_all(dir).unwrap();

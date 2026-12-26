@@ -7,9 +7,16 @@
 //! change made that way by another program is not followed; dsplr's own
 //! applies are read back by the requests that make them.
 
-use std::path::{Path, PathBuf};
+use std::path::{
+    Path,
+    PathBuf,
+};
 
-use tokio::io::{AsyncBufReadExt, BufReader, Lines};
+use tokio::io::{
+    AsyncBufReadExt,
+    BufReader,
+    Lines,
+};
 use tokio::net::UnixStream;
 
 use super::Error;
@@ -84,7 +91,10 @@ mod tests {
     use tokio::io::AsyncWriteExt;
     use tokio::net::UnixListener;
 
-    use super::{Events, is_output_event};
+    use super::{
+        Events,
+        is_output_event,
+    };
 
     #[test]
     fn only_monitor_and_reload_events_are_changes() {

@@ -12,23 +12,64 @@
 //! backoff ([`watch::Backoff`]), each step said in the bar, until its tries
 //! are spent; meanwhile Refresh and every request still read the displays.
 
-use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
+use std::sync::mpsc::{
+    self,
+    Receiver,
+    RecvTimeoutError,
+    Sender,
+};
 use std::thread;
-use std::time::{Duration, Instant};
+use std::time::{
+    Duration,
+    Instant,
+};
 
-use dsplr_backend::{Backend, Error, Watch};
-use dsplr_core::flow::{self, Change, Outcome};
-use dsplr_core::link::{Answer, Question, Reply, Request};
-use dsplr_core::{Editor, Snapshot};
+use dsplr_backend::{
+    Backend,
+    Error,
+    Watch,
+};
+use dsplr_core::flow::{
+    self,
+    Change,
+    Outcome,
+};
+use dsplr_core::link::{
+    Answer,
+    Question,
+    Reply,
+    Request,
+};
+use dsplr_core::{
+    Editor,
+    Snapshot,
+};
 use dsplr_model::Layout;
 use dsplr_persist::diff::line_diff;
-use dsplr_persist::profile::{self as store, ProfileName};
+use dsplr_persist::profile::{
+    self as store,
+    ProfileName,
+};
 use tokio::sync::mpsc::UnboundedReceiver;
 
-use crate::apply::{self, Confirm};
-use crate::profile::{self, Blocked, Replace};
+use crate::apply::{
+    self,
+    Confirm,
+};
+use crate::profile::{
+    self,
+    Blocked,
+    Replace,
+};
 use crate::watch::Backoff;
-use crate::{Exit, config, find_backend, restore, runtime, save};
+use crate::{
+    Exit,
+    config,
+    find_backend,
+    restore,
+    runtime,
+    save,
+};
 
 /// How long past the dialog's own timeout the backend thread waits for its
 /// answer before taking no answer as a revert: the window counts down and
@@ -607,14 +648,26 @@ impl Confirm for Window<'_> {
 mod tests {
     use std::sync::mpsc;
     use std::thread;
-    use std::time::{Duration, Instant};
+    use std::time::{
+        Duration,
+        Instant,
+    };
 
-    use dsplr_core::link::{Answer, Reply};
+    use dsplr_core::link::{
+        Answer,
+        Reply,
+    };
     use dsplr_model::Layout;
 
-    use super::{Window, next_try};
+    use super::{
+        Window,
+        next_try,
+    };
     use crate::apply::Confirm;
-    use crate::watch::{BACKOFF_FIRST, Backoff};
+    use crate::watch::{
+        BACKOFF_FIRST,
+        Backoff,
+    };
 
     #[test]
     fn an_ended_watch_is_tried_again_with_the_backoff_until_it_gives_up() {

@@ -2,17 +2,38 @@
 
 use std::ffi::OsString;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::{
+    Path,
+    PathBuf,
+};
 
-use dsplr_model::{Layout, OutputId};
+use dsplr_model::{
+    Layout,
+    OutputId,
+};
 
 use super::{
-    OutputsBlock, SETTINGS, WriteError, identifier, names, output_blocks, output_name,
-    read_outputs, words,
+    OutputsBlock,
+    SETTINGS,
+    WriteError,
+    identifier,
+    names,
+    output_blocks,
+    output_name,
+    read_outputs,
+    words,
 };
 use crate::identity;
 use crate::managed::{
-    Comment, FileError, NO_CONFIG_DIR, Saved, config_home, home, paths, read_existing, replace,
+    Comment,
+    FileError,
+    NO_CONFIG_DIR,
+    Saved,
+    config_home,
+    home,
+    paths,
+    read_existing,
+    replace,
     with_header,
 };
 
@@ -348,13 +369,43 @@ fn sets_outputs(command: &[String]) -> Option<&str> {
 mod tests {
     use std::ffi::OsString;
     use std::fs;
-    use std::path::{Path, PathBuf};
+    use std::path::{
+        Path,
+        PathBuf,
+    };
 
-    use dsplr_model::{Layout, Mode, Output, OutputEntry, OutputId, OutputState, Transform};
+    use dsplr_model::{
+        Layout,
+        Mode,
+        Output,
+        OutputEntry,
+        OutputId,
+        OutputState,
+        Transform,
+    };
 
-    use super::{INCLUDE_LINE, SaveError, commands, expanded, find_config, includes, save};
-    use crate::managed::{Comment, Conflict, FileError, Ownership, Saved, ownership, with_header};
-    use crate::sway::{output_blocks, read_outputs};
+    use super::{
+        INCLUDE_LINE,
+        SaveError,
+        commands,
+        expanded,
+        find_config,
+        includes,
+        save,
+    };
+    use crate::managed::{
+        Comment,
+        Conflict,
+        FileError,
+        Ownership,
+        Saved,
+        ownership,
+        with_header,
+    };
+    use crate::sway::{
+        output_blocks,
+        read_outputs,
+    };
 
     /// The owner's machine as a snapshot reads it: the panel off, the AOC
     /// at 2560x1440@120.

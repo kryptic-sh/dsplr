@@ -18,12 +18,29 @@ pub mod profiles;
 
 use dsplr_model::edid::Edid;
 use dsplr_model::{
-    Layout, Mode, OutputEntry, OutputId, OutputState, PnpNames, Transform, hz_text_to_mhz,
+    Layout,
+    Mode,
+    OutputEntry,
+    OutputId,
+    OutputState,
+    PnpNames,
+    Transform,
+    hz_text_to_mhz,
 };
 
-pub use crate::import::{Imported, Skipped};
+pub use crate::import::{
+    Imported,
+    Skipped,
+};
 pub use profiles::{
-    AutorandrOutput, AutorandrProfile, Read, ReadError, default_dirs, is_profile, read, read_one,
+    AutorandrOutput,
+    AutorandrProfile,
+    Read,
+    ReadError,
+    default_dirs,
+    is_profile,
+    read,
+    read_one,
 };
 
 use crate::import::name_from;

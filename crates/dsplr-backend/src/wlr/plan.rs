@@ -1,10 +1,24 @@
 //! A [`Layout`] as the requests of one `zwlr_output_configuration_v1`: what
 //! each head is set to, decided before anything is sent.
 
-use dsplr_model::{AdaptiveSync, Layout, OutputEntry};
+use dsplr_model::{
+    AdaptiveSync,
+    Layout,
+    OutputEntry,
+};
 
-use crate::wayland::heads::{ADAPTIVE_SYNC_DISABLED, ADAPTIVE_SYNC_ENABLED, Head, scale_to_fixed};
-use crate::wayland::plan::{ModeChoice, PlanError, assign, choose_mode};
+use crate::wayland::heads::{
+    ADAPTIVE_SYNC_DISABLED,
+    ADAPTIVE_SYNC_ENABLED,
+    Head,
+    scale_to_fixed,
+};
+use crate::wayland::plan::{
+    ModeChoice,
+    PlanError,
+    assign,
+    choose_mode,
+};
 
 /// The protocol named in a [`PlanError::Unsupported`].
 const PROTOCOL: &str = "wlr-output-management";
@@ -110,12 +124,28 @@ fn config(entry: &OutputEntry, head: &Head, version: u32) -> Result<HeadConfig, 
 #[cfg(test)]
 mod tests {
     use dsplr_model::{
-        AdaptiveSync, Layout, Mode, ModeHandle, OutputEntry, OutputId, OutputState, RgbRange,
+        AdaptiveSync,
+        Layout,
+        Mode,
+        ModeHandle,
+        OutputEntry,
+        OutputId,
+        OutputState,
+        RgbRange,
         Transform,
     };
 
-    use super::{HeadConfig, ModeChoice, PlanError, Settings, plan};
-    use crate::wayland::heads::{layout, tests::owner};
+    use super::{
+        HeadConfig,
+        ModeChoice,
+        PlanError,
+        Settings,
+        plan,
+    };
+    use crate::wayland::heads::{
+        layout,
+        tests::owner,
+    };
 
     const V4: u32 = 4;
 

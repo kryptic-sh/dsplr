@@ -18,11 +18,27 @@
 //! does not list is created; and the primary output is set only when the
 //! layout makes one primary and it is not already.
 
-use dsplr_model::{Layout, Mode, ModeHandle, OutputEntry, OutputId, SCALE_EPSILON, Transform};
+use dsplr_model::{
+    Layout,
+    Mode,
+    ModeHandle,
+    OutputEntry,
+    OutputId,
+    SCALE_EPSILON,
+    Transform,
+};
 
 use super::cvt;
 use super::resources::{
-    CrtcInfo, CrtcXid, ModeInfo, ModeXid, OutputInfo, OutputXid, Panning, Rotation, Snapshot,
+    CrtcInfo,
+    CrtcXid,
+    ModeInfo,
+    ModeXid,
+    OutputInfo,
+    OutputXid,
+    Panning,
+    Rotation,
+    Snapshot,
     mode_flags,
 };
 
@@ -1139,7 +1155,13 @@ mod tests {
     use dsplr_model::Transform;
 
     use super::{
-        ModeInfo, Panning, Rotation, equivalent_rotation, geometry, panning_fits, rotation,
+        ModeInfo,
+        Panning,
+        Rotation,
+        equivalent_rotation,
+        geometry,
+        panning_fits,
+        rotation,
         transform,
     };
 

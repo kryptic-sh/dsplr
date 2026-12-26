@@ -1,7 +1,10 @@
 //! `dsplr backend`: what detection checked, which backend it found, and what
 //! that backend can do.
 
-use dsplr_backend::{Check, Detection};
+use dsplr_backend::{
+    Check,
+    Detection,
+};
 use dsplr_model::Capabilities;
 
 /// The text `dsplr backend` prints.
@@ -87,10 +90,19 @@ fn capability_names(capabilities: &Capabilities) -> Vec<String> {
 
 #[cfg(test)]
 mod tests {
-    use dsplr_backend::{Check, Detection};
-    use dsplr_model::{AdaptiveSync, Capabilities};
+    use dsplr_backend::{
+        Check,
+        Detection,
+    };
+    use dsplr_model::{
+        AdaptiveSync,
+        Capabilities,
+    };
 
-    use super::{capability_names, describe};
+    use super::{
+        capability_names,
+        describe,
+    };
 
     #[tokio::test]
     async fn no_backend_lists_the_checks_and_says_so() {

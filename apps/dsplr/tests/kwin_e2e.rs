@@ -17,8 +17,14 @@
 
 #![cfg(target_os = "linux")]
 
-use std::path::{Path, PathBuf};
-use std::process::{Command, Stdio};
+use std::path::{
+    Path,
+    PathBuf,
+};
+use std::process::{
+    Command,
+    Stdio,
+};
 
 use dsplr_model::Layout;
 use dsplr_persist::revert;
@@ -28,8 +34,19 @@ mod kwin_support;
 #[path = "../../../tests/e2e/support.rs"]
 mod support;
 
-use kwin_support::{harness_outputs, harness_runtime, kwin_backend, shows};
-use support::{connectors, edited, entry, entry_mut, row};
+use kwin_support::{
+    harness_outputs,
+    harness_runtime,
+    kwin_backend,
+    shows,
+};
+use support::{
+    connectors,
+    edited,
+    entry,
+    entry_mut,
+    row,
+};
 
 /// The exit code of a layout validation refused (`Exit::Refused`).
 const REFUSED: i32 = 3;

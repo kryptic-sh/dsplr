@@ -1,8 +1,19 @@
 //! Hyprland's monitors as dsplr's [`Layout`].
 
-use dsplr_model::{Layout, Output, OutputEntry, OutputId, OutputState, Transform, hz_to_mhz};
+use dsplr_model::{
+    Layout,
+    Output,
+    OutputEntry,
+    OutputId,
+    OutputState,
+    Transform,
+    hz_to_mhz,
+};
 
-use super::{ModeError, Monitor};
+use super::{
+    ModeError,
+    Monitor,
+};
 
 /// A monitor Hyprland reported that dsplr cannot represent.
 #[derive(Clone, Debug, PartialEq, thiserror::Error)]
@@ -137,9 +148,16 @@ fn entry(monitor: &Monitor, all: &[Monitor]) -> Result<OutputEntry, SnapshotErro
 
 #[cfg(test)]
 mod tests {
-    use dsplr_model::{Mode, OutputId, Transform};
+    use dsplr_model::{
+        Mode,
+        OutputId,
+        Transform,
+    };
 
-    use super::{SnapshotError, layout};
+    use super::{
+        SnapshotError,
+        layout,
+    };
     use crate::hyprland::Monitor;
 
     fn owner() -> Vec<Monitor> {

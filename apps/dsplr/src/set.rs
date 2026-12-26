@@ -5,12 +5,22 @@
 
 use dsplr_backend::Backend;
 use dsplr_model::{
-    AdaptiveSync, Capabilities, Layout, Mode, ModeSpec, OutputEntry, OutputId, Transform,
+    AdaptiveSync,
+    Capabilities,
+    Layout,
+    Mode,
+    ModeSpec,
+    OutputEntry,
+    OutputId,
+    Transform,
     is_valid_scale,
 };
 
 use crate::list::heading;
-use crate::{Exit, apply};
+use crate::{
+    Exit,
+    apply,
+};
 
 /// How many of an output's modes a refused `--mode` lists, nearest first.
 const NEAREST_MODES: usize = 5;
@@ -345,13 +355,28 @@ fn nearest(asked: ModeSpec, listed: &[Mode]) -> Vec<String> {
 #[cfg(test)]
 mod tests {
     use dsplr_model::{
-        AdaptiveSync, Capabilities, Layout, Mode, Output, OutputEntry, OutputId, OutputState,
+        AdaptiveSync,
+        Capabilities,
+        Layout,
+        Mode,
+        Output,
+        OutputEntry,
+        OutputId,
+        OutputState,
         Transform,
     };
 
     use super::{
-        Changes, ModeSpec, NotFound, edit, find, off_refusal, parse_position, parse_scale,
-        pick_mode, placed,
+        Changes,
+        ModeSpec,
+        NotFound,
+        edit,
+        find,
+        off_refusal,
+        parse_position,
+        parse_scale,
+        pick_mode,
+        placed,
     };
 
     fn mode_arg(width: u32, height: u32, refresh_mhz: Option<u32>) -> ModeSpec {

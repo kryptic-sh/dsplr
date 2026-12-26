@@ -3,14 +3,41 @@
 
 use std::ffi::OsString;
 use std::fs;
-use std::path::{Path, PathBuf};
+use std::path::{
+    Path,
+    PathBuf,
+};
 
-use dsplr_model::{Layout, NEUTRAL_BIT_DEPTH, NEUTRAL_COLOUR_PRESET, OutputEntry, OutputId};
+use dsplr_model::{
+    Layout,
+    NEUTRAL_BIT_DEPTH,
+    NEUTRAL_COLOUR_PRESET,
+    OutputEntry,
+    OutputId,
+};
 
-use super::read::{ReadFile, ReadRule, output_id, read_rules};
-use super::{MonitorNaming, MonitorsLua, WriteError, monitor_calls, output_name};
+use super::read::{
+    ReadFile,
+    ReadRule,
+    output_id,
+    read_rules,
+};
+use super::{
+    MonitorNaming,
+    MonitorsLua,
+    WriteError,
+    monitor_calls,
+    output_name,
+};
 use crate::managed::{
-    Comment, FileError, NO_CONFIG_DIR, Saved, paths, read_existing, replace, with_header,
+    Comment,
+    FileError,
+    NO_CONFIG_DIR,
+    Saved,
+    paths,
+    read_existing,
+    replace,
+    with_header,
 };
 
 /// The file dsplr writes, beside the main config.
@@ -534,15 +561,43 @@ fn monitor_calls_after(main: &str, require: usize) -> bool {
 mod tests {
     use std::ffi::OsString;
     use std::fs;
-    use std::path::{Path, PathBuf};
+    use std::path::{
+        Path,
+        PathBuf,
+    };
 
-    use dsplr_model::{AdaptiveSync, Layout, Mode, Output, OutputEntry, OutputId, OutputState};
+    use dsplr_model::{
+        AdaptiveSync,
+        Layout,
+        Mode,
+        Output,
+        OutputEntry,
+        OutputId,
+        OutputState,
+    };
 
     use super::{
-        MainConfig, REQUIRE_LINE, SaveError, find_config, monitor_calls_after, require_line, save,
+        MainConfig,
+        REQUIRE_LINE,
+        SaveError,
+        find_config,
+        monitor_calls_after,
+        require_line,
+        save,
     };
-    use crate::hyprland::{MonitorNaming, MonitorsLua, monitor_calls, read_monitors_lua};
-    use crate::managed::{Comment, FileError, Ownership, ownership, with_header};
+    use crate::hyprland::{
+        MonitorNaming,
+        MonitorsLua,
+        monitor_calls,
+        read_monitors_lua,
+    };
+    use crate::managed::{
+        Comment,
+        FileError,
+        Ownership,
+        ownership,
+        with_header,
+    };
 
     /// The owner's machine as a snapshot reads it: the panel off, the AOC
     /// at 2560x1440@120, adaptive sync not known.

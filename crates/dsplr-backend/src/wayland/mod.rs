@@ -26,10 +26,16 @@ pub(crate) mod protocol {
 use std::ffi::OsString;
 use std::future::Future;
 use std::io;
-use std::path::{Path, PathBuf};
+use std::path::{
+    Path,
+    PathBuf,
+};
 use std::time::Duration;
 
-use crcbl_wayland::{ConnectError, Disconnected};
+use crcbl_wayland::{
+    ConnectError,
+    Disconnected,
+};
 
 /// How long the compositor gets to answer anything dsplr waits for. The
 /// same as Hyprland's request timeout.
@@ -119,9 +125,16 @@ pub(crate) mod tests {
     use std::ffi::OsString;
     use std::path::Path;
 
-    use crcbl_wayland::ffi::{self, WlArgument, WlMessage};
+    use crcbl_wayland::ffi::{
+        self,
+        WlArgument,
+        WlMessage,
+    };
 
-    use super::{Error, socket_path};
+    use super::{
+        Error,
+        socket_path,
+    };
 
     /// Runs `f` on `slots` as libwayland hands a dispatcher an event whose
     /// signature is `signature`.

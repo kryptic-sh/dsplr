@@ -3,13 +3,28 @@
 //! monitor placed and the others mirroring it.
 
 use dsplr_model::{
-    Layout, LayoutMode, Mode, ModeHandle, Output, OutputEntry, OutputId, OutputState, PnpNames,
-    RgbRange, Transform, hz_to_mhz,
+    Layout,
+    LayoutMode,
+    Mode,
+    ModeHandle,
+    Output,
+    OutputEntry,
+    OutputId,
+    OutputState,
+    PnpNames,
+    RgbRange,
+    Transform,
+    hz_to_mhz,
 };
 use zbus::OwnedVariant;
 
 use super::bus::{
-    CurrentState, MonitorSpec, Properties, WireLogicalMonitor, WireMode, WireMonitor,
+    CurrentState,
+    MonitorSpec,
+    Properties,
+    WireLogicalMonitor,
+    WireMode,
+    WireMonitor,
 };
 
 /// What Mutter sends for a vendor, product or serial it does not know
@@ -400,11 +415,27 @@ where
 pub mod tests {
     use std::collections::HashMap;
 
-    use dsplr_model::{LayoutMode, Mode, OutputId, PnpNames, RgbRange, Transform};
+    use dsplr_model::{
+        LayoutMode,
+        Mode,
+        OutputId,
+        PnpNames,
+        RgbRange,
+        Transform,
+    };
     use zbus::OwnedVariant;
 
-    use super::{SnapshotError, State};
-    use crate::gnome::bus::{CurrentState, Properties, WireLogicalMonitor, WireMode, WireMonitor};
+    use super::{
+        SnapshotError,
+        State,
+    };
+    use crate::gnome::bus::{
+        CurrentState,
+        Properties,
+        WireLogicalMonitor,
+        WireMode,
+        WireMonitor,
+    };
 
     pub fn properties(pairs: &[(&str, OwnedVariant)]) -> Properties {
         pairs

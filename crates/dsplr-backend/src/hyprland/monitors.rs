@@ -1,6 +1,9 @@
 //! Hyprland's `j/monitors all` reply, as Hyprland writes it.
 
-use dsplr_model::{Mode, ModeSpec};
+use dsplr_model::{
+    Mode,
+    ModeSpec,
+};
 use serde::Deserialize;
 
 /// One monitor from `j/monitors all`: every output Hyprland knows, disabled
@@ -145,7 +148,11 @@ pub fn parse_mode(text: &str) -> Result<Mode, ModeError> {
 mod tests {
     use dsplr_model::Mode;
 
-    use super::{ModeError, Monitor, parse_mode};
+    use super::{
+        ModeError,
+        Monitor,
+        parse_mode,
+    };
 
     /// `hyprctl -j monitors all` on the owner's machine (Hyprland 0.56.2,
     /// 2026-11-04): the laptop panel disabled, one external monitor. The

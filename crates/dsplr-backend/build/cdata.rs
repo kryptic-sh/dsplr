@@ -94,7 +94,10 @@ fn tag_end(tag: &str) -> Option<usize> {
 
 #[cfg(test)]
 mod tests {
-    use super::{Unclosed, without_cdata};
+    use super::{
+        Unclosed,
+        without_cdata,
+    };
 
     #[test]
     fn a_cdata_section_becomes_its_escaped_text() {

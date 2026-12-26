@@ -37,7 +37,10 @@ impl Messages {
 
 #[cfg(test)]
 mod tests {
-    use super::{MESSAGE_HISTORY, Messages};
+    use super::{
+        MESSAGE_HISTORY,
+        Messages,
+    };
 
     #[test]
     fn each_line_is_kept_and_only_the_last_few() {

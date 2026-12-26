@@ -11,35 +11,96 @@
 //! Apply, Save, Revert and the profiles go to the backend thread as
 //! [`Request`]s, one at a time; its [`Reply`]s come back between events.
 
-use std::sync::mpsc::{Receiver, Sender, TryRecvError};
-use std::time::{Duration, Instant};
+use std::sync::mpsc::{
+    Receiver,
+    Sender,
+    TryRecvError,
+};
+use std::time::{
+    Duration,
+    Instant,
+};
 
 use crcbl_app::text_input::TextPump;
 use crcbl_shell::{
-    ButtonState, CloseReply, CursorIcon, Keysym, Modifiers, PointerButton, Shell, ShellCaps,
-    ShellEvent, WindowId,
+    ButtonState,
+    CloseReply,
+    CursorIcon,
+    Keysym,
+    Modifiers,
+    PointerButton,
+    Shell,
+    ShellCaps,
+    ShellEvent,
+    WindowId,
 };
 use crcbl_ui::draw_list::DrawList;
 use crcbl_ui::font::Font;
 use crcbl_ui::text::FontAtlas;
-use crcbl_ui::tree::{AvailableSpace, NavInput, Ui};
+use crcbl_ui::tree::{
+    AvailableSpace,
+    NavInput,
+    Ui,
+};
 use crcbl_ui::widget::PointerInput;
-use dsplr_core::dialog::{Choice, confirm_prompt};
+use dsplr_core::dialog::{
+    Choice,
+    confirm_prompt,
+};
 use dsplr_core::flow::Outcome;
-use dsplr_core::link::{Answer, Question, Reply, Request};
+use dsplr_core::link::{
+    Answer,
+    Question,
+    Reply,
+    Request,
+};
 use dsplr_core::panel::panel;
 use dsplr_core::{
-    Editor, Messages, Point, Size, Theme, draw, draw_messages, messages_bounds, regions,
+    Editor,
+    Messages,
+    Point,
+    Size,
+    Theme,
+    draw,
+    draw_messages,
+    messages_bounds,
+    regions,
 };
-use dsplr_model::{Layout, ModeSpec};
+use dsplr_model::{
+    Layout,
+    ModeSpec,
+};
 use glam::Vec2;
 
-use crate::confirm::{CONFIRM_TITLE, Confirming};
+use crate::confirm::{
+    CONFIRM_TITLE,
+    Confirming,
+};
 use crate::gpu::Gpu;
-use crate::identify::{IDENTIFY_UNSUPPORTED, Identifying};
-use crate::keys::{self, Action, Keymap};
-use crate::panel::{self as panel_ui, ActionDrafts, Actions, Built, Change, Command, Drafts};
-use crate::{GuiError, TITLE, fonts, paint};
+use crate::identify::{
+    IDENTIFY_UNSUPPORTED,
+    Identifying,
+};
+use crate::keys::{
+    self,
+    Action,
+    Keymap,
+};
+use crate::panel::{
+    self as panel_ui,
+    ActionDrafts,
+    Actions,
+    Built,
+    Change,
+    Command,
+    Drafts,
+};
+use crate::{
+    GuiError,
+    TITLE,
+    fonts,
+    paint,
+};
 
 /// How long to wait for the window system after an out-of-date swapchain
 /// before drawing again: a new size is usually on its way.
@@ -1077,18 +1138,49 @@ fn vec(point: Point) -> Vec2 {
 
 #[cfg(test)]
 mod tests {
-    use crcbl_shell::{HeadlessShell, KeyCode, Keysym, Modifiers, Shell, ShellEvent, WindowDesc};
+    use crcbl_shell::{
+        HeadlessShell,
+        KeyCode,
+        Keysym,
+        Modifiers,
+        Shell,
+        ShellEvent,
+        WindowDesc,
+    };
     use crcbl_ui::widget::PointerInput;
-    use dsplr_core::{Editor, NUDGE_STEP, Snapshot};
-    use dsplr_model::{Capabilities, Layout, Mode, OutputEntry, OutputId, OutputState};
+    use dsplr_core::{
+        Editor,
+        NUDGE_STEP,
+        Snapshot,
+    };
+    use dsplr_model::{
+        Capabilities,
+        Layout,
+        Mode,
+        OutputEntry,
+        OutputId,
+        OutputState,
+    };
     use glam::Vec2;
 
-    use std::sync::mpsc::{self, Receiver, Sender};
+    use std::sync::mpsc::{
+        self,
+        Receiver,
+        Sender,
+    };
 
     use dsplr_core::flow::Outcome;
-    use dsplr_core::link::{Reply, Request};
+    use dsplr_core::link::{
+        Reply,
+        Request,
+    };
 
-    use super::{Channels, Keymap, MainWindow, Step};
+    use super::{
+        Channels,
+        Keymap,
+        MainWindow,
+        Step,
+    };
 
     /// The window's ends of a link, and the backend thread's.
     fn link() -> (Channels, Receiver<Request>, Sender<Reply>) {
@@ -1716,7 +1808,11 @@ mod tests {
     /// The button events of pressing and releasing the primary button at
     /// `at` (logical pixels at scale 1), as a pump delivers a click.
     fn clicked(at: dsplr_core::Point) -> Vec<ShellEvent> {
-        use crcbl_shell::{ButtonState, PhysicalPoint, PointerButton};
+        use crcbl_shell::{
+            ButtonState,
+            PhysicalPoint,
+            PointerButton,
+        };
 
         let mut source = HeadlessShell::new();
         let window = source.create_window(&WindowDesc::default()).unwrap();
@@ -1842,7 +1938,10 @@ mod tests {
     /// ignored while the quit prompt or the confirm dialogs are up.
     #[test]
     fn a_panel_click_is_ignored_behind_the_quit_prompt_and_confirm_dialogs() {
-        use std::time::{Duration, Instant};
+        use std::time::{
+            Duration,
+            Instant,
+        };
 
         use crate::confirm::Confirming;
 

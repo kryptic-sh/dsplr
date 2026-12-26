@@ -8,10 +8,18 @@ mod drag;
 mod edits;
 mod rebase;
 
-use dsplr_model::{Capabilities, Layout, OutputState};
+use dsplr_model::{
+    Capabilities,
+    Layout,
+    OutputState,
+};
 
 pub use drag::SNAP_DISTANCE;
-pub use edits::{Direction, NUDGE_STEP, scale_choices};
+pub use edits::{
+    Direction,
+    NUDGE_STEP,
+    scale_choices,
+};
 pub use rebase::Rebased;
 
 /// The desktop's state as the backend thread reports it: the layout, and
@@ -217,9 +225,19 @@ pub fn on_canvas(state: &OutputState) -> bool {
 
 #[cfg(test)]
 mod tests {
-    use dsplr_model::{Capabilities, Layout, Mode, OutputEntry, OutputId, OutputState};
+    use dsplr_model::{
+        Capabilities,
+        Layout,
+        Mode,
+        OutputEntry,
+        OutputId,
+        OutputState,
+    };
 
-    use super::{Editor, Snapshot};
+    use super::{
+        Editor,
+        Snapshot,
+    };
 
     fn entry(connector: &str, enabled: bool, x: i32) -> OutputEntry {
         OutputEntry {

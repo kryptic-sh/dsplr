@@ -14,18 +14,36 @@
 #![cfg(target_os = "linux")]
 
 use std::path::PathBuf;
-use std::process::{Command, Output, Stdio};
+use std::process::{
+    Command,
+    Output,
+    Stdio,
+};
 use std::time::SystemTime;
 
-use dsplr_model::{Layout, Mode, OutputEntry, OutputId, OutputState};
-use dsplr_persist::profile::{self, Profile, unix_ms};
+use dsplr_model::{
+    Layout,
+    Mode,
+    OutputEntry,
+    OutputId,
+    OutputState,
+};
+use dsplr_persist::profile::{
+    self,
+    Profile,
+    unix_ms,
+};
 
 #[path = "../../../tests/e2e/support.rs"]
 mod support;
 #[path = "../../../tests/e2e/x11_support.rs"]
 mod x11_support;
 
-use support::{Watcher, entry, entry_mut};
+use support::{
+    Watcher,
+    entry,
+    entry_mut,
+};
 use x11_support::xorg_runtime;
 
 fn dsplr_bin() -> PathBuf {

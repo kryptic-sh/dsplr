@@ -1,6 +1,11 @@
 //! `dsplr list`: the layout as text, one block per output.
 
-use dsplr_model::{Layout, LayoutMode, Mode, OutputEntry};
+use dsplr_model::{
+    Layout,
+    LayoutMode,
+    Mode,
+    OutputEntry,
+};
 
 /// The text `dsplr list` prints: a line first when positions count in
 /// GNOME's physical layout mode, where an output's size is its mode's
@@ -88,7 +93,14 @@ fn describe_entry(entry: &OutputEntry) -> String {
 #[cfg(test)]
 mod tests {
     use dsplr_model::{
-        AdaptiveSync, Layout, LayoutMode, Mode, Output, OutputEntry, OutputId, OutputState,
+        AdaptiveSync,
+        Layout,
+        LayoutMode,
+        Mode,
+        Output,
+        OutputEntry,
+        OutputId,
+        OutputState,
         Transform,
     };
 

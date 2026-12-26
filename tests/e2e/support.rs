@@ -9,12 +9,27 @@
 )]
 
 use std::io::Write;
-use std::path::{Path, PathBuf};
-use std::process::{Child, Command, Output, Stdio};
-use std::time::{Duration, Instant};
+use std::path::{
+    Path,
+    PathBuf,
+};
+use std::process::{
+    Child,
+    Command,
+    Output,
+    Stdio,
+};
+use std::time::{
+    Duration,
+    Instant,
+};
 
 use dsplr_backend::Backend;
-use dsplr_model::{Layout, OutputEntry, OutputState};
+use dsplr_model::{
+    Layout,
+    OutputEntry,
+    OutputState,
+};
 
 /// The harness's runtime directory, which the harness names in `variable`,
 /// after checking that this process really runs under `harness` and not

@@ -1,9 +1,15 @@
 use std::fmt;
 use std::str::FromStr;
 
-use serde::{Deserialize, Serialize};
+use serde::{
+    Deserialize,
+    Serialize,
+};
 
-use crate::name::{ParseNameError, parse_name};
+use crate::name::{
+    ParseNameError,
+    parse_name,
+};
 
 /// The eight Wayland output transforms. XRandR's rotation and reflection
 /// pairs map onto the same eight.

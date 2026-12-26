@@ -2,9 +2,19 @@
 //! as dsplr's [`Layout`]: the part a wlroots head has too through
 //! [`heads::entry`], then KDE's own settings over it.
 
-use dsplr_model::{AdaptiveSync, Layout, OutputEntry, OutputId, RgbRange};
+use dsplr_model::{
+    AdaptiveSync,
+    Layout,
+    OutputEntry,
+    OutputId,
+    RgbRange,
+};
 
-use crate::wayland::heads::{self, Head, SnapshotError};
+use crate::wayland::heads::{
+    self,
+    Head,
+    SnapshotError,
+};
 
 /// `capability.overscan`.
 pub const CAPABILITY_OVERSCAN: u32 = 0x1;
@@ -226,14 +236,29 @@ fn entry(
 
 #[cfg(test)]
 pub mod tests {
-    use dsplr_model::{AdaptiveSync, Mode, OutputId, RgbRange};
+    use dsplr_model::{
+        AdaptiveSync,
+        Mode,
+        OutputId,
+        RgbRange,
+    };
 
     use super::{
-        CAPABILITY_DISABLE, CAPABILITY_OVERSCAN, CAPABILITY_RGB_RANGE, CAPABILITY_VRR, Device,
-        RGB_LIMITED, VRR_AUTOMATIC, layout,
+        CAPABILITY_DISABLE,
+        CAPABILITY_OVERSCAN,
+        CAPABILITY_RGB_RANGE,
+        CAPABILITY_VRR,
+        Device,
+        RGB_LIMITED,
+        VRR_AUTOMATIC,
+        layout,
     };
     use crate::wayland::heads::tests::owner;
-    use crate::wayland::heads::{Head, HeadMode, SnapshotError};
+    use crate::wayland::heads::{
+        Head,
+        HeadMode,
+        SnapshotError,
+    };
 
     /// The owner's two monitors as KWin would describe them (the wlr tests'
     /// heads, which say nothing of adaptive sync, as KWin does not), with a

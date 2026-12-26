@@ -1,7 +1,10 @@
 //! Pairing the entries of a saved layout (a layout file, a profile) with the
 //! connected outputs they name, each with its own.
 
-use crate::{OutputEntry, OutputId};
+use crate::{
+    OutputEntry,
+    OutputId,
+};
 
 /// How closely `wanted`, a saved entry, names `live`, a connected output:
 /// lower is closer, `None` when it does not name it ([`OutputId::matches`]).
@@ -134,8 +137,16 @@ fn augment(
 
 #[cfg(test)]
 mod tests {
-    use super::{assign, pair};
-    use crate::{Output, OutputEntry, OutputId, OutputState};
+    use super::{
+        assign,
+        pair,
+    };
+    use crate::{
+        Output,
+        OutputEntry,
+        OutputId,
+        OutputState,
+    };
 
     fn live(connector: &str, description: &str, serial: &str) -> OutputEntry {
         OutputEntry {

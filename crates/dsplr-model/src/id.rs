@@ -1,6 +1,9 @@
 use std::fmt;
 
-use serde::{Deserialize, Serialize};
+use serde::{
+    Deserialize,
+    Serialize,
+};
 
 use crate::OutputEntry;
 
@@ -107,7 +110,11 @@ impl fmt::Display for OutputId {
 #[cfg(test)]
 mod tests {
     use super::OutputId;
-    use crate::{Output, OutputEntry, OutputState};
+    use crate::{
+        Output,
+        OutputEntry,
+        OutputState,
+    };
 
     #[test]
     fn a_serial_makes_the_identity_follow_the_monitor() {

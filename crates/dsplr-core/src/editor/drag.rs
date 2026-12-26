@@ -9,11 +9,26 @@
 //! layout at the origin, to the origin (`Layout::normalise`), and records
 //! the whole drag as one undo step.
 
-use dsplr_model::{Layout, PositionOutOfRange};
+use dsplr_model::{
+    Layout,
+    PositionOutOfRange,
+};
 
-use super::{Editor, on_canvas};
-use crate::fit::{Fit, fit, regions};
-use crate::{Point, Size, Theme, draw};
+use super::{
+    Editor,
+    on_canvas,
+};
+use crate::fit::{
+    Fit,
+    fit,
+    regions,
+};
+use crate::{
+    Point,
+    Size,
+    Theme,
+    draw,
+};
 
 /// How close, in window pixels, a dragged output's edge comes to another
 /// output's before it snaps there.
@@ -171,7 +186,13 @@ impl Editor {
 mod tests {
     use super::SNAP_DISTANCE;
     use crate::fixtures::three_monitors;
-    use crate::{Editor, Point, Size, Theme, draw};
+    use crate::{
+        Editor,
+        Point,
+        Size,
+        Theme,
+        draw,
+    };
 
     const WINDOW: Size = Size {
         width: 1280.0,

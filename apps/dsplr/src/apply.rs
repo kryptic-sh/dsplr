@@ -3,19 +3,48 @@
 //! `dsplr set` ([`run`]) and `dsplr restore` with a profile ([`onto`])
 //! share.
 
-use std::io::{self, BufRead, IsTerminal};
+use std::io::{
+    self,
+    BufRead,
+    IsTerminal,
+};
 use std::path::PathBuf;
 use std::sync::mpsc;
 use std::thread;
-use std::time::{Duration, Instant, SystemTime};
+use std::time::{
+    Duration,
+    Instant,
+    SystemTime,
+};
 
 use dsplr_backend::Backend;
-use dsplr_core::flow::{self, Answer, Change, Failure, Flow, Outcome, Step};
-use dsplr_model::{Capabilities, Difference, Layout, OutputEntry, OutputId, assign};
+use dsplr_core::flow::{
+    self,
+    Answer,
+    Change,
+    Failure,
+    Flow,
+    Outcome,
+    Step,
+};
+use dsplr_model::{
+    Capabilities,
+    Difference,
+    Layout,
+    OutputEntry,
+    OutputId,
+    assign,
+};
 use dsplr_persist::profile::unix_ms;
-use dsplr_persist::revert::{self, RevertPoint};
+use dsplr_persist::revert::{
+    self,
+    RevertPoint,
+};
 
-use crate::{Exit, restore};
+use crate::{
+    Exit,
+    restore,
+};
 
 /// How long a re-read waits for the desktop to show a layout it was sent:
 /// Hyprland's `eval` replies before its rules take effect, on its next
@@ -545,9 +574,22 @@ mod tests {
         );
     }
 
-    use dsplr_model::{Layout, LayoutMode, Mode, Output, OutputEntry, OutputId, OutputState};
+    use dsplr_model::{
+        Layout,
+        LayoutMode,
+        Mode,
+        Output,
+        OutputEntry,
+        OutputId,
+        OutputState,
+    };
 
-    use super::{Unbound, bind, is_yes, to_origin};
+    use super::{
+        Unbound,
+        bind,
+        is_yes,
+        to_origin,
+    };
 
     fn live_entry(connector: &str, serial: &str) -> OutputEntry {
         OutputEntry {

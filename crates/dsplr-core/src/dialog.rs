@@ -6,9 +6,16 @@ use std::time::Duration;
 
 use dsplr_model::Layout;
 
-use crate::draw::{Bounds, DrawList, Point};
+use crate::draw::{
+    Bounds,
+    DrawList,
+    Point,
+};
 use crate::editor::on_canvas;
-use crate::{Size, Theme};
+use crate::{
+    Size,
+    Theme,
+};
 
 /// The dialog's size in logical pixels.
 pub const DIALOG_SIZE: Size = Size {
@@ -230,9 +237,21 @@ fn near(layout: i32, screen: f32) -> bool {
 mod tests {
     use std::time::Duration;
 
-    use super::{Choice, DIALOG_SIZE, Screen, draw_dialog, match_screens};
-    use crate::fixtures::{assert_snapshot, three_monitors};
-    use crate::{Point, Theme};
+    use super::{
+        Choice,
+        DIALOG_SIZE,
+        Screen,
+        draw_dialog,
+        match_screens,
+    };
+    use crate::fixtures::{
+        assert_snapshot,
+        three_monitors,
+    };
+    use crate::{
+        Point,
+        Theme,
+    };
 
     #[test]
     fn the_dialog_on_a_matched_output() {

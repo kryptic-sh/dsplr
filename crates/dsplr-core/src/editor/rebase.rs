@@ -8,7 +8,13 @@
 //! new live one everywhere else, so a change another program made to a
 //! setting the user did not touch is never undone by an apply.
 
-use dsplr_model::{Layout, OutputEntry, OutputState, Setting, pair};
+use dsplr_model::{
+    Layout,
+    OutputEntry,
+    OutputState,
+    Setting,
+    pair,
+};
 
 use super::Editor;
 use crate::Snapshot;
@@ -301,7 +307,14 @@ impl Picker<'_> {
 
 #[cfg(test)]
 mod tests {
-    use dsplr_model::{Mode, Output, OutputEntry, OutputId, Setting, Transform};
+    use dsplr_model::{
+        Mode,
+        Output,
+        OutputEntry,
+        OutputId,
+        Setting,
+        Transform,
+    };
 
     use super::Rebased;
     use crate::Editor;

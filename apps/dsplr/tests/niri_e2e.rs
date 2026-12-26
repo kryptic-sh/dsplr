@@ -17,20 +17,45 @@
 #![cfg(target_os = "linux")]
 
 use std::path::PathBuf;
-use std::process::{Command, Output, Stdio};
+use std::process::{
+    Command,
+    Output,
+    Stdio,
+};
 
 use dsplr_backend::wlr::Wlr;
 use dsplr_model::Layout;
-use dsplr_persist::managed::{Comment, Ownership, ownership};
-use dsplr_persist::profile::{self, Profile, unix_ms};
+use dsplr_persist::managed::{
+    Comment,
+    Ownership,
+    ownership,
+};
+use dsplr_persist::profile::{
+    self,
+    Profile,
+    unix_ms,
+};
 
 #[path = "../../../tests/e2e/niri_support.rs"]
 mod niri_support;
 #[path = "../../../tests/e2e/support.rs"]
 mod support;
 
-use niri_support::{harness_runtime, niri_config, no_outputs_file, placed, until};
-use support::{Watcher, answered_on_a_terminal, edited, entry, entry_mut, plain};
+use niri_support::{
+    harness_runtime,
+    niri_config,
+    no_outputs_file,
+    placed,
+    until,
+};
+use support::{
+    Watcher,
+    answered_on_a_terminal,
+    edited,
+    entry,
+    entry_mut,
+    plain,
+};
 
 /// The exit code of a layout validation refused, or a save the backend
 /// cannot make (`Exit::Refused`).

@@ -9,7 +9,10 @@
 )]
 
 use std::path::PathBuf;
-use std::time::{Duration, Instant};
+use std::time::{
+    Duration,
+    Instant,
+};
 
 use dsplr_backend::Backend;
 use dsplr_model::Layout;

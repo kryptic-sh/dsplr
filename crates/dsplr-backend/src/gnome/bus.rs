@@ -7,8 +7,16 @@ use std::collections::HashMap;
 use std::ffi::OsString;
 use std::path::Path;
 
-use zbus::address::transport::{Transport, Unix, UnixSocket};
-use zbus::{Address, OwnedVariant, Variant};
+use zbus::address::transport::{
+    Transport,
+    Unix,
+    UnixSocket,
+};
+use zbus::{
+    Address,
+    OwnedVariant,
+    Variant,
+};
 
 use super::Error;
 
@@ -88,10 +96,20 @@ pub fn session_address(var: &impl Fn(&str) -> Option<OsString>) -> Result<Addres
 mod tests {
     use std::collections::HashMap;
 
-    use zbus::address::transport::{Transport, UnixSocket};
-    use zbus::{Type, Variant};
+    use zbus::address::transport::{
+        Transport,
+        UnixSocket,
+    };
+    use zbus::{
+        Type,
+        Variant,
+    };
 
-    use super::{CurrentState, LogicalMonitorConfig, session_address};
+    use super::{
+        CurrentState,
+        LogicalMonitorConfig,
+        session_address,
+    };
     use crate::gnome::Error;
     use crate::wayland::tests::vars;
 

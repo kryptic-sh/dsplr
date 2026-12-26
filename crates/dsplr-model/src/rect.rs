@@ -1,6 +1,10 @@
 //! An output's rectangle on the canvas, shared by validation and arranging.
 
-use crate::{LayoutMode, OutputEntry, OutputState};
+use crate::{
+    LayoutMode,
+    OutputEntry,
+    OutputState,
+};
 
 /// An output's place on the canvas, in whole layout pixels.
 #[derive(Debug, Clone, Copy)]

@@ -9,14 +9,33 @@
     reason = "included into each niri e2e test binary, and each uses a subset"
 )]
 
-use std::fs::{DirBuilder, File};
+use std::fs::{
+    DirBuilder,
+    File,
+};
 use std::os::unix::fs::DirBuilderExt;
-use std::path::{Path, PathBuf};
-use std::process::{Child, Command, Stdio};
-use std::time::{Duration, Instant};
+use std::path::{
+    Path,
+    PathBuf,
+};
+use std::process::{
+    Child,
+    Command,
+    Stdio,
+};
+use std::time::{
+    Duration,
+    Instant,
+};
 
-use dsplr_backend::wlr::{Compositor, Wlr};
-use dsplr_model::{Layout, OutputState};
+use dsplr_backend::wlr::{
+    Compositor,
+    Wlr,
+};
+use dsplr_model::{
+    Layout,
+    OutputState,
+};
 
 /// The harness's runtime directory, after checking that this process really
 /// runs under the niri harness (see [`crate::support::harness_runtime`]),

@@ -4,7 +4,10 @@
 //! (`Font::sans`) where the system has none that reads.
 
 use crcbl_ui::font::Font;
-use crcbl_ui::font::system::crcbl_font::{FontQuery, SystemFonts};
+use crcbl_ui::font::system::crcbl_font::{
+    FontQuery,
+    SystemFonts,
+};
 
 /// The family the panel's stylesheet names, under which [`Ui::register_font`]
 /// registers the face.
@@ -58,7 +61,10 @@ fn committed(why: String) -> Faces {
 #[cfg(test)]
 mod tests {
     use crcbl_ui::font::Font;
-    use crcbl_ui::font::system::crcbl_font::{FontQuery, SystemFonts};
+    use crcbl_ui::font::system::crcbl_font::{
+        FontQuery,
+        SystemFonts,
+    };
 
     use super::system_sans;
 

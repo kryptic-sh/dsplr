@@ -4,7 +4,12 @@
 //! them. Anything else is refused rather than read past, since saving over
 //! it would lose it.
 
-use super::{SETTINGS, Token, on_demand, tokens};
+use super::{
+    SETTINGS,
+    Token,
+    on_demand,
+    tokens,
+};
 
 /// One `output` node of an `outputs.kdl`: the name it is for, and its text
 /// as it stands in the file, from the line it starts on to the line its `}`
@@ -144,10 +149,19 @@ fn check(setting: &[Token]) -> Result<(), String> {
 
 #[cfg(test)]
 mod tests {
-    use super::{OutputsNode, read_outputs};
-    use crate::managed::{Comment, with_header};
+    use super::{
+        OutputsNode,
+        read_outputs,
+    };
+    use crate::managed::{
+        Comment,
+        with_header,
+    };
     use crate::niri::output_nodes;
-    use crate::niri::write::tests::{OWNERS_NODES, owners_layout};
+    use crate::niri::write::tests::{
+        OWNERS_NODES,
+        owners_layout,
+    };
 
     #[test]
     fn what_dsplr_writes_reads_back_node_by_node() {

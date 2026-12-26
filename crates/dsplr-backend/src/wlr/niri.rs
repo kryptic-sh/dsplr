@@ -3,7 +3,11 @@
 //! with sway, the variable alone is not enough: a stale one can outlive its
 //! niri in a session manager's environment.
 
-use std::io::{BufRead, BufReader, Read};
+use std::io::{
+    BufRead,
+    BufReader,
+    Read,
+};
 use std::path::Path;
 use std::time::Duration;
 
@@ -43,10 +47,17 @@ fn version(socket: &Path, timeout: Duration) -> std::io::Result<bool> {
 
 #[cfg(test)]
 pub(super) mod tests {
-    use std::io::{BufRead, BufReader, Write};
+    use std::io::{
+        BufRead,
+        BufReader,
+        Write,
+    };
     use std::os::unix::net::UnixListener;
     use std::path::Path;
-    use std::time::{Duration, Instant};
+    use std::time::{
+        Duration,
+        Instant,
+    };
 
     use super::answers;
 

@@ -5,19 +5,41 @@
 //! monitor shows.
 
 use crcbl_shell::{
-    ButtonState, MonitorInfo, PanelAnchor, PanelDesc, PanelKeyboard, PanelLayer, PointerButton,
-    Shell, ShellCaps, ShellEvent, WindowDesc, WindowId, WindowRole,
+    ButtonState,
+    MonitorInfo,
+    PanelAnchor,
+    PanelDesc,
+    PanelKeyboard,
+    PanelLayer,
+    PointerButton,
+    Shell,
+    ShellCaps,
+    ShellEvent,
+    WindowDesc,
+    WindowId,
+    WindowRole,
 };
 use crcbl_ui::draw_list::DrawList;
 use crcbl_ui::font::Font;
 use crcbl_ui::text::FontAtlas;
-use dsplr_core::dialog::{Screen, match_screens};
+use dsplr_core::dialog::{
+    Screen,
+    match_screens,
+};
 use dsplr_core::panel::name;
-use dsplr_core::{Color, Point, Size};
+use dsplr_core::{
+    Color,
+    Point,
+    Size,
+};
 use dsplr_model::Layout;
 
 use crate::gpu::Gpu;
-use crate::{GuiError, paint, wait_for_size};
+use crate::{
+    GuiError,
+    paint,
+    wait_for_size,
+};
 
 /// How a set of panels opens.
 pub struct Kind {
@@ -336,7 +358,11 @@ fn screen(monitor: &MonitorInfo) -> Screen {
 
 #[cfg(test)]
 mod tests {
-    use crcbl_shell::{MonitorId, MonitorInfo, PhysicalRect};
+    use crcbl_shell::{
+        MonitorId,
+        MonitorInfo,
+        PhysicalRect,
+    };
     use dsplr_core::Point;
 
     use super::screen;

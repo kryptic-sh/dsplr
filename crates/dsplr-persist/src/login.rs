@@ -9,13 +9,29 @@
 //! ([`OWN_RESTORE`]) gets neither.
 
 use std::ffi::OsString;
-use std::path::{Path, PathBuf};
+use std::path::{
+    Path,
+    PathBuf,
+};
 use std::time::SystemTime;
 
 use dsplr_model::Layout;
 
-use crate::managed::{self, Comment, FileError, NO_CONFIG_DIR, config_home, sha256_hex};
-use crate::profile::{self, Profile, ProfileError, ProfileName, unix_ms};
+use crate::managed::{
+    self,
+    Comment,
+    FileError,
+    NO_CONFIG_DIR,
+    config_home,
+    sha256_hex,
+};
+use crate::profile::{
+    self,
+    Profile,
+    ProfileError,
+    ProfileName,
+    unix_ms,
+};
 
 /// The autostart entry's file name, in `$XDG_CONFIG_HOME/autostart`.
 pub const AUTOSTART_FILE: &str = "dsplr-restore.desktop";

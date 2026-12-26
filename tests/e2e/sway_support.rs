@@ -8,11 +8,24 @@
     reason = "included into each sway e2e test binary, and each uses a subset"
 )]
 
-use std::fs::{DirBuilder, File};
+use std::fs::{
+    DirBuilder,
+    File,
+};
 use std::os::unix::fs::DirBuilderExt;
-use std::path::{Path, PathBuf};
-use std::process::{Child, Command, Stdio};
-use std::time::{Duration, Instant};
+use std::path::{
+    Path,
+    PathBuf,
+};
+use std::process::{
+    Child,
+    Command,
+    Stdio,
+};
+use std::time::{
+    Duration,
+    Instant,
+};
 
 use dsplr_backend::Backend;
 use dsplr_backend::wlr::Wlr;
