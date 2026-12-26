@@ -133,6 +133,7 @@ DOCS_META_FILES: frozenset[str] = frozenset(
         ".github/PULL_REQUEST_TEMPLATE.md",
         ".github/dependabot.yml",
         ".github/workflows/cron.yml",
+        ".github/workflows/pr-closed.yml",
     }
 )
 

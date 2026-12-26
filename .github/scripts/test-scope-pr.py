@@ -127,6 +127,7 @@ class ScopeRulesTest(unittest.TestCase):
             ".github/ISSUE_TEMPLATE/bug_report.md",
             ".github/dependabot.yml",
             ".github/workflows/cron.yml",
+            ".github/workflows/pr-closed.yml",
         ]
         result = scope.compute_scope("pull_request", docs_files)
         self.assertFalse(result.full_run)
