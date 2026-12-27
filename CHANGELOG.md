@@ -8,6 +8,13 @@ and this project adheres to
 
 ## [Unreleased]
 
+### Security
+
+- `zbus` is updated to 6.9.0: on GNOME, another local program could make a
+  request of dsplr's to the desktop fail, or interrupt its following of display
+  changes, with a D-Bus message holding a header field that zbus didn't know
+  (RUSTSEC-2026-0724).
+
 ### Changed
 
 - A monitor's make is named the same on every desktop: where dsplr is given the
